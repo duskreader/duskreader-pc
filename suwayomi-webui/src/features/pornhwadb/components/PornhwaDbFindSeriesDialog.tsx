@@ -229,11 +229,13 @@ export const PornhwaDbFindSeriesDialog = ({
                             input: {
                                 endAdornment: (
                                     <InputAdornment position="end">
+                                        {/* not disabled while searching: a disabled button loses the focus, and */}
+                                        {/* the dialog then no longer closes with Escape; a new search replaces the old */}
                                         <IconButton
                                             type="submit"
                                             edge="end"
                                             aria-label={t`Search`}
-                                            disabled={!query.trim() || searchState.kind === 'loading'}
+                                            disabled={!query.trim()}
                                         >
                                             <SearchIcon />
                                         </IconButton>

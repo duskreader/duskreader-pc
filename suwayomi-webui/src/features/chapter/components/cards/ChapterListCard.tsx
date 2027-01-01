@@ -20,17 +20,20 @@ export const ChapterListCard = ({
     index,
     isSortDesc,
     chapters,
+    showMissingChaptersGap = true, // Duskreader
     ...chapterCardProps
 }: Omit<ChapterCardProps, 'chapter'> & {
     index: number;
     isSortDesc: boolean;
     chapters: ChapterCardProps['chapter'][];
+    /** Duskreader: off while the chapter list only shows the chapters of a PornhwaDB character */
+    showMissingChaptersGap?: boolean;
 }) => {
     const missingChaptersGap = useMemo(
         () => Chapters.getGapToPrevious(index, isSortDesc, chapters),
         [index, isSortDesc, chapters],
     );
-    const areChaptersMissing = missingChaptersGap > 0;
+    const areChaptersMissing = showMissingChaptersGap && missingChaptersGap > 0; // Duskreader: showMissingChaptersGap
 
     return (
         <Stack sx={applyStyles(!isSortDesc, { flexDirection: 'column-reverse' })}>

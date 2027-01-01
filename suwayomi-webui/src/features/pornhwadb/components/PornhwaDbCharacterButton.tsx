@@ -61,6 +61,9 @@ export const PornhwaDbCharacterButton = ({
         enterNextDelay={150}
         describeChild
         slotProps={{
+            // after a character is picked with the keyboard it keeps the focus, and so the enlarged portrait stays
+            // open; hide it while the character is scrolled out of view instead of letting it cover other content
+            popper: { sx: { '&[data-popper-reference-hidden]': { visibility: 'hidden', pointerEvents: 'none' } } },
             tooltip: {
                 sx: {
                     p: 1.5,

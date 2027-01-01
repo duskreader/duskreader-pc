@@ -975,8 +975,8 @@ msgid "Checking for update"
 msgstr "Checking for update"
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
-msgid "Choose Create API key, name it, for example \"{SUGGESTED_KEY_NAME}\", and keep all permissions ticked."
-msgstr "Choose Create API key, name it, for example \"{SUGGESTED_KEY_NAME}\", and keep all permissions ticked."
+msgid "Choose Create API key and name it, for example \"{SUGGESTED_KEY_NAME}\". Only the \"Catalogue: read\" permission is needed; the others can be left unticked."
+msgstr "Choose Create API key and name it, for example \"{SUGGESTED_KEY_NAME}\". Only the \"Catalogue: read\" permission is needed; the others can be left unticked."
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Choose the order in which chapters are displayed."
@@ -4314,8 +4314,8 @@ msgid "This is the latest version"
 msgstr "This is the latest version"
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
-msgid "This key didn't work and wasn't saved. Copy it again and check that all permissions are ticked."
-msgstr "This key didn't work and wasn't saved. Copy it again and check that all permissions are ticked."
+msgid "This key didn't work and wasn't saved. Copy it again and check that it has the \"Catalogue: read\" permission."
+msgstr "This key didn't work and wasn't saved. Copy it again and check that it has the \"Catalogue: read\" permission."
 
 #: src/features/settings/Settings.constants.ts
 msgid "This mode is deprecated and will be removed in the future"

@@ -147,12 +147,14 @@ export const ChapterList = ({
 
     // Duskreader: while a PornhwaDB character is picked on the series page, only their chapters are shown
     const pornhwaDbCharacterFilter = usePornhwaDbCharacterFilter(manga.id);
+    const sortedChapters = useMemo(() => filterAndSortChapters(chapters, options), [chapters, options]);
     const visibleChapters = useMemo(
-        () => applyPornhwaDbCharacterFilter(filterAndSortChapters(chapters, options), pornhwaDbCharacterFilter),
-        [chapters, options, pornhwaDbCharacterFilter],
+        () => applyPornhwaDbCharacterFilter(sortedChapters, pornhwaDbCharacterFilter),
+        [sortedChapters, pornhwaDbCharacterFilter],
     );
     const visibleChapterIds = useMemo(() => Chapters.getIds(visibleChapters), [visibleChapters]);
-    const missingChapterCount = useMemo(() => Chapters.getMissingCount(visibleChapters), [visibleChapters]);
+    // Duskreader: chapters hidden by the character filter aren't missing, so count the gaps of the whole list
+    const missingChapterCount = useMemo(() => Chapters.getMissingCount(sortedChapters), [sortedChapters]);
 
     const noChaptersFound = chapters.length === 0;
     const noChaptersMatchingFilter = !noChaptersFound && visibleChapters.length === 0;
@@ -265,6 +267,8 @@ export const ChapterList = ({
                             selected={!areNoItemsSelected ? selectedItemIds.includes(visibleChapters[index].id) : null}
                             showChapterNumber={options.showChapterNumber}
                             onSelect={onSelect}
+                            // Duskreader: no "missing chapters" separators between the chapters of a character
+                            showMissingChaptersGap={!pornhwaDbCharacterFilter}
                         />
                     )}
                     useWindowScroll={isMobileWidth}

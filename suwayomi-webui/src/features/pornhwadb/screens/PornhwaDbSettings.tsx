@@ -41,7 +41,7 @@ const useResultMessage = (result: SetPornhwaDbApiKeyResult): { severity: AlertCo
         case 'REJECTED':
             return {
                 severity: 'error',
-                text: t`This key didn't work and wasn't saved. Copy it again and check that all permissions are ticked.`,
+                text: t`This key didn't work and wasn't saved. Copy it again and check that it has the "Catalogue: read" permission.`,
             };
         case 'UNCHECKED':
             return {
@@ -88,7 +88,7 @@ const Guide = () => {
                     </Trans>
                 </Typography>
                 <Typography component="li" variant="body2">
-                    {t`Choose Create API key, name it, for example "${SUGGESTED_KEY_NAME}", and keep all permissions ticked.`}
+                    {t`Choose Create API key and name it, for example "${SUGGESTED_KEY_NAME}". Only the "Catalogue: read" permission is needed; the others can be left unticked.`}
                 </Typography>
                 <Typography component="li" variant="body2">
                     {t`Copy the key, paste it above and choose Save.`}
