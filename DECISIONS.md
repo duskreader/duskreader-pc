@@ -1,0 +1,94 @@
+# Decisions
+
+Choices made while building the first version, so they can be changed later on purpose.
+
+## Repository
+
+1. **Both Suwayomi projects are git subtrees** (`suwayomi-server/`, `suwayomi-webui/`), added
+   with `--squash`, so the repository holds their code without their full history, and
+   `git subtree pull --squash` takes their updates (see PLAN.md).
+2. **Our code stays in our own folders** (`.../tachidesk/duskreader/`, `src/features/pornhwadb/`).
+   Changes to Suwayomi's files are small hook-ins marked with a `Duskreader` comment:
+   - server: `TachideskGraphQLSchema.kt` (register our GraphQL), `DBManager.kt` (create our table)
+   - web: `App.tsx`, `AppRoute.constants.ts`, `Settings.tsx`, `MangaDetails.tsx`,
+     `ChapterList.tsx`, `ChapterListCard.tsx`, `.oxlintrc.jsonc` (accept our licence header in
+     our folder), and the English strings in `src/i18n/locales/en.po`
+3. **Work happens on the branch `first-version`**, never on `main`.
+
+## Server
+
+4. **Our table is created by our own code at start-up** (`duskreader_pornhwadb_match`), not by
+   a numbered Suwayomi migration, so Suwayomi's future migrations can't clash with it. Works on
+   H2 and PostgreSQL. The details column is `TEXT`, because H2 refuses Suwayomi's
+   `unlimitedVarchar` in `CREATE TABLE`.
+5. **One API key for the whole server**, stored in the server's preference file in its data
+   folder (`settings/duskreader_pornhwadb.xml`), not in `server.conf` and not in backups.
+   GraphQL only says whether a key is saved. Setting it needs the settings permission (admins).
+   Matches are shared by all users, like the library.
+6. **The key is checked against the catalogue only** (`GET /api/v1/pornhwa?limit=1`, needs
+   `catalogue:read`). The Android app also checks the reading library because it syncs it; the PC
+   version doesn't use the library yet. A rejected key (401 or 403) isn't saved; a key that can't
+   be checked because the site is offline is saved.
+7. **The key is never logged**: our HTTP client is separate from Suwayomi's and has no logging.
+   Only an error code and request id from PornhwaDB's answers are kept for messages, never their
+   free text.
+8. **Matching works like the Android app**: title without bracketed notes, both apostrophes,
+   accept only one result whose title (or alternative title, up to 5 looked up) matches when case
+   and punctuation are ignored. Suwayomi has no alternative titles for entries, so only the main
+   title is used. "No match" isn't remembered, so it searches again next time; only "Remove match"
+   is remembered.
+9. **Cache**: details are kept for 7 days. When PornhwaDB is offline or limiting requests, the
+   stored copy is shown (`isCached: true`). With a rejected key or no key, no copy is shown.
+   A series that PornhwaDB no longer has (404) shows "no match" and keeps the link.
+10. **Linking while offline keeps the pick** and fetches the details later.
+11. **Scenes are fetched in full**: when the details hold only some scenes, the rest are read
+    page by page (100 a page, at most 50 pages), de-duplicated by id. If a page fails, nothing is
+    saved and the stored copy stays.
+12. **Rate limits**: at most 90 requests a minute (PornhwaDB allows 100). After a 429, or when
+    PornhwaDB says none are left, nothing is sent until the time it gives.
+13. **Images load straight from PornhwaDB** in the browser, because they need no key. Relative
+    image addresses are made absolute.
+14. **Chapter numbers are decimals** (the API reference says whole numbers, but 7.5 chapters
+    exist in sources).
+15. **The PornhwaDB address can be changed** with the Java property
+    `duskreader.pornhwadb.baseUrl` or `DUSKREADER_PORNHWADB_BASE_URL`, for the stand-in server.
+
+## Web interface
+
+16. **Hand-written GraphQL queries and types** in our folder, so Suwayomi's generated GraphQL
+    files stay untouched. Saving a key bypasses Apollo's cache so the key is never stored there.
+17. **Settings → PornhwaDB** has a password field, Save, Remove, the key's status, and a short
+    guide with a link to PornhwaDB's Developer page. No confirmation before Remove.
+18. **The series page section sits under the description**, with a ⋮ menu for Refresh, Find
+    series and Remove match.
+19. **Characters**: a responsive grid of rounded portraits (initials when there's no picture),
+    name and role. Hover or keyboard focus shows a larger portrait with the description. Clicking
+    a character (or Enter/Space) shows only their chapters and their scenes; a panel under the
+    grid shows their description with "Show more" and a "Show all chapters" button, so the
+    description can be read without hovering. More than 12 characters fold behind "Show all".
+20. **Scenes**: "Chapters 3–5" or "Chapter 7.5", the description, character chips and tag chips.
+    More than 5 fold behind "Show all". While a character is picked, only their scenes show.
+21. **Chapter filter**: the chapter list shows a banner "Showing N chapters with X" with
+    "Show all". Suwayomi's "missing chapters" count and separators are worked out from the whole
+    list, so filtering doesn't show false gaps. The filter is cleared when leaving the page or when
+    the match changes.
+22. **Find series** opens with the entry's title already searched, is full-screen on phones, and
+    says why a search failed (no key, rejected, offline, too many requests).
+23. **Only theme colours** are used, so light and dark mode follow Suwayomi's themes.
+
+## Testing and building
+
+24. **All tests use made-up data**: an in-JVM stand-in in the server tests, and
+    `tools/pornhwadb-standin/` (plain Node, no dependencies) for the browser tests. Portraits are
+    generated initials. Nothing contacts pornhwadb.com.
+25. **The web interface has no unit test runner**, so its pure logic is in one file tested with
+    Node's built-in runner (`tests/webui/`), and the screens are covered by the browser test
+    (`tests/e2e/`).
+26. **In this cloud environment** some build hosts were blocked. A local Gradle setting (not in
+    the repository) pointed `jitpack.io` and GitHub's raw address at their official equivalents, and
+    a stand-in `jcef` jar was compiled from JetBrains' public source because its host was blocked.
+    The GitHub Actions build uses the normal hosts.
+27. **Windows package**: GitHub Actions builds a folder with the server jar, the web interface, a
+    start script and the licences, uploaded as a workflow artifact (kept 30 days), not as a
+    release. The start script keeps its data in `%LOCALAPPDATA%\DuskreaderPC`, uses its own temp
+    folder and port 4590, so it doesn't touch a normal Suwayomi install on port 4567.

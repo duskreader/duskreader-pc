@@ -1,0 +1,25 @@
+# Notices
+
+Duskreader for PC is built on these projects. Their code is kept in this repository with its
+licence and copyright notices unchanged.
+
+| Project | Folder | Licence |
+| --- | --- | --- |
+| [Suwayomi-Server](https://github.com/Suwayomi/Suwayomi-Server) | `suwayomi-server/` | Mozilla Public License 2.0 ([LICENSE](suwayomi-server/LICENSE)) |
+| [Suwayomi-WebUI](https://github.com/Suwayomi/Suwayomi-WebUI) | `suwayomi-webui/` | Mozilla Public License 2.0 ([LICENSE](suwayomi-webui/LICENSE)) |
+
+Our additions to those folders are under the same licence, MPL 2.0. New files carry the MPL
+header with "Contributors to the Duskreader project".
+
+## Adapted code
+
+- The PornhwaDB title matching, search order and API key check in
+  `suwayomi-server/server/src/main/kotlin/suwayomi/tachidesk/duskreader/` are adapted from the
+  Android app [Duskreader](https://github.com/duskreader/duskreader) (itself a fork of
+  [Mihon](https://github.com/mihonapp/mihon), Apache License 2.0): `SeriesTitles.kt`,
+  `SearchSeries.kt`, `SyncSeriesDetails.kt`, `SetApiKey.kt` and `PornhwaDbServiceImpl.kt`.
+- The PornhwaDB client follows PornhwaDB's public API reference (v1.4.0). The reference itself is
+  not included here.
+
+This project is not made, endorsed or supported by the Suwayomi or Mihon projects or by
+PornhwaDB.

@@ -1,1 +1,88 @@
+# Duskreader for PC
 
+> **Unfinished and unofficial.** This is an early version of Duskreader for PC, based on
+> [Suwayomi](https://github.com/Suwayomi). It is not made or supported by the Suwayomi project.
+>
+> **For adults only (18+).** It shows information from pornhwadb.com.
+
+Duskreader for PC is Suwayomi (server and web interface) with the characters and scenes from
+PornhwaDB on each series page, like the Android app
+[Duskreader](https://github.com/duskreader/duskreader).
+
+## What works so far
+
+- **Settings → PornhwaDB**: add your PornhwaDB API key, with a short guide to getting one. The key
+  stays on the server and is never sent to the browser or written to logs.
+- **Matching**: each series is matched with PornhwaDB by its title. "Find series" lets you pick the
+  right one by hand.
+- **Series page**: characters (portrait, name, role, description) and scenes (chapters,
+  characters, tags). Click a character to see only their chapters, and click again to see all.
+  Hover over a portrait to see it larger.
+- Light and dark mode, keyboard use and small windows.
+
+Not yet: bookmarks, notes, saved images, statistics, private categories, backup import, phone
+sync, an installer and Duskreader branding.
+
+## Run it on Windows
+
+### Option 1: download a ready-made build
+
+1. Install **Java 21** or newer, for example Temurin 21 from <https://adoptium.net> (keep
+   "Add to PATH" ticked).
+2. On GitHub, open **Actions → Build Windows package**, open the latest successful run for the
+   branch you want, and download **DuskreaderPC-windows** under *Artifacts* (you need to be signed
+   in to GitHub). Builds are kept for 30 days.
+3. Unzip it, open the `DuskreaderPC` folder and double-click **Start Duskreader PC.bat**.
+4. Your browser opens <http://localhost:4590>. Close the black window to stop the app.
+
+### Option 2: build it yourself
+
+You need [Git](https://git-scm.com), **JDK 21** or newer and **Node.js 24.20** or newer.
+
+```powershell
+git clone -b first-version https://github.com/duskreader/duskreader-pc
+cd duskreader-pc
+powershell -ExecutionPolicy Bypass -File scripts\windows\Build-DuskreaderPC.ps1
+& ".\dist\DuskreaderPC\Start Duskreader PC.bat"
+```
+
+The first build downloads a lot and takes a while.
+
+### Where your data goes
+
+Library, settings and downloads are kept in `%LOCALAPPDATA%\DuskreaderPC`, apart from any normal
+Suwayomi install. To use another folder or port:
+
+```powershell
+.\Start-DuskreaderPC.ps1 -DataDir D:\DuskreaderPC -Port 4600
+```
+
+## Add your PornhwaDB API key
+
+1. Sign in or create an account at pornhwadb.com.
+2. Open the Developer page in your profile settings (My Profile → Account preferences →
+   Developer).
+3. Create an API key, for example named "Duskreader PC". It only needs the **Catalogue: read**
+   permission.
+4. Copy it, then in Duskreader for PC open **Settings → PornhwaDB**, paste it and press Save.
+
+The title of each series you open is sent to pornhwadb.com to find its match.
+
+## For developers
+
+- [PLAN.md](PLAN.md): how the repository is laid out, how to take Suwayomi's updates, and how the
+  feature works.
+- [DECISIONS.md](DECISIONS.md): choices made so far.
+- [NOTICE.md](NOTICE.md): licences and credits.
+- `tools/pornhwadb-standin/`: a stand-in PornhwaDB server with made-up data. Start the server
+  with `-Dduskreader.pornhwadb.baseUrl=http://127.0.0.1:4580` to use it.
+- Checks:
+  - web interface, in `suwayomi-webui/`: `pnpm lint`, `pnpm format:check`, `pnpm tsc`, `pnpm build`
+  - web logic tests, from the root: `node --test "tests/webui/*.test.ts"`
+  - server, in `suwayomi-server/`: `./gradlew ktlintCheck :server:test`
+  - browser test: see `tests/e2e/README.md`
+
+## Licence
+
+Suwayomi-Server and Suwayomi-WebUI are under the Mozilla Public License 2.0, and so are our
+changes to them. See [NOTICE.md](NOTICE.md).
