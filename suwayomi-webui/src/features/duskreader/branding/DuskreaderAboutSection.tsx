@@ -22,6 +22,7 @@ import {
     SUWAYOMI_URL,
 } from '@/features/duskreader/branding/Duskreader.constants.ts';
 import { DuskreaderLogo } from '@/features/duskreader/branding/DuskreaderLogo.tsx';
+import { DuskreaderUpdatesSection } from '@/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx';
 
 /** Shown first in Settings → About: what Duskreader for PC is, and that it is built on Suwayomi. */
 export const DuskreaderAboutSection = () => {
@@ -78,6 +79,7 @@ export const DuskreaderAboutSection = () => {
                 </ListItem>
             </List>
             <Divider />
+            <DuskreaderUpdatesSection />
         </>
     );
 };

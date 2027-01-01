@@ -60,6 +60,9 @@ Copy-Item -Recurse $WebUI $servedWebUI
 $revisionFile = Join-Path $servedWebUI 'revision'
 if (-not (Test-Path $revisionFile)) { Set-Content -Path $revisionFile -Value 'r0' -NoNewline }
 
+# Settings -> About can update the app: it replaces the files of this folder (named with -Dduskreader.appDir
+# below, and only when the server runs from this folder's jar), never the data folder.
+
 # Our own temp folder, so a normal Suwayomi running at the same time isn't affected
 $tempDir = Join-Path $DataDir 'tmp'
 New-Item -ItemType Directory -Force -Path $tempDir | Out-Null
@@ -75,4 +78,5 @@ Write-Host 'Close this window to stop it.'
     "-Dsuwayomi.tachidesk.config.server.port=$Port" `
     '-Dsuwayomi.tachidesk.config.server.webUIEnabled=true' `
     '-Dsuwayomi.tachidesk.config.server.webUIFlavor=CUSTOM' `
+    "-Dduskreader.appDir=$PSScriptRoot" `
     -jar $Jar

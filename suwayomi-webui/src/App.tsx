@@ -17,7 +17,9 @@ import { AwaitableComponent } from 'awaitable-component';
 import { AppContext } from '@/base/contexts/AppContext.tsx';
 import { DefaultNavBar } from '@/features/navigation-bar/components/DefaultNavBar.tsx';
 import { WebUIUpdateChecker } from '@/features/app-updates/components/WebUIUpdateChecker.tsx';
-import { ServerUpdateChecker } from '@/features/app-updates/components/ServerUpdateChecker.tsx';
+// Duskreader: feature 14, our update notice replaces Suwayomi's server one, which points to Suwayomi's releases
+// import { ServerUpdateChecker } from '@/features/app-updates/components/ServerUpdateChecker.tsx';
+import { DuskreaderUpdateNotifier } from '@/features/duskreader/updates/components/DuskreaderUpdateNotifier.tsx'; // Duskreader
 import { lazyLoadFallback } from '@/base/utils/LazyLoad.tsx';
 import { ErrorBoundary } from '@/base/components/feedback/ErrorBoundary.tsx';
 import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
@@ -407,7 +409,8 @@ export const App: React.FC = () => (
         <CssBaseline enableColorScheme />
 
         <InitializeGuard>
-            <ServerUpdateChecker />
+            {/* Duskreader: feature 14, replaces <ServerUpdateChecker /> */}
+            <DuskreaderUpdateNotifier />
             <WebUIUpdateChecker />
 
             <Box sx={{ display: 'flex' }}>

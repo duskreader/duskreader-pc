@@ -186,6 +186,7 @@ export async function startEnvironment() {
       property('initialOpenInBrowserEnabled', 'false'),
       property('debugLogsEnabled', 'true'),
       `-Dduskreader.pornhwadb.baseUrl=${standinUrl()}`,
+      `-Dduskreader.update.baseUrl=http://127.0.0.1:${Number(process.env.DR_E2E_RELEASE_PORT ?? 4602)}`, // Duskreader feature 14: the fake release server, never GitHub
       '-jar',
       config.serverJar,
     ],

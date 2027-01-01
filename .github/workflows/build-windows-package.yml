@@ -1,5 +1,7 @@
 # Builds Duskreader for PC (server and web interface) and uploads a ready-to-run folder
-# for Windows as a workflow artifact. Nothing is published as a release.
+# for Windows as a workflow artifact. For a tag like v0.2.0 it also makes a DRAFT release with
+# DuskreaderPC-windows-0.2.0.zip and SHA256SUMS.txt, the files "Update from inside the app" looks for;
+# nothing is published until someone presses Publish on GitHub.
 name: Build Windows package
 
 on:
@@ -72,6 +74,8 @@ jobs:
           # Suwayomi reads the web interface's revision from this file
           echo "r${GITHUB_RUN_NUMBER}" > "$out/webUI/revision"
           cp scripts/windows/Start-DuskreaderPC.ps1 "scripts/windows/Start Duskreader PC.bat" "$out/"
+          cp scripts/windows/Update-DuskreaderPC.ps1 "$out/"
+          tr -d '[:space:]' < suwayomi-server/server/src/main/resources/duskreader/version.txt > "$out/version.txt"
           cp scripts/windows/README-package.txt "$out/README.txt"
           mkdir -p "$out/licenses"
           cp suwayomi-server/LICENSE "$out/licenses/Suwayomi-Server-LICENSE.txt"
@@ -86,3 +90,52 @@ jobs:
           path: package/
           if-no-files-found: error
           retention-days: 30
+
+  # A tag v<version> (matching suwayomi-server/server/src/main/resources/duskreader/version.txt) makes a draft
+  # release with the zip and its checksum. Write what's new in it, then press Publish: the app only sees published
+  # releases that aren't pre-releases.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Download the Windows folder
+        uses: actions/download-artifact@v4
+        with:
+          name: DuskreaderPC-windows
+          path: package
+
+      - name: Check that the tag is the app's version
+        run: |
+          set -euo pipefail
+          version=$(tr -d '[:space:]' < suwayomi-server/server/src/main/resources/duskreader/version.txt)
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::The tag is ${GITHUB_REF_NAME}, but version.txt says ${version}"
+            exit 1
+          fi
+          if [ "$(tr -d '[:space:]' < package/DuskreaderPC/version.txt)" != "${version}" ]; then
+            echo "::error::The package's version.txt doesn't say ${version}"
+            exit 1
+          fi
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+
+      - name: Zip the folder and write its checksum
+        run: |
+          set -euo pipefail
+          zip_name="DuskreaderPC-windows-${VERSION}.zip"
+          (cd package && zip -r -X -q "../${zip_name}" DuskreaderPC)
+          sha256sum "${zip_name}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "DuskreaderPC-windows-${VERSION}.zip" SHA256SUMS.txt \
+            --draft --generate-notes --title "Duskreader for PC ${VERSION}"

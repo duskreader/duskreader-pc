@@ -22,6 +22,16 @@ How to start it
 Your library, settings and downloads are kept in %LOCALAPPDATA%\DuskreaderPC, apart from
 any normal Suwayomi install.
 
+Updates
+-------
+Settings -> About -> Updates checks GitHub for new versions once a day (you can turn this
+off there) and shows what's new. Nothing is downloaded or installed until you click:
+"Download" fetches the new version and checks it against the release's SHA-256 checksum,
+and "Install and restart" closes the app, replaces the files of this folder (your old
+version is kept in its "previous-version" folder) and starts it again. Your library,
+settings and downloads in %LOCALAPPDATA%\DuskreaderPC are never touched.
+Keep the app's files in this DuskreaderPC folder, as they come in the zip.
+
 PornhwaDB characters and scenes
 -------------------------------
 Open Settings, then PornhwaDB, and follow the short guide to add your API key.

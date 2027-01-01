@@ -100,11 +100,21 @@ PornhwaDB on each series page, like the Android app
   same file first. The import only adds: importing the same backup twice adds nothing the second
   time, and nothing is deleted or overwritten. The result says what was added, what was there
   already, and which series and image files were left out.
+- **Updates from inside the app** (Settings → About → Updates): checks the releases of
+  duskreader/duskreader-pc on GitHub once a day (you can turn this off) and shows what's new since
+  your version. Nothing is downloaded or installed without a click: **Download** fetches the
+  Windows zip and checks its SHA-256 against the release's `SHA256SUMS.txt` before unpacking
+  anything, and **Install and restart** (a second click, with a confirmation) closes the app,
+  replaces the app's files (the previous version is kept in `previous-version`) and starts it
+  again. Your data folder is never touched. Only admins can update, and only a copy started from
+  a `DuskreaderPC` folder on Windows can replace itself; others can still check and open the
+  release page. "Skip this version" and "Later" hide the notice.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
 
-Not yet: private categories, phone sync and an installer.
+Not yet: private categories, phone sync, an installer, and updates on Linux and macOS (they can check
+and show what's new, but are updated by hand).
 
 ## Run it on Windows
 
@@ -130,6 +140,43 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\Build-DuskreaderPC.ps1
 ```
 
 The first build downloads a lot and takes a while.
+
+### Try the update step by hand (Windows)
+
+The browser test runs on Linux, where installing is turned off, so the Windows step that replaces
+the files (`scripts\windows\Update-DuskreaderPC.ps1`) has to be tried on a PC. Use copies, not
+your real folders:
+
+1. Build twice with `Build-DuskreaderPC.ps1`, the second time with a higher version in
+   `suwayomi-server\server\src\main\resources\duskreader\version.txt` (for example `0.1.1`).
+   Copy the first `dist\DuskreaderPC` to `C:\tmp\DuskreaderPC` and the second to
+   `C:\tmp\new\DuskreaderPC`.
+2. Start the old copy with a test data folder and port:
+   `& "C:\tmp\DuskreaderPC\Start Duskreader PC.bat" -DataDir C:\tmp\data -Port 4591`, and find
+   the Java process id (Task Manager → Details, or `Get-Process java`).
+3. In another PowerShell window run the new copy's script without restarting:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File C:\tmp\new\DuskreaderPC\Update-DuskreaderPC.ps1 `
+     -ServerPid <java pid> -AppDir C:\tmp\DuskreaderPC -NewAppDir C:\tmp\new\DuskreaderPC `
+     -DataDir C:\tmp\data -Port 4591 -FromVersion 0.1.0 -ToVersion 0.1.1 `
+     -ResultFile C:\tmp\result.json -LogFile C:\tmp\update.log -NoRestart
+   ```
+
+   It waits until you close the old app's window (or stop the Java process), then should leave
+   the old files in `C:\tmp\DuskreaderPC\previous-version`, the new ones in
+   `C:\tmp\DuskreaderPC` (`version.txt` says `0.1.1`), `"status": "done"` in
+   `C:\tmp\result.json`, and `C:\tmp\data` unchanged. Drop `-NoRestart` to check that the new
+   version starts again with the same data folder and port.
+4. Try the failures: an Explorer window or `cmd` opened inside `C:\tmp\DuskreaderPC\webUI`
+   while it runs (it should put the old version back, say `rolled-back`, and keep every file), a
+   wrong `-ToVersion` (nothing changed, `failed`), and `-DataDir` inside the app folder (refused).
+5. The whole flow from Settings → About, without GitHub: make the new version's zip with
+   `Build-DuskreaderPC.ps1 -Zip`, serve it with `tools/fake-release` (`FAKE_RELEASE_ZIP` and
+   `FAKE_RELEASE_VERSION`, see its README), then in the same PowerShell window set
+   `$env:DUSKREADER_UPDATE_BASE_URL = 'http://127.0.0.1:4602'` and start the old copy from its
+   folder. Check now, Download, Install and restart: the app should close, a window shows the
+   progress, and the new version opens with the same library; About then shows the result.
 
 ### Where your data goes
 

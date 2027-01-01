@@ -580,3 +580,77 @@ Choices made while building the first version, so they can be changed later on p
      - `src/i18n/locales/en.po`: the new strings.
      Our own `duskreader/saved/ImageStore.kt` changed too (the chosen folder, the search in earlier folders, the check
      that a file lies in its folder, and `existingImageStatus`).
+
+### 14. Update from inside the app
+
+118. **Releases come from GitHub's REST API** (`/repos/duskreader/duskreader-pc/releases`, 30 per page, no
+     account), not the Android app's GitLab. Drafts, pre-releases and tags that aren't versions are never offered;
+     every release newer than the running one adds its notes to "What's new". The address can be changed with
+     `duskreader.update.baseUrl` (or `DUSKREADER_UPDATE_BASE_URL`) for the fake release server in
+     `tools/fake-release/`. The server tests use a fake release server inside the test JVM and point the setting at a
+     closed local port, and the browser test points the test server at `tools/fake-release` (one marked line in
+     `tests/e2e/environment.mjs`, needed because the server's own daily check starts 30 s after start-up), so no
+     test asks GitHub for our releases.
+119. **Versions follow the Android rules** (strip `v`, compare the numbers, missing parts are 0), and a `-suffix`
+     sorts before the plain version. The running version is `duskreader/version.txt` in the jar (`0.1.0` for now);
+     the release workflow refuses a tag that doesn't match it.
+120. **A release has `DuskreaderPC-windows-<version>.zip` and `SHA256SUMS.txt`.** The workflow makes them for `v*`
+     tags and creates a **draft** release (`gh release create --draft`); it never publishes. The owner writes the
+     notes and presses Publish; until then the app sees nothing. A release without both files is shown, with a link
+     to its page, but can't be downloaded from the app. `Build-DuskreaderPC.ps1 -Zip` makes the same two files
+     locally.
+121. **The SHA-256 is checked before anything is unpacked**, while downloading into `<zip>.part`; a mismatch deletes
+     the download. It is checked again right before installing. It protects against broken or swapped downloads,
+     not against someone who controls the GitHub repository, since the checksum comes from the same release;
+     signing releases would be the next step. Downloads must be https (plain http only when the base address was
+     changed), at most 600 MB, may not redirect between http and https, and unpack to at most 1.5 GB and 20 000
+     files, every entry inside its folder (no `..`, absolute paths or drive letters). The package must hold the jar,
+     both scripts, `webUI/index.html` and a `version.txt` with the release's version.
+122. **Nothing happens without a click.** The automatic check is on by default, runs once a day (first 30 s after
+     start), only checks, and tells admins with a notice on any page but About ("Later" hides it for a day in that
+     browser, "Skip this version" hides that version for the server). Downloading is one click; installing is a
+     second click, "Install and restart", behind a confirmation dialog, and the server only installs a download in
+     the READY state. "Check now" asks at most once a minute and not at all while GitHub limits requests.
+123. **Only admins (the ADMIN role) see releases and can update**, whatever other permissions a user has; others
+     only see the version. With Suwayomi's "no login" mode every visitor is admin, as for the other settings.
+124. **The data folder is never touched.** Everything the update writes is in `duskreader/update` inside the data
+     folder (the zip, the unpacked package, `ready.json`, and at install time the updater's copy, its log and
+     `result.json`); a checked download survives a restart and a newer release replaces it. The updater script gets
+     the data folder only to check that it isn't inside the app folder and to start the app with it again.
+125. **Installing hands over to `Update-DuskreaderPC.ps1`**, the new version's copy, run from the update folder,
+     then the server exits 2 s later. The script checks everything first, waits for the server to stop and the jar to
+     be free, moves only the package's own top-level items into `previous-version` inside the app folder, copies the
+     new ones in and starts the app with the same data folder and port. On a failure it puts the moved items back and
+     removes only what it copied, so an item that could not be moved (an open file) is never deleted, then starts
+     the old version (`rolled-back`). Other files in the app folder stay. Its result shows in About after the
+     restart. Its parameters are a contract, because an old server starts the new version's copy. **It could not be
+     run here** (no PowerShell in the cloud); README.md has a recipe for trying it on Windows.
+126. **Only a packaged copy on Windows can replace itself**: started by `Start-DuskreaderPC.ps1` (which passes
+     `duskreader.appDir`), running that folder's own jar, with the data folder outside it. Anything else (the browser
+     test's Linux server included) can still check and show what's new, with "Install and restart" disabled and the
+     reason shown.
+127. **Suwayomi's own server update notice is replaced by ours** in `App.tsx`: `<ServerUpdateChecker />` tells about
+     new **Suwayomi** server releases and links to their download, which Duskreader users must not install over
+     Duskreader for PC (it would drop our server code). `<DuskreaderUpdateNotifier />` takes its place. Suwayomi's
+     About page and `<WebUIUpdateChecker />` still ask the server to check Suwayomi's releases on GitHub (`About.tsx`,
+     not changed); hiding them is left for later. `tests/e2e/pc-update.mjs` answers those two queries itself on its
+     pages, so the update checks don't make the test server ask GitHub; the earlier browser groups still let them
+     through, as before this feature.
+128. **Not a series-page tab or a menu page**: `src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx`
+     is a block in Settings → About (hooked into our `DuskreaderAboutSection.tsx`), and
+     `DuskreaderUpdateNotifier.tsx` is app-wide. GraphQL: query `duskreaderUpdate`, mutations
+     `checkDuskreaderUpdate`, `setDuskreaderUpdateSettings`, `downloadDuskreaderUpdate`, `discardDuskreaderUpdate`,
+     `installDuskreaderUpdate`. **No new tables**; settings in our own preference store `duskreader_update`
+     (`autoCheck`, `skippedVersion`, `lastCheckAt`, `lastReleases`), the browser's `Duskreader::update::remindAfter`
+     (Later), and the Java properties `duskreader.update.baseUrl` and `duskreader.appDir`. The browser checks are in
+     `tests/e2e/pc-update.mjs` (screenshots 115 to 127), run last; they never click Install.
+129. **Suwayomi files changed for this feature** (each change marked `Duskreader`):
+     - `server/.../graphql/server/TachideskGraphQLSchema.kt`: registers `DuskreaderUpdateQuery` and
+       `DuskreaderUpdateMutation` (4 lines).
+     - `server/.../server/ServerSetup.kt`: `DuskreaderUpdates.start()` after the sync task, for the daily check (an
+       import and a call). The server tests don't run it.
+     - `src/App.tsx`: `<ServerUpdateChecker />` and its import replaced by `<DuskreaderUpdateNotifier />` (see 127).
+     - `src/i18n/locales/en.po`: the new strings.
+     Our own files changed too: `branding/DuskreaderAboutSection.tsx` (the hook-in), the Windows scripts, the
+     package README and the workflow (the `release` job), `tests/e2e/environment.mjs` (one line) and
+     `tests/e2e/pc-features.mjs` (an import and a call).

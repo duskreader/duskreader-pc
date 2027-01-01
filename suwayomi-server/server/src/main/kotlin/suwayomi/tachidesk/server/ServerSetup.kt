@@ -39,6 +39,7 @@ import org.jetbrains.exposed.v1.jdbc.update
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import suwayomi.tachidesk.duskreader.update.DuskreaderUpdates // Duskreader: feature 14
 import suwayomi.tachidesk.global.impl.KcefWebView.Companion.toCefCookie
 import suwayomi.tachidesk.global.impl.sync.SyncManager
 import suwayomi.tachidesk.global.impl.util.Bcrypt
@@ -487,6 +488,8 @@ fun applicationSetup() {
     DownloadManager.restoreAndResumeDownloads()
 
     SyncManager.scheduleSyncTask()
+
+    DuskreaderUpdates.start() // Duskreader: feature 14, checks for new versions once a day; never installs by itself
 
     // asynchronously initialize CEF
     GlobalScope.launch {

@@ -13,7 +13,8 @@
 4. It checks that no answer the browser gets, and no server log, contains the API key.
 5. It stops everything it started, prints which checks passed and saves screenshots.
 
-It never contacts pornhwadb.com and needs no real API key.
+It never contacts pornhwadb.com and needs no real API key. For updates the server asks a fake release server
+(`tools/fake-release/`) instead of GitHub.
 
 ## What it needs
 
@@ -53,6 +54,7 @@ could not run.
 | `DR_E2E_WEBUI_BUILD` | `suwayomi-webui/build` | The built web interface to serve |
 | `DR_E2E_SERVER_PORT` | `4600` | Port of the test server |
 | `DR_E2E_STANDIN_PORT` | `4601` | Port of the stand-in |
+| `DR_E2E_RELEASE_PORT` | `4602` | Port of the fake release server ([tools/fake-release](../../tools/fake-release/)), which the server asks instead of GitHub for updates |
 | `DR_E2E_SCREENSHOTS` | `duskreader-e2e-screenshots` in the system's temporary folder | Where the screenshots go |
 | `DR_E2E_DATA_DIR` | a new temporary folder | The server's data folder. **Emptied before the test** |
 | `DR_E2E_KEEP_DATA` | off | `1` keeps the data folder and its logs after the test |
@@ -67,5 +69,7 @@ only the made-up stand-in data and the generated test pages.
 - `run.mjs`: the first version's checks, and the test run itself
 - `pc-features.mjs`: the checks of the features added on the `pc-features` branch, one group per feature
 - `pc-images.mjs`, `pc-collections.mjs`, `pc-similar.mjs`: the groups of features 6, 7 and 8, which `pc-features.mjs` runs after the others
+- `pc-update.mjs`: the checks of "Update from inside the app" (feature 14), against the fake release server; it never
+  installs
 - `environment.mjs`: starts and stops the server and the stand-in, and makes the test library
 - `png.mjs`: draws the plain test pages, without dependencies

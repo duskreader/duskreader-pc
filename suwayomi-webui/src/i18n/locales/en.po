@@ -712,6 +712,10 @@ msgstr "Also remove from {0}"
 msgid "An entry can not be in the Default category and other categories at the same time"
 msgstr "An entry can not be in the Default category and other categories at the same time"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "An update replaces only the app's files. Your library, settings, downloads, bookmarks and images are in the data folder, which is never touched. The previous version is kept in the app folder's \"previous-version\" folder."
+msgstr "An update replaces only the app's files. Your library, settings, downloads, bookmarks and images are in the data folder, which is never touched. The previous version is kept in the app folder's \"previous-version\" folder."
+
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "and"
 msgstr "and"
@@ -1080,6 +1084,7 @@ msgstr "Can't migrate an entry to itself"
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 #: src/features/duskreader/saved/memory/ImageViewer.tsx
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 #: src/features/duskreader/upload/components/UploadProgress.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
@@ -1102,6 +1107,7 @@ msgid "Cancel all for this series"
 msgstr "Cancel all for this series"
 
 #: src/features/chapter/Chapter.constants.ts
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 msgid "Cancel download"
 msgstr "Cancel download"
 
@@ -1288,6 +1294,14 @@ msgstr "Check description"
 msgid "Check for new cover and details when updating library"
 msgstr "Check for new cover and details when updating library"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Check for updates automatically"
+msgstr "Check for updates automatically"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Check now"
+msgstr "Check now"
+
 #: src/features/source/browse/screens/SourceMangas.tsx
 msgid "Check out"
 msgstr "Check out"
@@ -1303,6 +1317,14 @@ msgstr "Checking for authentication…"
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "Checking for update"
 msgstr "Checking for update"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Checking for updates…"
+msgstr "Checking for updates…"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Checking the download's SHA-256…"
+msgstr "Checking the download's SHA-256…"
 
 #: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 msgid "Choose backup file…"
@@ -1529,6 +1551,10 @@ msgstr "Could not change the bookmark"
 msgid "Could not change the collection"
 msgstr "Could not change the collection"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Could not change the setting"
+msgstr "Could not change the setting"
+
 #: src/features/duskreader/upload/screens/PornhwaDbUpload.tsx
 msgid "Could not change what to send"
 msgstr "Could not change what to send"
@@ -1545,6 +1571,7 @@ msgstr "Could not check for duplicated manga in your library.\n"
 msgid "Could not check for update"
 msgstr "Could not check for update"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 #: src/features/updates/components/UpdateChecker.tsx
 msgid "Could not check for updates"
 msgstr "Could not check for updates"
@@ -1589,6 +1616,10 @@ msgstr "Could not delete the bookmark type"
 msgid "Could not delete the collection"
 msgstr "Could not delete the collection"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Could not delete the download"
+msgstr "Could not delete the download"
+
 #: src/features/duskreader/saved/memory/ImageViewer.tsx
 msgid "Could not delete the image"
 msgstr "Could not delete the image"
@@ -1609,6 +1640,10 @@ msgstr "Could not go back to the categories"
 #: src/features/browse/extensions/Extensions.tsx
 msgid "Could not install the extension"
 msgstr "Could not install the extension"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Could not install the update"
+msgstr "Could not install the update"
 
 #: src/features/category/screens/CategorySettings.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
@@ -1786,6 +1821,11 @@ msgstr "Could not save theme changes"
 msgid "Could not search source"
 msgstr "Could not search source"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdateNotifier.tsx
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Could not skip the version"
+msgstr "Could not skip the version"
+
 #: src/features/duskreader/upload/screens/PornhwaDbUpload.tsx
 msgid "Could not start finding the matches"
 msgstr "Could not start finding the matches"
@@ -1795,6 +1835,10 @@ msgstr "Could not start finding the matches"
 msgid "Could not start sync"
 msgstr "Could not start sync"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Could not start the download"
+msgstr "Could not start the download"
+
 #: src/features/duskreader/upload/screens/PornhwaDbUpload.tsx
 msgid "Could not start the upload"
 msgstr "Could not start the upload"
@@ -1802,6 +1846,10 @@ msgstr "Could not start the upload"
 #: src/features/updates/components/UpdateChecker.tsx
 msgid "Could not stop global update"
 msgstr "Could not stop global update"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Could not stop the download"
+msgstr "Could not stop the download"
 
 #: src/features/manga/Manga.constants.ts
 #: src/features/tracker/components/TrackerSearch.tsx
@@ -2056,6 +2104,10 @@ msgstr "Delete chapters"
 msgid "Delete collection"
 msgstr "Delete collection"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Delete download"
+msgstr "Delete download"
+
 #: src/features/migration/components/MigrationOptionsDialog.tsx
 msgid "Delete downloaded"
 msgstr "Delete downloaded"
@@ -2181,8 +2233,13 @@ msgstr "Doujinshi"
 #: src/features/chapter/Chapter.constants.ts
 #: src/features/chapter/components/buttons/ChapterDownloadButton.tsx
 #: src/features/chapter/components/ChaptersToolbarMenu.tsx
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 msgid "Download"
 msgstr "Download"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Download ({sizeText})"
+msgstr "Download ({sizeText})"
 
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "Download ahead"
@@ -2209,6 +2266,10 @@ msgstr "Download location"
 msgid "Download new chapters"
 msgstr "Download new chapters"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Download of version {downloadVersion}"
+msgstr "Download of version {downloadVersion}"
+
 #: src/features/downloads/screens/DownloadQueue.tsx
 #: src/features/navigation-bar/NavigationBar.constants.ts
 msgid "Download queue"
@@ -2228,6 +2289,14 @@ msgstr "Downloaded"
 #: src/features/settings/Settings.constants.ts
 msgid "Downloading"
 msgstr "Downloading"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Downloading… {downloadedText}"
+msgstr "Downloading… {downloadedText}"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Downloading… {downloadedText} of {totalText}"
+msgstr "Downloading… {downloadedText} of {totalText}"
 
 #: src/features/downloads/screens/DownloadSettings.tsx
 #: src/features/navigation-bar/NavigationBar.constants.ts
@@ -2267,6 +2336,27 @@ msgstr "Duplicated entries"
 #: src/features/duskreader/branding/DuskreaderAboutSection.tsx
 msgid "Duskreader for PC"
 msgstr "Duskreader for PC"
+
+#. placeholder {0}: status.currentVersion
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Duskreader for PC {0}"
+msgstr "Duskreader for PC {0}"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdateNotifier.tsx
+msgid "Duskreader for PC {version} is available."
+msgstr "Duskreader for PC {version} is available."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdateNotifier.tsx
+msgid "Duskreader for PC {version} is downloaded and ready to install."
+msgstr "Duskreader for PC {version} is downloaded and ready to install."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Duskreader for PC closes, replaces its app files with version {downloadVersion} and starts again. A window shows the progress; keep it open until the app is back. Your library, settings and downloads stay as they are."
+msgstr "Duskreader for PC closes, replaces its app files with version {downloadVersion} and starts again. A window shows the progress; keep it open until the app is back. Your library, settings and downloads stay as they are."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Duskreader for PC is closing to install version {downloadVersion}. A window shows the progress; keep it open. This page reloads when the app is back."
+msgstr "Duskreader for PC is closing to install version {downloadVersion}. A window shows the progress; keep it open. This page reloads when the app is back."
 
 #: src/features/settings/screens/Appearance.tsx
 msgid "Dynamic theme colors on manga page"
@@ -2687,6 +2777,14 @@ msgstr "Fuzzy search"
 msgid "General"
 msgstr "General"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "GitHub could not be reached. Check your internet connection and try again later."
+msgstr "GitHub could not be reached. Check your internet connection and try again later."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "GitHub is limiting requests from this network. Try again after {retryTime}."
+msgstr "GitHub is limiting requests from this network. Try again after {retryTime}."
+
 #: src/features/settings/screens/About.tsx
 msgid "GitHub Server"
 msgstr "GitHub Server"
@@ -2981,9 +3079,17 @@ msgstr "Information"
 msgid "Install"
 msgstr "Install"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Install and restart"
+msgstr "Install and restart"
+
 #: src/features/browse/extensions/Extensions.tsx
 msgid "Install external extension"
 msgstr "Install external extension"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Install version {downloadVersion} and restart?"
+msgstr "Install version {downloadVersion} and restart?"
 
 #: src/features/extension/Extensions.constants.ts
 msgid "Installed"
@@ -2996,6 +3102,14 @@ msgstr "Installing"
 #: src/features/browse/extensions/Extensions.tsx
 msgid "Installing extension file…"
 msgstr "Installing extension file…"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Installing from here works on Windows only. Download the new version from its page and replace the app's files by hand; your data folder stays as it is."
+msgstr "Installing from here works on Windows only. Download the new version from its page and replace the app's files by hand; your data folder stays as it is."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Installing version {downloadVersion}…"
+msgstr "Installing version {downloadVersion}…"
 
 #: src/features/settings/screens/WebUISettings.tsx
 msgid "Interface"
@@ -3117,6 +3231,11 @@ msgstr "Larger albums"
 msgid "Larger images"
 msgstr "Larger images"
 
+#. placeholder {0}: formatTime(status.lastCheckedAt)
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Last checked {0}."
+msgstr "Last checked {0}."
+
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Last read"
 msgstr "Last read"
@@ -3137,6 +3256,10 @@ msgstr "Last update: {date}"
 #: src/features/extension/Extensions.constants.ts
 msgid "Last used"
 msgstr "Last used"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdateNotifier.tsx
+msgid "Later"
+msgstr "Later"
 
 #: src/features/browse/sources/components/SourceCard.tsx
 #: src/features/source/browse/screens/SourceMangas.tsx
@@ -3724,6 +3847,10 @@ msgstr "No manga matches this filter"
 msgid "No match found"
 msgstr "No match found"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "No notes for this version."
+msgstr "No notes for this version."
+
 #: src/features/reader/viewer/ReaderChapterViewer.tsx
 msgid "No pages found"
 msgstr "No pages found"
@@ -3782,6 +3909,10 @@ msgstr "None of the chapters you read has a PornhwaDB scene. Open a series to ma
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Not added"
 msgstr "Not added"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Not checked yet."
+msgstr "Not checked yet."
 
 #: src/features/duskreader/upload/components/UploadReview.tsx
 msgid "Not matched ({unmatchedCount})"
@@ -3890,6 +4021,10 @@ msgstr "Offset double spreads"
 msgid "Ok"
 msgstr "Ok"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Once a day. It only checks and tells admins; nothing is downloaded or installed without your click."
+msgstr "Once a day. It only checks and tells admins; nothing is downloaded or installed without your click."
+
 #: src/features/tracker/Tracker.constants.ts
 msgid "Oneshot"
 msgstr "Oneshot"
@@ -3897,6 +4032,10 @@ msgstr "Oneshot"
 #: src/features/manga/Manga.constants.ts
 msgid "Ongoing"
 msgstr "Ongoing"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Only an admin of this server can update it."
+msgstr "Only an admin of this server can update it."
 
 #: src/features/migration/Migration.constants.ts
 msgid "Only outdated matches found"
@@ -4001,6 +4140,10 @@ msgstr "Open random entry"
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Open the <0>Developer page</0>. If it does not open, go to My Profile → Account preferences → Developer."
 msgstr "Open the <0>Developer page</0>. If it does not open, go to My Profile → Account preferences → Developer."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Open the release page"
+msgstr "Open the release page"
 
 #: src/features/settings/screens/WebUISettings.tsx
 msgid "Open the WebUI when starting the server"
@@ -4321,6 +4464,10 @@ msgstr "Reading mode"
 #: src/features/duskreader/upload/components/UploadReadingSettings.tsx
 msgid "Reading progress"
 msgstr "Reading progress"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Reading the update status…"
+msgstr "Reading the update status…"
 
 #: src/base/components/AppbarSearch.tsx
 msgid "Recent searches"
@@ -5073,6 +5220,11 @@ msgstr "Skip duplicate chapters"
 msgid "Skip filtered chapters"
 msgstr "Skip filtered chapters"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdateNotifier.tsx
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Skip this version"
+msgstr "Skip this version"
+
 #: src/features/settings/components/globalUpdate/GlobalUpdateSettingsEntries.tsx
 msgid "Skip updating entries"
 msgstr "Skip updating entries"
@@ -5388,6 +5540,22 @@ msgstr "The category is empty"
 msgid "The default folder is used again."
 msgstr "The default folder is used again."
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "The download didn't match the release's SHA-256 checksum, so it was deleted. Nothing was installed. Try again; if it keeps happening, tell the developers."
+msgstr "The download didn't match the release's SHA-256 checksum, so it was deleted. Nothing was installed. Try again; if it keeps happening, tell the developers."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "The download failed. Check your internet connection and try again."
+msgstr "The download failed. Check your internet connection and try again."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "The download is much larger than a Duskreader for PC package should be, so it was stopped and deleted."
+msgstr "The download is much larger than a Duskreader for PC package should be, so it was stopped and deleted."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "The download isn't a Duskreader for PC package of this version, so it was deleted. Nothing was installed."
+msgstr "The download isn't a Duskreader for PC package of this version, so it was deleted. Nothing was installed."
+
 #: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 msgid "The folder couldn't be changed: {error}"
 msgstr "The folder couldn't be changed: {error}"
@@ -5512,6 +5680,25 @@ msgstr "The theme name must be unique and has a limit of 16 characters"
 msgid "The title of every series you open is sent to pornhwadb.com to find its match."
 msgstr "The title of every series you open is sent to pornhwadb.com to find its match."
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "The update status could not be read."
+msgstr "The update status could not be read."
+
+#. placeholder {0}: last.toVersion
+#. placeholder {1}: last.fromVersion
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "The update to {0} on {when} failed, so version {1} was put back."
+msgstr "The update to {0} on {when} failed, so version {1} was put back."
+
+#. placeholder {0}: last.toVersion
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "The update to {0} on {when} failed."
+msgstr "The update to {0} on {when} failed."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "The updater could not be started. Nothing was changed."
+msgstr "The updater could not be started. Nothing was changed."
+
 #: src/features/duskreader/upload/screens/PornhwaDbUpload.tsx
 msgid "The upload stopped because of an error. The server log has the details."
 msgstr "The upload stopped because of an error. The server log has the details."
@@ -5574,6 +5761,10 @@ msgstr "This collection doesn't exist."
 msgid "This collection is empty. Open the bookmark menu of a chapter or scene (the arrow next to its bookmark button) to add it."
 msgstr "This collection is empty. Open the bookmark menu of a chapter or scene (the arrow next to its bookmark button) to add it."
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "This copy wasn't started from a Duskreader for PC folder with \"Start Duskreader PC.bat\", so it can't replace itself. Download the new version from its page instead."
+msgstr "This copy wasn't started from a Duskreader for PC folder with \"Start Duskreader PC.bat\", so it can't replace itself. Download the new version from its page instead."
+
 #: src/features/browse/screens/BrowseSettings.tsx
 msgid "This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app."
 msgstr "This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app."
@@ -5599,6 +5790,10 @@ msgstr "This image can't be shown"
 msgid "This is a file, not a folder."
 msgstr "This is a file, not a folder."
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "This is taking longer than expected. If Duskreader for PC doesn't come back, start it with \"Start Duskreader PC.bat\". The updater's log, update.log, is in the duskreader/update folder of the data folder."
+msgstr "This is taking longer than expected. If Duskreader for PC doesn't come back, start it with \"Start Duskreader PC.bat\". The updater's log, update.log, is in the duskreader/update folder of the data folder."
+
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "This is the latest version"
 msgstr "This is the latest version"
@@ -5623,6 +5818,14 @@ msgstr "This month"
 #: src/features/duskreader/capture/components/PageCropDialog.tsx
 msgid "This page can't be cropped"
 msgstr "This page can't be cropped"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "This release has no SHA256SUMS.txt checksum file, so its download can't be checked and isn't offered here. Open its page to download it by hand."
+msgstr "This release has no SHA256SUMS.txt checksum file, so its download can't be checked and isn't offered here. Open its page to download it by hand."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "This release has no Windows download ({fileName}), so it can't be installed from here. Open its page to see what to do."
+msgstr "This release has no Windows download ({fileName}), so it can't be installed from here. Open its page to see what to do."
 
 #: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 msgid "This series isn't matched with a series on PornhwaDB."
@@ -5771,6 +5974,7 @@ msgstr "Tree Frog Green"
 msgid "Trim borders"
 msgstr "Trim borders"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 #: src/features/duskreader/upload/screens/PornhwaDbUpload.tsx
 msgid "Try again"
 msgstr "Try again"
@@ -5864,6 +6068,7 @@ msgstr "Understood"
 
 #: src/features/duskreader/capture/CaptureService.tsx
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 msgid "Undo"
 msgstr "Undo"
 
@@ -5966,11 +6171,18 @@ msgstr "Update progress after manually marking as read"
 msgid "Update progress after reading"
 msgstr "Update progress after reading"
 
+#. placeholder {0}: last.fromVersion
+#. placeholder {1}: last.toVersion
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Updated from {0} to {1} on {when}."
+msgstr "Updated from {0} to {1} on {when}."
+
 #: src/features/app-updates/components/ServerUpdateChecker.tsx
 #: src/features/app-updates/components/WebUIUpdateChecker.tsx
 msgid "Updated version"
 msgstr "Updated version"
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 #: src/features/navigation-bar/NavigationBar.constants.ts
 #: src/features/updates/screens/Updates.tsx
 msgid "Updates"
@@ -6077,6 +6289,26 @@ msgstr "Veronica"
 msgid "Version"
 msgstr "Version"
 
+#. placeholder {0}: newer.version
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Version {0}"
+msgstr "Version {0}"
+
+#. placeholder {0}: release.version
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Version {0} is available."
+msgstr "Version {0} is available."
+
+#. placeholder {0}: newer.version
+#. placeholder {1}: formatDate(newer.publishedAt)
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Version {0}, {1}"
+msgstr "Version {0}, {1}"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Version {downloadVersion} is downloaded and its SHA-256 checksum matches. It is installed only when you click Install and restart."
+msgstr "Version {downloadVersion} is downloaded and its SHA-256 checksum matches. It is installed only when you click Install and restart."
+
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 msgid "Vertical"
 msgstr "Vertical"
@@ -6156,6 +6388,11 @@ msgstr "What to send for all entries"
 #: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 msgid "What was imported"
 msgstr "What was imported"
+
+#: src/features/duskreader/updates/components/DuskreaderUpdateNotifier.tsx
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "What's new"
+msgstr "What's new"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "When enabled, download and streaming links are provided directly in the chapter list. KoSync strategies are applied, but PROMPT conflicts are ignored (treating local progress as priority)"
@@ -6243,6 +6480,10 @@ msgstr "You have an entry in your library with the same name."
 msgid "You have not read any series yet."
 msgstr "You have not read any series yet."
 
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "You have the newest version."
+msgstr "You have the newest version."
+
 #: src/features/browse/extensions/Extensions.tsx
 msgid "You have to add a extension store to be able to install extensions"
 msgstr "You have to add a extension store to be able to install extensions"
@@ -6255,6 +6496,11 @@ msgstr "You haven't read a chapter this month."
 msgid "You haven't read a chapter this year."
 msgstr "You haven't read a chapter this year."
 
+#. placeholder {0}: release.version
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "You skipped version {0}, so you aren't told about it outside this page."
+msgstr "You skipped version {0}, so you aren't told about it outside this page."
+
 #: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 msgid "Your API key doesn't have the \"{permission}\" permission this needs. Characters, scenes, similar series and reviews keep working without it. To use this too, create a key with it on PornhwaDB and save it in the settings."
 msgstr "Your API key doesn't have the \"{permission}\" permission this needs. Characters, scenes, similar series and reviews keep working without it. To use this too, create a key with it on PornhwaDB and save it in the settings."
@@ -6266,6 +6512,14 @@ msgstr "Your API key needs the \"{readPermission}\" and \"{writePermission}\" pe
 #: src/features/settings/Settings.constants.ts
 msgid "Your browser will prompt you to enter credentials with a dialog."
 msgstr "Your browser will prompt you to enter credentials with a dialog."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Your data folder is inside the app folder, so installing from here could lose it. Move the data folder elsewhere (with -DataDir) or update by hand."
+msgstr "Your data folder is inside the app folder, so installing from here could lose it. Move the data folder elsewhere (with -DataDir) or update by hand."
+
+#: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
+msgid "Your data stays as it is"
+msgstr "Your data stays as it is"
 
 #: src/features/library/screens/Library.tsx
 msgid "Your library is empty"
