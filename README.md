@@ -109,14 +109,23 @@ PornhwaDB on each series page, like the Android app
   again. Your data folder is never touched. Only admins can update, and only a copy started from
   a `DuskreaderPC` folder on Windows can replace itself; others can still check and open the
   release page. "Skip this version" and "Later" hide the notice.
+- **Phone sync, the PC side** (the design is [docs/SYNC.md](docs/SYNC.md)): Settings → Phone sync turns sync on
+  (off by default; only admins), shows the PC's addresses and its certificate fingerprint, makes a one-time pairing
+  code (10 minutes, once) with a countdown, lists the paired phones with their last sync (Rename, Unpair), the recent
+  sync events, what waits and which sources to install. The server serves the sync API over HTTPS on its own port
+  (4591) with its own certificate, whose fingerprint the phone pins. It swaps the library, categories, reading
+  progress, bookmark types, bookmarks, chapter notes, collections, saved images (and their files) and PornhwaDB
+  matches with the phone, carries deletions, and merges changes made on both sides by fixed rules (read wins, a note
+  edited on both keeps both texts, and so on). Data goes only between your own paired phones and the PC; each user's
+  phones see only that user's data; with no login, only the PC itself can pair a phone. Plain HTTP only with "Allow
+  unencrypted sync", from the home network or a VPN. The page shows the code, addresses and fingerprint as text, not
+  yet as a QR code. The Android app's side is still to come.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
 
-Not yet: private categories, phone sync, an installer, and updates on Linux and macOS (they can check
-and show what's new, but are updated by hand).
-
-Phone sync is designed in [docs/SYNC.md](docs/SYNC.md) and waits for approval before it is built.
+Not yet: private categories, the phone's side of sync (and a QR code for pairing), an installer, and
+updates on Linux and macOS (they can check and show what's new, but are updated by hand).
 
 ## Run it on Windows
 

@@ -14,15 +14,18 @@ import io.javalin.http.NotFoundResponse
 import suwayomi.tachidesk.duskreader.saved.ImageStore
 import suwayomi.tachidesk.duskreader.saved.ImageType
 import suwayomi.tachidesk.duskreader.saved.MemoryRepository
+import suwayomi.tachidesk.duskreader.sync.DuskreaderSyncApi
 import suwayomi.tachidesk.server.JavalinSetup.Attribute
 import suwayomi.tachidesk.server.JavalinSetup.getAttribute
 import suwayomi.tachidesk.server.user.requireUser
 
-/** Our REST endpoints, for what GraphQL can't carry: the files of the images users keep. */
+/** Our REST endpoints, for what GraphQL can't carry: the files of the images users keep, and phone sync. */
 object DuskreaderAPI {
     fun defineEndpoints() {
         path("duskreader") {
             get("images/{imageId}", ::image)
+            // feature 15: the phone sync API over plain HTTP, refused unless "Allow unencrypted sync" is on
+            path("sync") { DuskreaderSyncApi.routes(secure = false) }
         }
     }
 

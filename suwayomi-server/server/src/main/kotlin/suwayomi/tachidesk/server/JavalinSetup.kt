@@ -38,6 +38,7 @@ import org.eclipse.jetty.ee10.servlet.SessionHandler
 import org.eclipse.jetty.http.HttpCookie
 import org.eclipse.jetty.server.ServerConnector
 import suwayomi.tachidesk.duskreader.DuskreaderAPI // Duskreader
+import suwayomi.tachidesk.duskreader.sync.DuskreaderSyncApi // Duskreader: feature 15
 import suwayomi.tachidesk.global.GlobalAPI
 import suwayomi.tachidesk.graphql.GraphQL
 import suwayomi.tachidesk.graphql.types.AuthMode
@@ -273,7 +274,8 @@ object JavalinSetup {
             val isPreFlight = ctx.method() == HandlerType.OPTIONS
             val isApi = ctx.path().startsWith(ServerSubpath.maybeAddAsPrefix("/api/"))
 
-            val requiresAuthentication = !isPreFlight && !isPageIcon && !isWebManifest
+            val requiresAuthentication =
+                !isPreFlight && !isPageIcon && !isWebManifest && !DuskreaderSyncApi.skipsLogin(ctx.path()) // Duskreader: device token
             if (!requiresAuthentication) {
                 return@beforeMatched
             }

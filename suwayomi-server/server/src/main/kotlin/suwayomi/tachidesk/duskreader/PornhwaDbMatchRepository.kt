@@ -16,6 +16,8 @@ import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
+import suwayomi.tachidesk.duskreader.sync.SyncKind
+import suwayomi.tachidesk.duskreader.sync.SyncTouches
 import suwayomi.tachidesk.manga.model.table.MangaTable
 
 data class PornhwaDbMatch(
@@ -87,6 +89,7 @@ object PornhwaDbMatchRepository {
         details: String?,
         fetchedAt: Long,
     ) {
+        SyncTouches.touch(null, SyncKind.MATCH, mangaId)
         transaction {
             val updated =
                 PornhwaDbMatchTable.update({ PornhwaDbMatchTable.manga eq mangaId }) {

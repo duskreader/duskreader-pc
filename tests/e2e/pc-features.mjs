@@ -17,6 +17,7 @@ import { statisticsChecks } from './pc-statistics.mjs'; // feature 11
 import { uploadChecks } from './pc-upload.mjs'; // feature 12
 import { importChecks } from './pc-import.mjs'; // feature 13
 import { updateChecks } from './pc-update.mjs'; // feature 14
+import { syncChecks } from './pc-sync.mjs'; // feature 15
 
 export const DESKTOP = { width: 1440, height: 900 };
 export const SMALL = { width: 390, height: 844 };
@@ -43,6 +44,7 @@ export async function runPcFeatureChecks(t, ctx) {
   await importChecks(t, ctx); // feature 13, before statistics; it adds bookmarks, notes and images, not read state
   await statisticsChecks(t, ctx); // feature 11, last: it changes read state
   await updateChecks(t, ctx); // feature 14, after statistics: it only leaves a made-up newer version skipped
+  await syncChecks(t, ctx); // feature 15, last: it turns phone sync on and off again
 }
 
 /** The chapters of an entry as the server has them. */

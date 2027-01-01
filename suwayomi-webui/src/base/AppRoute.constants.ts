@@ -147,6 +147,11 @@ export const AppRoutes = {
                 match: 'duskreader-import',
                 path: '/settings/duskreader-import',
             },
+            // Duskreader: feature 15
+            duskreaderPhoneSync: {
+                match: 'phone-sync',
+                path: '/settings/phone-sync',
+            },
         },
     },
     sources: {

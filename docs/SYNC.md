@@ -1,5 +1,5 @@
-> **Proposal, waiting for the owner's approval.** Nothing here is built yet, and nothing in the Android app is changed
-> until the owner approves this design and answers the open questions at the end.
+> **Approved as proposed** (2 Jan 2027), with every proposed answer to the open questions at the end. The PC side is
+> built (DECISIONS 131 to 146), and so is Settings → Phone sync (DECISIONS 147 to 152); the Android side comes next.
 
 # Sync between phone and PC (feature 15)
 
@@ -47,7 +47,10 @@ KOReader sync are left untouched.
 1. On the PC, **Settings → Phone sync → Pair a phone** shows an 8-character code (like `K7QM-4XPD`) and a QR code with
    the code, the PC's addresses and its certificate fingerprint. The code works once, for 10 minutes, and is stored
    only as a hash, like Suwayomi's one-time codes (`UserCodeTable`).
-2. The phone scans the QR code, or takes the address and code typed in.
+   *For now the page shows the code, the addresses and the fingerprint as text, without a QR image: the web UI has no
+   QR library and none was added (DECISIONS 148). The server already gives the QR text (`qrText`).*
+2. The phone scans the QR code, or takes the address and code typed in. Typed in, the phone has no fingerprint to pin
+   yet: it shows the fingerprint of the PC it reached and pairs only after the user confirms it is the one on the page.
 3. The phone sends the code and its name. The PC answers once with a device id and a long random **device token**,
    and keeps only a hash of it.
 4. The phone keeps the token encrypted with the Android Keystore, as a private preference left out of backups (like

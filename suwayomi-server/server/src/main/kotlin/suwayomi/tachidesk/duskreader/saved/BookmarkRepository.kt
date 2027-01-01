@@ -23,6 +23,8 @@ import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
+import suwayomi.tachidesk.duskreader.sync.SyncKind
+import suwayomi.tachidesk.duskreader.sync.SyncTouches
 import suwayomi.tachidesk.manga.model.table.ChapterTable
 import suwayomi.tachidesk.manga.model.table.ChapterUserTable
 
@@ -72,6 +74,7 @@ object BookmarkRepository {
             } else {
                 val id =
                     DuskreaderBookmarkTypeTable.insert { it[DuskreaderBookmarkTypeTable.name] = trimmed } get DuskreaderBookmarkTypeTable.id
+                SyncTouches.touch(null, SyncKind.BOOKMARK_TYPE)
                 CreateBookmarkTypeResult.CREATED to BookmarkTypeData(id.value, trimmed)
             }
         }
@@ -88,6 +91,7 @@ object BookmarkRepository {
             if (type.isFavorite) return@transaction false
             DuskreaderBookmarkTable.deleteWhere { DuskreaderBookmarkTable.type eq typeId }
             DuskreaderBookmarkTypeTable.deleteWhere { DuskreaderBookmarkTypeTable.id eq typeId }
+            SyncTouches.touch(null, SyncKind.BOOKMARK_TYPE)
             DuskreaderUserSettingTable.deleteWhere {
                 (DuskreaderUserSettingTable.key eq LAST_TYPE_KEY) and (DuskreaderUserSettingTable.value eq typeId.toString())
             }
@@ -178,6 +182,7 @@ object BookmarkRepository {
             if (newTypeIds.isEmpty()) {
                 CollectionRepository.removeFromAll(userId, normalized)
             }
+            SyncTouches.touch(userId, SyncKind.BOOKMARK, normalized.mangaId)
             if (normalized.isChapter) {
                 setChapterFlag(userId, normalized, isBookmarked = newTypeIds.isNotEmpty())
             }
