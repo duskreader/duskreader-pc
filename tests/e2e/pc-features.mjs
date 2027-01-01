@@ -11,6 +11,7 @@ import { deflateSync } from 'node:zlib';
 import { graphql, serverUrl, STANDIN_KEY } from './environment.mjs';
 import { collectionChecks } from './pc-collections.mjs';
 import { imagesChecks } from './pc-images.mjs';
+import { similarSeriesChecks } from './pc-similar.mjs'; // feature 8
 
 export const DESKTOP = { width: 1440, height: 900 };
 export const SMALL = { width: 390, height: 844 };
@@ -31,6 +32,7 @@ export async function runPcFeatureChecks(t, ctx) {
   await imagesChecks(t, ctx);
   // feature 7 is in its own file too
   await collectionChecks(t, ctx);
+  await similarSeriesChecks(t, ctx); // feature 8
 }
 
 /** The chapters of an entry as the server has them. */

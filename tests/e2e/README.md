@@ -66,6 +66,6 @@ only the made-up stand-in data and the generated test pages.
 
 - `run.mjs`: the first version's checks, and the test run itself
 - `pc-features.mjs`: the checks of the features added on the `pc-features` branch, one group per feature
-- `pc-images.mjs`, `pc-collections.mjs`: the groups of features 6 and 7, which `pc-features.mjs` runs after the others
+- `pc-images.mjs`, `pc-collections.mjs`, `pc-similar.mjs`: the groups of features 6, 7 and 8, which `pc-features.mjs` runs after the others
 - `environment.mjs`: starts and stops the server and the stand-in, and makes the test library
 - `png.mjs`: draws the plain test pages, without dependencies

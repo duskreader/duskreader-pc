@@ -409,6 +409,10 @@ msgstr "{seriesTitle}, chapter {chapter}"
 msgid "{seriesTitle}, chapter {chapter}, page {page}"
 msgstr "{seriesTitle}, chapter {chapter}, page {page}"
 
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
+msgid "{sharedTags, plural, one {# shared tag} other {# shared tags}}"
+msgstr "{sharedTags, plural, one {# shared tag} other {# shared tags}}"
+
 #: src/features/duskreader/collections/screens/Collection.tsx
 msgid "{title} was removed from the collection"
 msgstr "{title} was removed from the collection"
@@ -531,6 +535,7 @@ msgstr "Add To Library"
 msgid "Add tracking"
 msgstr "Add tracking"
 
+#: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 msgid "Add your PornhwaDB API key in the settings first."
 msgstr "Add your PornhwaDB API key in the settings first."
@@ -1431,6 +1436,10 @@ msgstr "Could not load latest track info from tracker"
 #: src/features/manga/screens/Manga.tsx
 msgid "Could not load manga"
 msgstr "Could not load manga"
+
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
+msgid "Could not load similar series: {errorMessage}"
+msgstr "Could not load similar series: {errorMessage}"
 
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Could not load the PornhwaDB details: {errorMessage}"
@@ -2606,6 +2615,10 @@ msgid "In case no MIME-Type is defined, the \"default\" one will be used for the
 msgstr "In case no MIME-Type is defined, the \"default\" one will be used for the processing.\n"
 "Set the target mode to disabled to prevent processing for a MIME-Type"
 
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
+msgid "In library"
+msgstr "In library"
+
 #: src/features/manga/components/details/MangaDetails.tsx
 #: src/features/manga/components/MangaBadges.tsx
 #: src/features/migration/components/migration-entry/MigrationEntryThumbnail.tsx
@@ -2911,6 +2924,10 @@ msgstr "Loading PornhwaDB details"
 #: src/base/AppInitializer.ts
 msgid "Loading server settings…"
 msgstr "Loading server settings…"
+
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
+msgid "Loading similar series"
+msgstr "Loading similar series"
 
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
 msgid "Loading the image"
@@ -3381,6 +3398,10 @@ msgstr "No series found. Try a shorter title or another spelling."
 msgid "No series match."
 msgstr "No series match."
 
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
+msgid "No similar series found."
+msgstr "No similar series found."
+
 #: src/features/migration/components/MigrationDestinationSourceList.tsx
 msgid "No sources available to migrate to"
 msgstr "No sources available to migrate to"
@@ -3576,10 +3597,15 @@ msgstr "Open in browser"
 msgid "Open in WebView"
 msgstr "Open in WebView"
 
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
+msgid "Open it in your library"
+msgstr "Open it in your library"
+
 #: src/features/reader/settings/behaviour/components/ReaderSettingExitMode.tsx
 msgid "Open page on exit"
 msgstr "Open page on exit"
 
+#: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Open PornhwaDB settings"
@@ -3722,19 +3748,26 @@ msgstr "PornhwaDB and this feature are for adults only (18+)."
 msgid "PornhwaDB can't be reached."
 msgstr "PornhwaDB can't be reached."
 
+#: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 msgid "PornhwaDB can't be reached. Try again later."
 msgstr "PornhwaDB can't be reached. Try again later."
 
+#: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "PornhwaDB can't take more requests right now. Try again in a few minutes."
 msgstr "PornhwaDB can't take more requests right now. Try again in a few minutes."
 
+#: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
+msgid "PornhwaDB didn't allow that. Your API key needs the \"Library: write\" permission, and new accounts have to wait a day before they can rate."
+msgstr "PornhwaDB didn't allow that. Your API key needs the \"Library: write\" permission, and new accounts have to wait a day before they can rate."
+
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "PornhwaDB options"
 msgstr "PornhwaDB options"
 
+#: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "PornhwaDB rejected your API key. Check it in the settings."
@@ -4026,6 +4059,8 @@ msgstr "Resume"
 #: src/base/components/feedback/EmptyView.tsx
 #: src/base/components/SpinnerImage.tsx
 #: src/features/chapter/components/buttons/ChapterDownloadRetryButton.tsx
+#: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
@@ -4057,6 +4092,14 @@ msgstr "Right to left"
 #: src/features/theme/Themes.ts
 msgid "Rosegold"
 msgstr "Rosegold"
+
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
+msgid "Same artist"
+msgstr "Same artist"
+
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
+msgid "Same author"
+msgstr "Same author"
 
 #: src/features/duskreader/capture/components/PageCropDialog.tsx
 #: src/features/duskreader/collections/components/CollectionNameDialog.tsx
@@ -4261,6 +4304,10 @@ msgstr "Search series, chapters, characters, tags"
 #: src/features/duskreader/gallery/screens/Gallery.tsx
 msgid "Search titles and chapters"
 msgstr "Search titles and chapters"
+
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
+msgid "Search your sources for it"
+msgstr "Search your sources for it"
 
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 msgid "Searching"
@@ -4534,6 +4581,11 @@ msgstr "Shows the characters and scenes of a series from PornhwaDB on its series
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Sign in to pornhwadb.com, or create an account there."
 msgstr "Sign in to pornhwadb.com, or create an account there."
+
+#: src/features/duskreader/series-page/DuskreaderSeriesPageHookIn.tsx
+#: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
+msgid "Similar series"
+msgstr "Similar series"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Simple Login"
@@ -5008,6 +5060,10 @@ msgstr "This mode is deprecated and will be removed in the future"
 #: src/features/duskreader/capture/components/PageCropDialog.tsx
 msgid "This page can't be cropped"
 msgstr "This page can't be cropped"
+
+#: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
+msgid "This series isn't matched with a series on PornhwaDB."
+msgstr "This series isn't matched with a series on PornhwaDB."
 
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "This series wasn't matched with a series on PornhwaDB."
@@ -5539,6 +5595,10 @@ msgstr "You have not read any series yet."
 #: src/features/browse/extensions/Extensions.tsx
 msgid "You have to add a extension store to be able to install extensions"
 msgstr "You have to add a extension store to be able to install extensions"
+
+#: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
+msgid "Your API key doesn't have the \"{permission}\" permission this needs. Characters, scenes, similar series and reviews keep working without it. To use this too, create a key with it on PornhwaDB and save it in the settings."
+msgstr "Your API key doesn't have the \"{permission}\" permission this needs. Characters, scenes, similar series and reviews keep working without it. To use this too, create a key with it on PornhwaDB and save it in the settings."
 
 #: src/features/settings/Settings.constants.ts
 msgid "Your browser will prompt you to enter credentials with a dialog."

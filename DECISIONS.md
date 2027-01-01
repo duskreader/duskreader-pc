@@ -333,3 +333,48 @@ Choices made while building the first version, so they can be changed later on p
     - `src/App.tsx`, `src/base/AppRoute.constants.ts`: the `/bookmarks/collections` and
       `/bookmarks/collections/:id` routes.
     - `src/i18n/locales/en.po`: the new strings.
+
+### 8. Similar series
+
+80. **Later features' PornhwaDB requests go through the first version's client.**
+    `PornhwaDbClient.execute` became `internal` and gained optional parameters (method, body,
+    another OkHttp client, what a 401 or 403 means) whose defaults keep every first-version
+    request exactly as it was. The new requests live in their own file
+    (`PornhwaDbFeatureRequests.kt`), so the key header, the 90-a-minute limit, the rate gate
+    (X-RateLimit headers and 429), offline handling and 401 answers are the same code for every
+    request. `ErrorDto` also reads `details` (any JSON shape, so an answer with another shape
+    still decodes), for the permission names of feature 9.
+81. **Its own status type**: `PornhwaDbRequestStatus` (OK, NO_API_KEY, KEY_REJECTED, NO_MATCH,
+    OFFLINE, RATE_LIMITED, and PERMISSION_MISSING and NOT_ALLOWED for feature 9) and a separate
+    `PornhwaDbLibraryException`, so the first version's exhaustive `when`s over
+    `PornhwaDbException` and its series status need no change. A catalogue 401 or 403 is still a
+    rejected key. The web side has one shared message component for these statuses
+    (`src/features/duskreader/pornhwadb-status/`).
+82. **Like the Android app's `GetSimilarSeries`**: up to 30 series from
+    `/api/v1/pornhwa/{id}/similar`, without the series itself (PornhwaDB can list it) and without
+    repeats. Each says what it has in common: the same author, or else the same artist, and the
+    number of shared tags. Nothing is stored; the list is asked for when it is first shown and
+    kept while the page is open.
+83. **A similar series in the library opens its entry, any other one searches all sources for
+    its title**, as on Android. An entry is found by the series it is matched with, or, for an
+    entry never opened (so not matched yet), by the same title ignoring case, punctuation and
+    bracketed notes such as "(Uncensored)". An entry whose match the user removed isn't found by
+    its title. Only the user's own library counts.
+84. **Self-contained, for the Similar tab of the new series page layout**:
+    `src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx` needs only the manga
+    id, finds the match itself (the PornhwaDB section's query, from the cache) and works at full
+    width and at 390 px. Until the new layout gives it a tab, one component below the PornhwaDB
+    section (`series-page/DuskreaderSeriesPageHookIn.tsx`) shows it behind a "Similar series"
+    disclosure button, and only for a matched entry; it is meant to be deleted with its lines in
+    `MangaDetails.tsx` once the tab exists. It needs only the "Catalogue: read" permission, so the
+    key guide in the settings is unchanged.
+85. **The stand-in** has a new series, 108 "Clocktower Lanes", that isn't in the browser test's
+    library, and a `rejected` mode (every API request answers 401), both in their own modules
+    (`pc-features-routes.mjs`, `similar-routes.mjs`) that `server.mjs` calls from a few marked
+    lines. The browser checks are in `tests/e2e/pc-similar.mjs`.
+86. **Suwayomi files changed for this feature** (each change marked `Duskreader`):
+    - `server/.../graphql/server/TachideskGraphQLSchema.kt`: registers `PornhwaDbSimilarQuery`
+      (2 lines).
+    - `src/features/manga/components/details/MangaDetails.tsx`: the one hook-in below the
+      PornhwaDB section (4 lines).
+    - `src/i18n/locales/en.po`: the new strings.

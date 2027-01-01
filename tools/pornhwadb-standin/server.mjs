@@ -11,6 +11,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
+import { installPcFeatures, pcFeatureApiRoute, pcFeatureKeyOk, pcFeatureStandinRoute } from './pc-features-routes.mjs'; // Duskreader pc-features
 
 const PORT = Number(process.env.PORT ?? 4580);
 const HOST = process.env.HOST ?? '127.0.0.1';
@@ -325,9 +326,10 @@ const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://standin');
   const origin = `http://${req.headers.host ?? `${HOST}:${PORT}`}`;
   const path = url.pathname;
-  const keyOk = req.headers['x-api-key'] === API_KEY;
+  const keyOk = pcFeatureKeyOk(req.headers['x-api-key'], API_KEY); // Duskreader pc-features: more made-up keys
   // The key itself is never printed
   console.log(`${new Date().toISOString()} ${req.method} ${path}${url.search} key=${keyOk ? 'ok' : 'missing-or-wrong'} mode=${mode}`);
+  if (pcFeatureStandinRoute(path, res)) return; // Duskreader pc-features
 
   // Switch the mode while running: /__standin/mode/offline, /__standin/mode/ratelimit or /__standin/mode/normal
   const modeMatch = path.match(/^\/__standin\/mode\/(\w+)$/);
@@ -386,6 +388,7 @@ const server = createServer((req, res) => {
   const limits = rateLimitHeaders();
   const invalid = () => sendError(res, requestId, 400, 'VALIDATION_ERROR', 'Invalid request parameters', {}, limits);
   const notFound = () => sendError(res, requestId, 404, 'NOT_FOUND', 'Pornhwa not found', {}, limits);
+  if (pcFeatureApiRoute(req, res, { url, path, origin, requestId, limits, invalid, notFound })) return; // Duskreader pc-features
 
   if (path === '/api/v1/pornhwa') {
     const params = pageParams(url, 20);
@@ -440,6 +443,8 @@ const server = createServer((req, res) => {
 
   return sendError(res, requestId, 404, 'NOT_FOUND', 'Not found', {}, limits);
 });
+
+installPcFeatures({ SERIES, send, sendApi, sendError, pageParams, pagination }); // Duskreader pc-features
 
 server.listen(PORT, HOST, () => {
   console.log(`PornhwaDB stand-in listening on http://${HOST}:${PORT} (mode: ${mode})`);

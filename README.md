@@ -59,11 +59,17 @@ PornhwaDB on each series page, like the Android app
   chapter) and removes items. Reorder by dragging the handle, or with the Move up and Move down
   buttons. Removing a bookmark takes it out of every collection; deleting a collection keeps the
   bookmarks. Each user has their own collections.
+- **Similar series**: a matched series page has a "Similar series" button below the PornhwaDB
+  section. It lists the series PornhwaDB suggests, the one with the most in common first, each with
+  its cover, creators and what it has in common (the same author or artist, and how many tags they
+  share). A series already in your library says "In library" and opens its entry; any other one
+  opens a search of your sources for its title, so you can add it. Offline, too many requests and
+  a rejected key are explained, with Retry.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
 
-Not yet: similar series, ratings and reviews, statistics, private categories, backup
+Not yet: ratings and reviews, statistics, private categories, backup
 import, phone sync and an installer.
 
 ## Run it on Windows

@@ -14,6 +14,7 @@ package suwayomi.tachidesk.duskreader
 // Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement // Duskreader pc-features
 
 @Serializable
 internal data class PornhwaDbResponse<T>(
@@ -42,6 +43,7 @@ internal data class ErrorDto(
     val requestId: String? = null,
     /** Seconds to wait, on 429 answers. */
     val retryAfter: Long? = null,
+    val details: JsonElement? = null, // Duskreader pc-features: any shape; see PornhwaDbFeatureRequests.requiredScopeOf
 )
 
 @Serializable

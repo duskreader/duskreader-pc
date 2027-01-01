@@ -17,6 +17,9 @@ class FakePornhwaDbServer : AutoCloseable {
         val path: String,
         val query: String?,
         val apiKey: String?,
+        val method: String = "GET",
+        /** The request body as text, empty when there was none. */
+        val body: String = "",
     )
 
     data class Reply(
@@ -27,9 +30,12 @@ class FakePornhwaDbServer : AutoCloseable {
 
     val requests = CopyOnWriteArrayList<RecordedRequest>()
 
+    /** Similar series (feature 8), then the catalogue. */
+    fun standard(request: RecordedRequest): Reply = FakePornhwaDbSimilar.reply(request) ?: catalogue(request)
+
     /** Answers a request; replace it to change what the server says. */
     @Volatile
-    var handler: (RecordedRequest) -> Reply = ::catalogue
+    var handler: (RecordedRequest) -> Reply = this::standard
 
     private val server =
         HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
@@ -39,6 +45,8 @@ class FakePornhwaDbServer : AutoCloseable {
                         path = exchange.requestURI.path,
                         query = exchange.requestURI.query,
                         apiKey = exchange.requestHeaders.getFirst("X-API-Key"),
+                        method = exchange.requestMethod,
+                        body = exchange.requestBody.use { it.readBytes() }.decodeToString(),
                     )
                 requests += request
                 val reply = handler(request)
@@ -60,7 +68,7 @@ class FakePornhwaDbServer : AutoCloseable {
 
     fun reset() {
         requests.clear()
-        handler = ::catalogue
+        handler = this::standard
     }
 
     companion object {

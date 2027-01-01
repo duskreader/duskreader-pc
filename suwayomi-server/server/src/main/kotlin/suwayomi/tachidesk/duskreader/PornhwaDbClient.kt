@@ -26,6 +26,7 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody // Duskreader pc-features
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
@@ -148,7 +149,7 @@ object PornhwaDbConfig {
 class PornhwaDbClient(
     private val client: OkHttpClient = sharedClient,
     private val rateGate: PornhwaDbRateGate = sharedRateGate,
-    private val baseUrl: () -> String = PornhwaDbConfig::baseUrl,
+    internal val baseUrl: () -> String = PornhwaDbConfig::baseUrl, // Duskreader pc-features: internal
 ) : PornhwaDbApi {
     private val json =
         Json {
@@ -313,9 +314,16 @@ class PornhwaDbClient(
             }
         }
 
-    private suspend fun execute(
+    // Duskreader pc-features: internal, with a method, a body, another client and what a 401 or 403 means, for the
+    // requests of later features (PornhwaDbFeatureRequests.kt)
+    internal suspend fun execute(
         url: HttpUrl,
         apiKey: String,
+        method: String = "GET", // Duskreader pc-features
+        body: RequestBody? = null, // Duskreader pc-features
+        httpClient: OkHttpClient? = null, // Duskreader pc-features
+        // Duskreader pc-features
+        rejected: (Int, ErrorDto?) -> Exception = { _, error -> PornhwaDbException.KeyRejected(error?.code) },
     ): okhttp3.Response {
         val headers =
             try {
@@ -332,10 +340,11 @@ class PornhwaDbClient(
                 .url(url)
                 .headers(headers)
                 .cacheControl(CacheControl.FORCE_NETWORK)
+                .method(method, body) // Duskreader pc-features
                 .build()
         val response =
             try {
-                withContext(Dispatchers.IO) { client.newCall(request).await() }
+                withContext(Dispatchers.IO) { (httpClient ?: client).newCall(request).await() } // Duskreader pc-features
             } catch (e: IOException) {
                 throw PornhwaDbException.Offline("PornhwaDB could not be reached: ${e.message}", e)
             }
@@ -345,7 +354,7 @@ class PornhwaDbClient(
         val reference = listOfNotNull(error?.code, error?.requestId?.let { "request $it" }).joinToString(", ")
         throw when (response.code) {
             401, 403 -> {
-                PornhwaDbException.KeyRejected(error?.code)
+                rejected(response.code, error) // Duskreader pc-features
             }
 
             404 -> {
@@ -383,6 +392,7 @@ class PornhwaDbClient(
                 code = error.code?.takeIf { ERROR_CODE.matches(it) },
                 requestId = error.requestId?.takeIf { REQUEST_ID.matches(it) },
                 retryAfter = error.retryAfter?.takeIf { it > 0 },
+                details = error.details, // Duskreader pc-features: checked where it's used
             )
         } catch (e: SerializationException) {
             null

@@ -27,12 +27,16 @@ java -Dduskreader.pornhwadb.baseUrl=http://localhost:4580 -jar Suwayomi-Server.j
 | --- | --- | --- |
 | `PORT` | `4580` | Port to listen on |
 | `HOST` | `127.0.0.1` | Address to listen on |
-| `STANDIN_MODE` | `normal` | `offline` answers every API request with 503, `ratelimit` with 429 and `Retry-After` |
+| `STANDIN_MODE` | `normal` | `offline` answers every API request with 503, `ratelimit` with 429 and `Retry-After`, `rejected` with 401 (as if the saved key was deleted on the website) |
 | `STANDIN_RETRY_AFTER` | `10` | Seconds given in `Retry-After` in `ratelimit` mode. Duskreader sends no requests to PornhwaDB for that long, also after switching back to `normal` |
 | `STANDIN_MAX_PAGE_SIZE` | `100` | The largest page the stand-in gives. Set it to `3`, for example, to make Duskreader read the scenes of Moonlit Workshop in several pages |
 
 The mode can also be changed while it runs by opening `http://localhost:4580/__standin/mode/offline`,
-`/__standin/mode/ratelimit` or `/__standin/mode/normal`.
+`/__standin/mode/ratelimit`, `/__standin/mode/rejected` or `/__standin/mode/normal`.
+
+The routes and switches of the pc-features branch are in `pc-features-routes.mjs` (the `rejected` mode, and the
+list of feature modules) and `similar-routes.mjs` (feature 8); `server.mjs` calls them from a few lines marked
+`Duskreader pc-features`.
 
 The stand-in prints one line per request, without the API key.
 
@@ -46,6 +50,10 @@ The stand-in prints one line per request, without the API key.
 | 104 | Paper Cranes | Scenes but no characters |
 | 105, 106 | Twin Rivers | Two series with the same title by different creators, so matching by title gives no match and "Find series" lists both |
 | 107 | Lantern Street | No characters and no scenes |
+| 108 | Clocktower Lanes | Not in the browser test's library: a similar series of Moonlit Workshop (same artist, shared tags) that opens a search |
+
+**Similar series** are worked out from shared scene tags, authors and artists, and list the series itself first (the
+app must leave it out). Moonlit Workshop's are Clocktower Lanes, Harbor Lights and Paper Cranes.
 
 Nothing matches "Unknown Title".
 
@@ -58,6 +66,7 @@ Nothing matches "Unknown Title".
 - `GET /api/v1/pornhwa/{id or slug}/chapters?page=…&limit=…`: the scenes, page by page
 - `GET /images/characters/{id}.svg` and `/images/covers/{id}.svg`: generated pictures
 - `GET /pornhwa/{id}/{slug}`: a plain placeholder page for the "open on PornhwaDB" link
+- `GET /api/v1/pornhwa/{id or slug}/similar?limit=…`: similar series (feature 8)
 
 The answers follow the shapes in PornhwaDB's API reference (v1.4.0) for these endpoints: `{"data": …, "requestId": …}`
 with an `X-Request-ID` header, errors as `{"error", "code", "requestId"}` (`MISSING_API_KEY`, `INVALID_API_KEY`,

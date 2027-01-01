@@ -26,6 +26,7 @@ import suwayomi.tachidesk.duskreader.graphql.DuskreaderSavedMutation // Duskread
 import suwayomi.tachidesk.duskreader.graphql.DuskreaderSavedQuery // Duskreader
 import suwayomi.tachidesk.duskreader.graphql.PornhwaDbMutation // Duskreader
 import suwayomi.tachidesk.duskreader.graphql.PornhwaDbQuery // Duskreader
+import suwayomi.tachidesk.duskreader.graphql.PornhwaDbSimilarQuery // Duskreader: feature 8
 import suwayomi.tachidesk.graphql.directives.RequireAuthDirectiveWiring
 import suwayomi.tachidesk.graphql.directives.RequirePermissionsDirectiveWiring
 import suwayomi.tachidesk.graphql.mutations.BackupMutation
@@ -136,6 +137,7 @@ object GraphQLSchemaProvider {
                         TopLevelObject(PornhwaDbQuery()), // Duskreader
                         TopLevelObject(DuskreaderSavedQuery()), // Duskreader
                         TopLevelObject(DuskreaderCollectionQuery()), // Duskreader
+                        TopLevelObject(PornhwaDbSimilarQuery()), // Duskreader: feature 8
                     ),
                 mutations =
                     listOf(
