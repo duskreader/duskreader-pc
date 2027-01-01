@@ -34,9 +34,35 @@ export type DuskreaderBookmark = BookmarkTarget & {
     typeIds: number[];
 };
 
+export type DuskreaderChapterNote = {
+    mangaId: number;
+    chapterNumber: number;
+    text: string;
+};
+
+export type DuskreaderChapterImage = {
+    id: number;
+    mangaId: number;
+    chapterNumber: number;
+    /** relative to the server's address */
+    url: string;
+    /** the page it was taken from, counted from 0, or null for an image the user added */
+    page?: number | null;
+    pageOffset?: number | null;
+    cropLeft: number;
+    cropTop: number;
+    cropRight: number;
+    cropBottom: number;
+    isFlipped: boolean;
+    /** milliseconds since the epoch */
+    createdAt: string;
+};
+
 export type DuskreaderSavedData = {
     mangaId: number;
     bookmarks: DuskreaderBookmark[];
+    notes: DuskreaderChapterNote[];
+    images: DuskreaderChapterImage[];
 };
 
 export type DuskreaderSavedChapter = {
@@ -57,6 +83,8 @@ export type DuskreaderSavedEntry = {
     thumbnailUrl?: string | null;
     chapters: DuskreaderSavedChapter[];
     bookmarks: DuskreaderBookmark[];
+    notes: DuskreaderChapterNote[];
+    images: DuskreaderChapterImage[];
     details?: PornhwaDbSeriesDetails | null;
 };
 

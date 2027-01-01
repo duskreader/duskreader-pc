@@ -6,6 +6,8 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import { deflateSync } from 'node:zlib';
+
 import { graphql, serverUrl, STANDIN_KEY } from './environment.mjs';
 
 const DESKTOP = { width: 1440, height: 900 };
@@ -22,6 +24,7 @@ export async function runPcFeatureChecks(t, ctx) {
   await sceneReaderChecks(t, ctx);
   await characterLineChecks(t, ctx);
   await bookmarkChecks(t, ctx);
+  await memoryChecks(t, ctx);
 }
 
 /** The chapters of an entry as the server has them. */
@@ -466,3 +469,224 @@ async function bookmarkChecks(t, ctx) {
 }
 
 const DESKTOP_TALL = { width: 1440, height: 1400 };
+
+// --- 5. Notes and images on chapters ------------------------------------------------------------------------------
+
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+
+function crc32(buffer) {
+  let c = 0xffffffff;
+  for (const byte of buffer) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** A made-up picture: a plain colour with a lighter band, so a crop or flip would show. */
+function makePng(width, height, [r, g, b]) {
+  const chunk = (type, data) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([length, body, crc]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8; // bit depth
+  header[9] = 2; // RGB
+  const rows = [];
+  for (let y = 0; y < height; y += 1) {
+    const row = Buffer.alloc(1 + width * 3);
+    for (let x = 0; x < width; x += 1) {
+      const band = x < width / 4 ? 80 : 0;
+      row.set([Math.min(255, r + band), Math.min(255, g + band), Math.min(255, b + band)], 1 + x * 3);
+    }
+    rows.push(row);
+  }
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(Buffer.concat(rows))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+const MEMORY_QUERY = `query ($id: Int!) {
+  duskreaderSaved(mangaId: $id) { notes { chapterNumber text } images { id chapterNumber url } }
+}`;
+
+async function memoryOf(mangaId) {
+  return (await graphql(MEMORY_QUERY, { id: mangaId })).duskreaderSaved;
+}
+
+async function memoryChecks(t, ctx) {
+  const { check, expect, expectEqual, openPage, closePage, shot, section, scrollToTop, assertNoHorizontalOverflow } = t;
+  const { ids, openSeries } = ctx;
+  console.log('Notes and images');
+  const moonlit = ids['Moonlit Workshop'];
+  const tall = { width: 1440, height: 1600 };
+  const teal = { name: 'teal.png', mimeType: 'image/png', buffer: makePng(300, 400, [20, 120, 120]) };
+  const amber = { name: 'amber.png', mimeType: 'image/png', buffer: makePng(400, 300, [170, 110, 20]) };
+  const notAnImage = { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') };
+  const chapterDialog = (page, number) => page.getByRole('dialog', { name: `Chapter ${number}`, exact: true });
+  let deletedUrl;
+
+  await check('images can be added to a chapter from its card, and other files are refused', async () => {
+    const page = await openPage({ viewport: tall });
+    await openSeries(page, moonlit);
+    await page.getByRole('button', { name: 'Add images or a note to chapter 20', exact: true }).click();
+    const dialog = chapterDialog(page, 20);
+    await dialog.getByRole('button', { name: 'Add images', exact: true }).waitFor();
+    // the click did not open the reader behind the dialog
+    expect(!page.url().includes('/chapter/'), `the click opened ${page.url()}`);
+    await page.getByTestId('duskreader-image-input').setInputFiles([teal, notAnImage, amber]);
+    await page.getByText("notes.txt isn't a JPEG, PNG, WebP, GIF or AVIF image").waitFor();
+    await dialog.getByRole('button', { name: 'Open image: Chapter 20', exact: true }).nth(1).waitFor();
+    const { images } = await memoryOf(moonlit);
+    expectEqual(images.map((image) => image.chapterNumber), [20, 20], 'images on the server');
+    // the server serves them as images
+    const response = await fetch(`${serverUrl()}${images[0].url}`);
+    expectEqual([response.status, response.headers.get('content-type')], [200, 'image/png'], 'the image file');
+    // every thumbnail has loaded
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('[role="dialog"] li img')].every((img) => img.complete && img.naturalWidth > 0),
+    );
+    await closePage(page);
+  });
+
+  await check('a note saves itself while typing and shows in a quick look', async () => {
+    const page = await openPage({ viewport: tall });
+    await openSeries(page, moonlit);
+    await page.getByRole('button', { name: 'Images of chapter 20 (2)', exact: true }).click();
+    const dialog = chapterDialog(page, 20);
+    const note = dialog.getByRole('textbox', { name: 'Note for chapter 20', exact: true });
+    await note.fill('  Reread the last page.\nThe clock tower is back.  ');
+    await dialog.getByText('Saved', { exact: true }).waitFor();
+    await shot(page, '52-chapter-images-and-note-light-desktop');
+    const { notes } = await memoryOf(moonlit);
+    expectEqual(notes, [{ chapterNumber: 20, text: 'Reread the last page.\nThe clock tower is back.' }], 'notes');
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+
+    const noteButton = page.getByRole('button', { name: 'Note of chapter 20', exact: true });
+    await noteButton.hover();
+    await page.getByRole('tooltip').filter({ hasText: 'The clock tower is back.' }).waitFor();
+    await page.mouse.move(5, 5);
+    await page.getByRole('button', { name: 'Images of chapter 20 (2)', exact: true }).hover();
+    const look = page.getByRole('tooltip').filter({ has: page.locator('img') });
+    await look.waitFor();
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('[role="tooltip"] img')].filter((img) => img.naturalWidth > 0).length === 2,
+    );
+    await shot(page, '53-images-quick-look-light-desktop');
+    await closePage(page);
+  });
+
+  await check('the viewer moves between images with the arrow keys and deletes one after asking', async () => {
+    const page = await openPage({ viewport: DESKTOP, colorScheme: 'dark' });
+    await openSeries(page, moonlit);
+    await page.getByRole('button', { name: 'Images of chapter 20 (2)', exact: true }).click();
+    await chapterDialog(page, 20).getByRole('button', { name: 'Open image: Chapter 20', exact: true }).first().click();
+    const viewer = page.getByRole('dialog').filter({ hasText: '1 of 2' });
+    await viewer.waitFor();
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('dialog').filter({ hasText: '2 of 2' }).waitFor();
+    await shot(page, '54-image-viewer-dark-desktop');
+    const before = (await memoryOf(moonlit)).images;
+    deletedUrl = before[1].url;
+    await page.getByRole('dialog').filter({ hasText: '2 of 2' }).getByRole('button', { name: 'Delete', exact: true }).click();
+    const confirm = page.getByRole('dialog', { name: 'Delete this image?', exact: true });
+    await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
+    await confirm.waitFor({ state: 'hidden' });
+    // the other image takes its place
+    await page.getByRole('img', { name: 'Chapter 20', exact: true }).waitFor();
+    expectEqual(await page.getByRole('dialog').allInnerTexts(), ['Chapter 20\nDELETE'], 'the viewer with the one image left');
+    const after = (await memoryOf(moonlit)).images;
+    expectEqual(after.map((image) => image.id), [before[0].id], 'images left');
+    expectEqual((await fetch(`${serverUrl()}${deletedUrl}`)).status, 404, 'the deleted image file');
+    // Escape closes the viewer
+    await page.keyboard.press('Escape');
+    const memory = page.getByRole('dialog', { name: 'Chapter 20', exact: true });
+    await memory.getByRole('button', { name: 'Open image: Chapter 20', exact: true }).waitFor();
+    expectEqual(await memory.getByRole('button', { name: 'Open image: Chapter 20', exact: true }).count(), 1, 'images in the dialog');
+    await memory.getByRole('button', { name: 'Close', exact: true }).click();
+    await memory.waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: 'Images of chapter 20 (1)', exact: true }).waitFor();
+    await closePage(page);
+  });
+
+  await check('a scene keeps images and notes for each of its chapters (keyboard only, small window)', async () => {
+    const page = await openPage({ viewport: SMALL, colorScheme: 'dark' });
+    await openSeries(page, moonlit);
+    const button = section(page).getByRole('button', { name: 'Add images or a note to the scene in chapters 3–5', exact: true });
+    await button.focus();
+    await scrollToTop(page, button);
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Scene in chapters 3–5', exact: true });
+    await dialog.getByText('The storm over the workshop').waitFor();
+    const chips = dialog.getByRole('group', { name: 'Chapter for new images and the note', exact: true });
+    expectEqual(await chips.getByRole('button').allInnerTexts(), ['Ch 3', 'Ch 4', 'Ch 5'], 'chapter chips');
+    await chips.getByRole('button', { name: 'Ch 4', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await dialog.getByRole('textbox', { name: 'Note for chapter 4', exact: true }).focus();
+    await page.keyboard.type('Storm notes for the workshop');
+    await dialog.getByText('Saved', { exact: true }).waitFor();
+    // pasting an image adds it to the chosen chapter
+    await page.evaluate(async (bytes) => {
+      const file = new File([new Uint8Array(bytes)], 'pasted.png', { type: 'image/png' });
+      const data = new DataTransfer();
+      data.items.add(file);
+      const target = document.querySelector('[role="dialog"] textarea');
+      target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, [...amber.buffer]);
+    await dialog.getByRole('button', { name: 'Open image: Chapter 4', exact: true }).waitFor();
+    await assertNoHorizontalOverflow(page, 'the images and note dialog');
+    await shot(page, '55-scene-images-and-note-dark-small');
+    await page.keyboard.press('Escape');
+    const { notes, images } = await memoryOf(moonlit);
+    expect(notes.some((n) => n.chapterNumber === 4 && n.text === 'Storm notes for the workshop'), 'the note on chapter 4');
+    expect(images.some((image) => image.chapterNumber === 4), 'the image on chapter 4');
+    await closePage(page);
+    // chapter 4's card shows them too (the small window doesn't draw cards that far down the list)
+    const desktop = await openPage({ viewport: tall });
+    await openSeries(desktop, moonlit);
+    await desktop.getByRole('button', { name: 'Images of chapter 4 (1)', exact: true }).waitFor();
+    await desktop.getByRole('button', { name: 'Note of chapter 4', exact: true }).waitFor();
+    await closePage(desktop);
+  });
+
+  await check('the Bookmarks page shows notes, finds them, and lists chapters with notes', async () => {
+    const page = await openPage({ viewport: DESKTOP_TALL });
+    await page.goto(`${serverUrl()}/bookmarks`);
+    const group = page.getByRole('region', { name: 'Moonlit Workshop', exact: true });
+    await group.getByText('The clock tower is back.').waitFor();
+    // chapter 4 has only a note and an image, so it shows only when searched for
+    expectEqual(await group.getByRole('heading', { name: 'Chapter 4', exact: true }).count(), 0, 'chapter 4 without a search');
+    const search = page.getByRole('searchbox', { name: 'Search series, chapters, characters, tags', exact: true });
+    await search.fill('storm notes');
+    await group.getByRole('heading', { name: 'Chapter 4', exact: true }).waitFor();
+    await search.fill('');
+    await page.getByRole('list', { name: 'Filters', exact: true }).getByRole('button', { name: 'With notes', exact: true }).click();
+    await group.getByRole('heading', { name: 'Chapter 4', exact: true }).waitFor();
+    await group.getByRole('heading', { name: 'Chapter 20', exact: true }).waitFor();
+    expectEqual(await group.getByRole('heading', { name: 'Chapter 10', exact: true }).count(), 0, 'chapter 10 with the notes filter');
+    // the images of a chapter open from here too, and an added note stays in the dialog while the page updates
+    await group.getByRole('button', { name: 'Images of Chapter 4 (1)', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Chapter 4', exact: true });
+    const note = dialog.getByRole('textbox', { name: 'Note for chapter 4', exact: true });
+    await note.fill('Storm notes for the workshop, again');
+    await dialog.getByText('Saved', { exact: true }).waitFor();
+    await page.waitForTimeout(800);
+    expect(await dialog.isVisible(), 'the dialog closed while the page updated');
+    await page.keyboard.press('Escape');
+    await group.getByText('Storm notes for the workshop, again').waitFor();
+    await assertNoHorizontalOverflow(page, 'the Bookmarks page with notes');
+    await shot(page, '56-bookmarks-with-notes-light-desktop');
+    await closePage(page);
+  });
+}

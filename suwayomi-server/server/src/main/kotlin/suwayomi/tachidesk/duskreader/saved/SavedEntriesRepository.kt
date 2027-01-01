@@ -40,25 +40,29 @@ data class SavedEntryData(
     val thumbnailUrl: String?,
     val chapters: List<SavedChapterData>,
     val bookmarks: List<BookmarkData>,
+    val notes: List<ChapterNoteData>,
+    val images: List<ChapterImageData>,
     val details: PornhwaDbDetails?,
     val detailsFetchedAt: Long,
 )
 
 object SavedEntriesRepository {
     /**
-     * The entries with a bookmark, or a chapter with Suwayomi's own bookmark, with all their chapters, since only the
+     * The entries with a bookmark, a note, an image, or a chapter with Suwayomi's own bookmark, with all their chapters, since only the
      * chapters can tell which rows a bookmark by chapter number belongs to. Like the Android app's getSavedChapters.
      */
     fun entries(userId: Int): List<SavedEntryData> =
         transaction {
             val bookmarks = BookmarkRepository.bookmarks(userId).groupBy { it.target.mangaId }
+            val notes = MemoryRepository.notes(userId).groupBy { it.mangaId }
+            val images = MemoryRepository.images(userId).groupBy { it.mangaId }
             val flaggedMangaIds =
                 ChapterTable
                     .getWithUserData(userId)
                     .select(ChapterTable.manga)
                     .where { (ChapterUserTable.user eq userId) and (ChapterUserTable.isBookmarked eq true) }
                     .map { it[ChapterTable.manga].value }
-            val mangaIds = (bookmarks.keys + flaggedMangaIds).distinct()
+            val mangaIds = (bookmarks.keys + notes.keys + images.keys + flaggedMangaIds).distinct()
             if (mangaIds.isEmpty()) return@transaction emptyList()
 
             val chapters =
@@ -91,6 +95,8 @@ object SavedEntriesRepository {
                         thumbnailUrl = row[MangaTable.thumbnail_url]?.let { MangaList.proxyThumbnailUrl(mangaId) },
                         chapters = chapters[mangaId].orEmpty().sortedBy { it.sourceOrder },
                         bookmarks = bookmarks[mangaId].orEmpty(),
+                        notes = notes[mangaId].orEmpty(),
+                        images = images[mangaId].orEmpty(),
                         details = match?.details,
                         detailsFetchedAt = match?.fetchedAt ?: 0,
                     )

@@ -134,6 +134,16 @@ msgstr "{0} / {1}"
 msgid "{0} / {1}{2}"
 msgstr "{0} / {1}{2}"
 
+#. placeholder {0}: file.name
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "{0} is larger than {maxMegabytes} MB"
+msgstr "{0} is larger than {maxMegabytes} MB"
+
+#. placeholder {0}: file.name
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "{0} isn't a JPEG, PNG, WebP, GIF or AVIF image"
+msgstr "{0} isn't a JPEG, PNG, WebP, GIF or AVIF image"
+
 #. placeholder {0}: updateStatus.progress
 #: src/features/app-updates/components/WebUIUpdateChecker.tsx
 msgid "{0}% | Updating…"
@@ -152,8 +162,8 @@ msgid "{chapterCount, plural, one {Showing # chapter with {name}} other {Showing
 msgstr "{chapterCount, plural, one {Showing # chapter with {name}} other {Showing # chapters with {name}}}"
 
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
-msgid "{count, plural, one {# bookmark} other {# bookmarks}}"
-msgstr "{count, plural, one {# bookmark} other {# bookmarks}}"
+msgid "{count, plural, one {# item} other {# items}}"
+msgstr "{count, plural, one {# item} other {# items}}"
 
 #: src/features/updates/LibraryUpdateNotifier.ts
 msgid "{count, plural, one {# new chapter} other {# new chapters}}"
@@ -355,6 +365,10 @@ msgstr "{missingChapterCount, plural, one {Missing # chapter} other {Missing # c
 msgid "{otherResultsCount, plural, one {# more match} other {# more matches}}"
 msgstr "{otherResultsCount, plural, one {# more match} other {# more matches}}"
 
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
+msgid "{position} of {count}"
+msgstr "{position} of {count}"
+
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "{progress}% | Updating…"
 msgstr "{progress}% | Updating…"
@@ -459,6 +473,18 @@ msgstr "Add bookmark"
 msgid "Add extension store"
 msgstr "Add extension store"
 
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Add images"
+msgstr "Add images"
+
+#: src/features/duskreader/saved/memory/MemoryButtons.tsx
+msgid "Add images or a note to {label}"
+msgstr "Add images or a note to {label}"
+
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Add images to chapter {selectedChapter}"
+msgstr "Add images to chapter {selectedChapter}"
+
 #: src/features/manga/components/details/MangaNotes.tsx
 msgid "Add notes"
 msgstr "Add notes"
@@ -484,6 +510,10 @@ msgstr "Add your PornhwaDB API key to see the characters and scenes of this seri
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 msgid "Added manga to library!"
 msgstr "Added manga to library!"
+
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Adding images"
+msgstr "Adding images"
 
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Advanced"
@@ -855,6 +885,7 @@ msgstr "Can't migrate an entry to itself"
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 #: src/features/migration/components/MigrationOptionsDialog.tsx
@@ -911,6 +942,10 @@ msgstr "Category selection dialog"
 msgid "CBZ MIME-Type"
 msgstr "CBZ MIME-Type"
 
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Ch {label}"
+msgstr "Ch {label}"
+
 #: src/base/notification/BasicAuthDeprecationReminder.ts
 msgid "Change"
 msgstr "Change"
@@ -947,6 +982,14 @@ msgstr "Channel"
 msgid "Chapter"
 msgstr "Chapter"
 
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
+msgid "Chapter {chapter}"
+msgstr "Chapter {chapter}"
+
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
+msgid "Chapter {chapter}, page {page}"
+msgstr "Chapter {chapter}, page {page}"
+
 #: src/features/duskreader/characterlines/CharacterLinesColumn.tsx
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "Chapter {chapters}"
@@ -956,6 +999,7 @@ msgstr "Chapter {chapters}"
 msgid "chapter {number}"
 msgstr "chapter {number}"
 
+#: src/features/duskreader/saved/components/DuskreaderChapterActions.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Chapter {number}"
 msgstr "Chapter {number}"
@@ -967,6 +1011,10 @@ msgstr "Chapter does not exist"
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "Chapter download limit"
 msgstr "Chapter download limit"
+
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Chapter for new images and the note"
+msgstr "Chapter for new images and the note"
 
 #: src/features/reader/overlay/navigation/mobile/ReaderBottomBarMobile.tsx
 msgid "Chapter list"
@@ -1078,6 +1126,8 @@ msgstr "Client data"
 #: src/base/components/texts/TextPreview.tsx
 #: src/features/app-updates/components/VersionUpdateInfoDialog.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 msgid "Close"
 msgstr "Close"
@@ -1194,6 +1244,11 @@ msgstr "Copy index url"
 msgid "Copy the key, paste it above and choose Save."
 msgstr "Copy the key, paste it above and choose Save."
 
+#. placeholder {0}: file.name
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Could not add {0}"
+msgstr "Could not add {0}"
+
 #: src/features/extension/store/screens/ExtensionStores.tsx
 msgid "Could not add extension store"
 msgstr "Could not add extension store"
@@ -1257,6 +1312,10 @@ msgstr "Could not delete category"
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 msgid "Could not delete the bookmark type"
 msgstr "Could not delete the bookmark type"
+
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
+msgid "Could not delete the image"
+msgstr "Could not delete the image"
 
 #. placeholder {0}: theme.getName()
 #: src/features/theme/components/ThemeList.tsx
@@ -1396,6 +1455,10 @@ msgstr "Could not save the API key"
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Could not save the default search settings to the server"
 msgstr "Could not save the default search settings to the server"
+
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Could not save the note"
+msgstr "Could not save the note"
 
 #: src/features/reader/services/ReaderService.ts
 msgid "Could not save the reader settings to the server"
@@ -1593,6 +1656,7 @@ msgstr "Default category when adding new manga to the library"
 #: src/features/chapter/Chapter.constants.ts
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
 #: src/features/extension/store/screens/ExtensionStores.tsx
 #: src/features/reader/hotkeys/settings/components/Hotkey.tsx
 #: src/features/settings/components/images/KeyValueItem.tsx
@@ -1643,6 +1707,10 @@ msgstr "Delete search"
 #: src/features/chapter/Chapter.constants.ts
 msgid "Delete selected"
 msgstr "Delete selected"
+
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
+msgid "Delete this image?"
+msgstr "Delete this image?"
 
 #. placeholder {0}: theme.getName()
 #: src/features/theme/components/ThemeList.tsx
@@ -2348,10 +2416,15 @@ msgstr "Image processing"
 msgid "Image serve processing"
 msgstr "Image serve processing"
 
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
 #: src/features/settings/screens/ImagesSettings.tsx
 #: src/features/settings/screens/Settings.tsx
 msgid "Images"
 msgstr "Images"
+
+#: src/features/duskreader/saved/memory/MemoryButtons.tsx
+msgid "Images of {label} ({count})"
+msgstr "Images of {label} ({count})"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Improves performance, but may cause issues for some installations where data cannot be read from the database"
@@ -2994,6 +3067,10 @@ msgstr "Next"
 msgid "Next chapter"
 msgstr "Next chapter"
 
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
+msgid "Next image"
+msgstr "Next image"
+
 #: src/features/reader/hotkeys/settings/components/ReaderSettingHotkey.tsx
 #: src/features/reader/overlay/navigation/desktop/components/ReaderNavBarDesktopPageNavigation.tsx
 msgid "Next page"
@@ -3080,6 +3157,10 @@ msgstr "None"
 msgid "Not added"
 msgstr "Not added"
 
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Not saved"
+msgstr "Not saved"
+
 #: src/features/tracker/Tracker.constants.ts
 msgid "Not yet published"
 msgstr "Not yet published"
@@ -3087,6 +3168,14 @@ msgstr "Not yet published"
 #: src/features/tracker/Tracker.constants.ts
 msgid "Not yet released"
 msgstr "Not yet released"
+
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Note for chapter {number}"
+msgstr "Note for chapter {number}"
+
+#: src/features/duskreader/saved/memory/MemoryButtons.tsx
+msgid "Note of {label}"
+msgstr "Note of {label}"
 
 #: src/features/manga/components/details/MangaNotes.tsx
 msgid "Notes"
@@ -3198,6 +3287,10 @@ msgstr "Open"
 #: src/features/extension/store/screens/ExtensionStores.tsx
 msgid "Open discord"
 msgstr "Open discord"
+
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Open image: {imageTitle}"
+msgstr "Open image: {imageTitle}"
 
 #: src/features/chapter/components/actions/ChapterActionMenuItems.tsx
 #: src/features/manga/components/details/MangaDetails.tsx
@@ -3399,6 +3492,10 @@ msgstr "Previous"
 #: src/features/reader/overlay/navigation/desktop/components/ReaderNavBarDesktopChapterNavigation.tsx
 msgid "Previous chapter"
 msgstr "Previous chapter"
+
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
+msgid "Previous image"
+msgstr "Previous image"
 
 #: src/features/reader/hotkeys/settings/components/ReaderSettingHotkey.tsx
 #: src/features/reader/overlay/navigation/desktop/components/ReaderNavBarDesktopPageNavigation.tsx
@@ -3678,6 +3775,10 @@ msgstr "Save dynamic color theme"
 msgid "Save search"
 msgstr "Save search"
 
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Saved"
+msgstr "Saved"
+
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Saved on the server"
 msgstr "Saved on the server"
@@ -3694,6 +3795,10 @@ msgstr "Saved, but PornhwaDB couldn't be reached to check it. If nothing shows u
 msgid "Saving theme changes…"
 msgstr "Saving theme changes…"
 
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "Saving…"
+msgstr "Saving…"
+
 #: src/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopPageScale.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingPageScaleMode.tsx
 msgid "Scale type"
@@ -3703,6 +3808,10 @@ msgstr "Scale type"
 msgid "Scanlator"
 msgstr "Scanlator"
 
+#: src/features/duskreader/saved/components/DuskreaderSceneActions.tsx
+msgid "Scene in chapter {chapters}"
+msgstr "Scene in chapter {chapters}"
+
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Scene in chapter {number}"
 msgstr "Scene in chapter {number}"
@@ -3710,6 +3819,10 @@ msgstr "Scene in chapter {number}"
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Scene in chapter {range}"
 msgstr "Scene in chapter {range}"
+
+#: src/features/duskreader/saved/components/DuskreaderSceneActions.tsx
+msgid "Scene in chapters {chapters}"
+msgstr "Scene in chapters {chapters}"
 
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Scene in chapters {range}"
@@ -4356,6 +4469,10 @@ msgstr "The following sources are not installed:"
 msgid "The following trackers are not logged in:"
 msgstr "The following trackers are not logged in:"
 
+#: src/features/duskreader/saved/memory/ImageViewer.tsx
+msgid "The image is removed from the chapter and from the server."
+msgstr "The image is removed from the chapter and from the server."
+
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "The key stays on the server. It is never shown or sent to the browser after you save it."
 msgstr "The key stays on the server. It is never shown or sent to the browser after you save it."
@@ -4473,6 +4590,10 @@ msgstr "This does not prevent unofficial or potentially incorrectly flagged exte
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "This icon will be shown on the system that is running the server"
 msgstr "This icon will be shown on the system that is running the server"
+
+#: src/features/duskreader/saved/memory/CroppedImage.tsx
+msgid "This image can't be shown"
+msgstr "This image can't be shown"
 
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "This is the latest version"
@@ -4928,6 +5049,10 @@ msgstr "White"
 msgid "With \"Completed\" status"
 msgstr "With \"Completed\" status"
 
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "With notes"
+msgstr "With notes"
+
 #: src/features/settings/Settings.constants.ts
 msgid "With unread chapter(s)"
 msgstr "With unread chapter(s)"
@@ -4961,6 +5086,10 @@ msgstr "You are about to remove \"{name}\" from the extension stores"
 #: src/features/backup/screens/Backup.tsx
 msgid "You can also drag and drop the backup file here to restore it"
 msgstr "You can also drag and drop the backup file here to restore it"
+
+#: src/features/duskreader/saved/memory/MemoryDialog.tsx
+msgid "You can also paste or drop images here."
+msgstr "You can also paste or drop images here."
 
 #: src/features/category/components/CategorySelect.tsx
 msgid "You don't have any categories yet."

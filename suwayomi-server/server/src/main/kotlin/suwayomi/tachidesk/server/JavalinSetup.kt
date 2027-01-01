@@ -37,6 +37,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.eclipse.jetty.ee10.servlet.SessionHandler
 import org.eclipse.jetty.http.HttpCookie
 import org.eclipse.jetty.server.ServerConnector
+import suwayomi.tachidesk.duskreader.DuskreaderAPI // Duskreader
 import suwayomi.tachidesk.global.GlobalAPI
 import suwayomi.tachidesk.graphql.GraphQL
 import suwayomi.tachidesk.graphql.types.AuthMode
@@ -138,6 +139,7 @@ object JavalinSetup {
                         path("v1/") {
                             GlobalAPI.defineEndpoints()
                             MangaAPI.defineEndpoints()
+                            DuskreaderAPI.defineEndpoints() // Duskreader
                         }
 
                         OpdsAPI.defineEndpoints()

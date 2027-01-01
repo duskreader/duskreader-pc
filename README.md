@@ -30,11 +30,18 @@ PornhwaDB on each series page, like the Android app
   text), sorting (last read, title, most bookmarks) and filters (unread, or one type). Bookmarks
   are kept on the server for each user, and a bookmarked chapter also shows Suwayomi's own
   bookmark.
+- **Notes and images on chapters**: the image button on a chapter or scene opens its images and its
+  note. Add images from your computer, or paste or drop them in; write a note and it saves itself.
+  Hover over the image or note button (or move to it with Tab) for a quick look. Open an image to
+  see it large, move between images with the arrow keys, or delete it. A scene over several
+  chapters keeps images and notes for each of them. Images are kept on the server (in
+  `duskreader/images` in its data folder), each user's own. The Bookmarks page shows notes, finds
+  them with the search, and has a "With notes" filter.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
 
-Not yet: notes, saved images, statistics, private categories, backup import, phone
+Not yet: saved panels from the reader, the gallery, statistics, private categories, backup import, phone
 sync and an installer.
 
 ## Run it on Windows

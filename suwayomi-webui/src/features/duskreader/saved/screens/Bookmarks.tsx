@@ -53,13 +53,30 @@ import {
     sortBookmarkGroups,
 } from '@/features/duskreader/saved/Bookmarks.logic.ts';
 import { useBookmarkTypes, useSavedEntries } from '@/features/duskreader/saved/Saved.requests.ts';
-import type { DuskreaderBookmarkType, DuskreaderSavedChapter } from '@/features/duskreader/saved/Saved.types.ts';
+import type {
+    DuskreaderBookmarkType,
+    DuskreaderSavedChapter,
+    DuskreaderSavedData,
+} from '@/features/duskreader/saved/Saved.types.ts';
+import { MemoryButtons } from '@/features/duskreader/saved/memory/MemoryButtons.tsx';
 import { BookmarkControl } from '@/features/duskreader/saved/components/BookmarkControl.tsx';
 import { BookmarkTypesDialog } from '@/features/duskreader/saved/components/BookmarkTypesDialog.tsx';
 
+const NO_MEMORY = { notes: [], images: [] };
+
 const filterKey = (filter: BookmarkFilter) => (filter.kind === 'type' ? `type-${filter.typeId}` : filter.kind);
 
-const ItemRow = ({ item, types }: { item: BookmarkItem<DuskreaderSavedChapter>; types: DuskreaderBookmarkType[] }) => {
+type EntryMemory = Pick<DuskreaderSavedData, 'notes' | 'images'>;
+
+const ItemRow = ({
+    item,
+    types,
+    memory,
+}: {
+    item: BookmarkItem<DuskreaderSavedChapter>;
+    types: DuskreaderBookmarkType[];
+    memory: EntryMemory;
+}) => {
     const { t } = useLingui();
     const { target, scene, chapters } = item;
     const number = formatChapter(target.chapterNumber);
@@ -109,6 +126,24 @@ const ItemRow = ({ item, types }: { item: BookmarkItem<DuskreaderSavedChapter>; 
                         {scene.description}
                     </Typography>
                 )}
+                {!!item.notes.length && (
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            whiteSpace: 'pre-line',
+                            overflowWrap: 'anywhere',
+                            borderLeft: 3,
+                            borderColor: 'divider',
+                            pl: 1,
+                            display: '-webkit-box',
+                            WebkitLineClamp: 3,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                        }}
+                    >
+                        {item.notes.join('\n\n')}
+                    </Typography>
+                )}
                 {!!item.characters.length && (
                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         {item.characters.map(({ name }) => name).join(', ')}
@@ -118,7 +153,7 @@ const ItemRow = ({ item, types }: { item: BookmarkItem<DuskreaderSavedChapter>; 
                     {typeNames.map((name) => (
                         <Chip key={name} size="small" label={name} variant="outlined" />
                     ))}
-                    {!item.typeIds.length && (
+                    {!item.typeIds.length && item.isBookmarked && (
                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                             {t`Bookmarked in the chapter list, without a type`}
                         </Typography>
@@ -141,13 +176,23 @@ const ItemRow = ({ item, types }: { item: BookmarkItem<DuskreaderSavedChapter>; 
                     )}
                 </Stack>
             </Stack>
-            <BookmarkControl
-                target={target}
-                typeIds={item.typeIds}
-                label={title}
-                chapterIds={chapters.map(({ id }) => id)}
-                isFlagged={isChapter && !item.typeIds.length}
-            />
+            <Stack sx={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
+                <MemoryButtons
+                    mangaId={target.mangaId}
+                    label={title}
+                    title={title}
+                    description={scene?.description}
+                    chapterNumbers={item.chapterNumbers}
+                    saved={memory}
+                />
+                <BookmarkControl
+                    target={target}
+                    typeIds={item.typeIds}
+                    label={title}
+                    chapterIds={chapters.map(({ id }) => id)}
+                    isFlagged={isChapter && item.isBookmarked && !item.typeIds.length}
+                />
+            </Stack>
         </Stack>
     );
 };
@@ -156,10 +201,12 @@ const GroupCard = ({
     group,
     thumbnailUrl,
     types,
+    memory,
 }: {
     group: BookmarkGroup<DuskreaderSavedChapter>;
     thumbnailUrl?: string | null;
     types: DuskreaderBookmarkType[];
+    memory: EntryMemory;
 }) => {
     const count = group.items.length;
 
@@ -207,7 +254,7 @@ const GroupCard = ({
                         </Typography>
                     </Link>
                     <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                        {plural(count, { one: '# bookmark', other: '# bookmarks' })}
+                        {plural(count, { one: '# item', other: '# items' })}
                     </Typography>
                 </Stack>
                 <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
@@ -216,6 +263,7 @@ const GroupCard = ({
                             key={`${item.target.chapterNumber}-${item.target.sceneId}`}
                             item={item}
                             types={types}
+                            memory={memory}
                         />
                     ))}
                 </Box>
@@ -239,13 +287,21 @@ export const Bookmarks = () => {
 
     const entries = data?.duskreaderSavedEntries;
     const groups = useMemo(() => (entries ?? []).map((entry) => getBookmarkGroup(entry)), [entries]);
-    const hasBookmarks = groups.some((group) => group.items.length);
+    // chapters with only a note or image show when searched for, so they alone don't count
+    const hasBookmarks = groups.some((group) => group.items.some((item) => item.isBookmarked));
     const results = useMemo(
         () => sortBookmarkGroups(searchBookmarkGroups(groups, query, filter), sort),
         [groups, query, filter, sort],
     );
     const thumbnails = useMemo(
         () => new Map((entries ?? []).map((entry) => [entry.mangaId, entry.thumbnailUrl])),
+        [entries],
+    );
+    const memories = useMemo(
+        () =>
+            new Map<number, EntryMemory>(
+                (entries ?? []).map((entry) => [entry.mangaId, { notes: entry.notes, images: entry.images }]),
+            ),
         [entries],
     );
 
@@ -266,6 +322,7 @@ export const Bookmarks = () => {
     const filters: { filter: BookmarkFilter; label: string }[] = [
         { filter: { kind: 'all' }, label: t`All` },
         { filter: { kind: 'unread' }, label: t`Unread` },
+        { filter: { kind: 'notes' }, label: t`With notes` },
         ...types.map((type) => ({
             filter: { kind: 'type', typeId: type.id } as BookmarkFilter,
             label: getTypeName(type, t`Favorite`),
@@ -353,6 +410,7 @@ export const Bookmarks = () => {
                     group={group}
                     thumbnailUrl={thumbnails.get(group.mangaId)}
                     types={types}
+                    memory={memories.get(group.mangaId) ?? NO_MEMORY}
                 />
             ))}
             {isTypesDialogOpen && <BookmarkTypesDialog open onClose={() => setIsTypesDialogOpen(false)} />}

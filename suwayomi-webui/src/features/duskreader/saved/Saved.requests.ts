@@ -9,17 +9,21 @@
 import { useQuery } from '@apollo/client/react';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import {
+    ADD_DUSKREADER_CHAPTER_IMAGE,
     CREATE_DUSKREADER_BOOKMARK_TYPE,
+    DELETE_DUSKREADER_CHAPTER_IMAGE,
     DELETE_DUSKREADER_BOOKMARK_TYPE,
     GET_DUSKREADER_BOOKMARK_TYPES,
     GET_DUSKREADER_SAVED,
     GET_DUSKREADER_SAVED_ENTRIES,
     REMOVE_DUSKREADER_BOOKMARKS,
     SET_DUSKREADER_BOOKMARK,
+    SET_DUSKREADER_CHAPTER_NOTE,
 } from '@/features/duskreader/saved/Saved.gql.ts';
 import type {
     BookmarkTarget,
     CreateBookmarkTypeResult,
+    DuskreaderChapterImage,
     DuskreaderBookmarkTypes,
     DuskreaderSavedData,
 } from '@/features/duskreader/saved/Saved.types.ts';
@@ -34,10 +38,12 @@ export const useBookmarkTypes = () =>
         nextFetchPolicy: 'cache-first',
     });
 
-export const useSavedData = (mangaId: number) =>
+/** @param skip when the caller already has the data, like the Bookmarks page */
+export const useSavedData = (mangaId: number, { skip = false }: { skip?: boolean } = {}) =>
     useQuery(GET_DUSKREADER_SAVED, {
         client: getClient(),
         variables: { mangaId },
+        skip,
         fetchPolicy: 'cache-and-network',
         nextFetchPolicy: 'cache-first',
     });
@@ -61,11 +67,18 @@ const storeTypes = (types: DuskreaderBookmarkTypes) => {
     getClient().writeQuery({ query: GET_DUSKREADER_BOOKMARK_TYPES, data: { duskreaderBookmarkTypes: types } });
 };
 
-/** The Bookmarks page is read again the next time it shows. */
+/**
+ * The Bookmarks page reads its entries again. While it shows, it keeps what it shows until the new answer comes, so an
+ * open dialog on it stays open; otherwise it reads them the next time it shows anyway.
+ */
 const forgetEntries = () => {
-    const { cache } = getClient();
-    cache.evict({ id: 'ROOT_QUERY', fieldName: 'duskreaderSavedEntries' });
-    cache.gc();
+    const client = getClient();
+    const isShown = [...client.getObservableQueries('active')].some(
+        (query) => query.queryName === 'GET_DUSKREADER_SAVED_ENTRIES',
+    );
+    if (isShown) {
+        client.refetchQueries({ include: [GET_DUSKREADER_SAVED_ENTRIES] });
+    }
 };
 
 /** Keeps Suwayomi's bookmark flag of the chapters in step, as the server changes it with the types. */
@@ -142,6 +155,40 @@ export class SavedRequests {
         const { cache } = getClient();
         cache.evict({ id: 'ROOT_QUERY', fieldName: 'duskreaderSaved' });
         cache.gc();
+        forgetEntries();
+    }
+
+    /** Saves the whole note of a chapter; an empty one deletes it. */
+    static async setNote(mangaId: number, chapterNumber: number, text: string): Promise<void> {
+        const { data } = await getClient().mutate({
+            mutation: SET_DUSKREADER_CHAPTER_NOTE,
+            variables: { mangaId, chapterNumber, text },
+        });
+        if (data) {
+            storeSaved(data.setDuskreaderChapterNote.saved);
+        }
+        forgetEntries();
+    }
+
+    static async addImage(mangaId: number, chapterNumber: number, image: File): Promise<DuskreaderChapterImage> {
+        const { data } = await getClient().mutate({
+            mutation: ADD_DUSKREADER_CHAPTER_IMAGE,
+            variables: { mangaId, chapterNumber, image },
+        });
+        if (!data) {
+            throw new Error('SavedRequests::addImage: no data');
+        }
+
+        storeSaved(data.addDuskreaderChapterImage.saved);
+        forgetEntries();
+        return data.addDuskreaderChapterImage.image;
+    }
+
+    static async deleteImage(id: number): Promise<void> {
+        const { data } = await getClient().mutate({ mutation: DELETE_DUSKREADER_CHAPTER_IMAGE, variables: { id } });
+        if (data) {
+            storeSaved(data.deleteDuskreaderChapterImage.saved);
+        }
         forgetEntries();
     }
 }

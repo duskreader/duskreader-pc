@@ -13,13 +13,33 @@ import type { TypedDocumentNode } from '@apollo/client/core';
 import type {
     BookmarkTarget,
     CreateBookmarkTypeResult,
+    DuskreaderChapterImage,
     DuskreaderBookmarkType,
     DuskreaderBookmarkTypes,
     DuskreaderSavedData,
     DuskreaderSavedEntry,
 } from '@/features/duskreader/saved/Saved.types.ts';
 
+const IMAGE_FIELDS = gql`
+    fragment DUSKREADER_CHAPTER_IMAGE_FIELDS on DuskreaderChapterImage {
+        id
+        mangaId
+        chapterNumber
+        url
+        page
+        pageOffset
+        cropLeft
+        cropTop
+        cropRight
+        cropBottom
+        isFlipped
+        createdAt
+    }
+`;
+
 const SAVED_DATA_FIELDS = gql`
+    ${IMAGE_FIELDS}
+
     fragment DUSKREADER_SAVED_DATA_FIELDS on DuskreaderSavedData {
         mangaId
         bookmarks {
@@ -27,6 +47,14 @@ const SAVED_DATA_FIELDS = gql`
             chapterNumber
             sceneId
             typeIds
+        }
+        notes {
+            mangaId
+            chapterNumber
+            text
+        }
+        images {
+            ...DUSKREADER_CHAPTER_IMAGE_FIELDS
         }
     }
 `;
@@ -70,6 +98,8 @@ export const GET_DUSKREADER_SAVED_ENTRIES: TypedDocumentNode<
     { duskreaderSavedEntries: DuskreaderSavedEntry[] },
     Record<string, never>
 > = gql`
+    ${IMAGE_FIELDS}
+
     query GET_DUSKREADER_SAVED_ENTRIES {
         duskreaderSavedEntries {
             mangaId
@@ -90,6 +120,14 @@ export const GET_DUSKREADER_SAVED_ENTRIES: TypedDocumentNode<
                 chapterNumber
                 sceneId
                 typeIds
+            }
+            notes {
+                mangaId
+                chapterNumber
+                text
+            }
+            images {
+                ...DUSKREADER_CHAPTER_IMAGE_FIELDS
             }
             details {
                 seriesId
@@ -188,6 +226,69 @@ export const DELETE_DUSKREADER_BOOKMARK_TYPE: TypedDocumentNode<
             deleted
             types {
                 ...DUSKREADER_BOOKMARK_TYPES_FIELDS
+            }
+        }
+    }
+`;
+
+export const SET_DUSKREADER_CHAPTER_NOTE: TypedDocumentNode<
+    { setDuskreaderChapterNote: { saved: DuskreaderSavedData } },
+    { mangaId: number; chapterNumber: number; text: string }
+> = gql`
+    ${SAVED_DATA_FIELDS}
+
+    mutation SET_DUSKREADER_CHAPTER_NOTE($mangaId: Int!, $chapterNumber: Float!, $text: String!) {
+        setDuskreaderChapterNote(input: { mangaId: $mangaId, chapterNumber: $chapterNumber, text: $text }) {
+            saved {
+                ...DUSKREADER_SAVED_DATA_FIELDS
+            }
+        }
+    }
+`;
+
+// The file has to be a variable of its own: Suwayomi's server only fills in uploads of top-level variables.
+export const ADD_DUSKREADER_CHAPTER_IMAGE: TypedDocumentNode<
+    { addDuskreaderChapterImage: { image: DuskreaderChapterImage; saved: DuskreaderSavedData } },
+    { mangaId: number; chapterNumber: number; image: File; page?: number | null; pageOffset?: number | null }
+> = gql`
+    ${SAVED_DATA_FIELDS}
+
+    mutation ADD_DUSKREADER_CHAPTER_IMAGE(
+        $mangaId: Int!
+        $chapterNumber: Float!
+        $image: Upload!
+        $page: Int
+        $pageOffset: Float
+    ) {
+        addDuskreaderChapterImage(
+            input: {
+                mangaId: $mangaId
+                chapterNumber: $chapterNumber
+                image: $image
+                page: $page
+                pageOffset: $pageOffset
+            }
+        ) {
+            image {
+                ...DUSKREADER_CHAPTER_IMAGE_FIELDS
+            }
+            saved {
+                ...DUSKREADER_SAVED_DATA_FIELDS
+            }
+        }
+    }
+`;
+
+export const DELETE_DUSKREADER_CHAPTER_IMAGE: TypedDocumentNode<
+    { deleteDuskreaderChapterImage: { saved: DuskreaderSavedData } },
+    { id: number }
+> = gql`
+    ${SAVED_DATA_FIELDS}
+
+    mutation DELETE_DUSKREADER_CHAPTER_IMAGE($id: Int!) {
+        deleteDuskreaderChapterImage(input: { id: $id }) {
+            saved {
+                ...DUSKREADER_SAVED_DATA_FIELDS
             }
         }
     }

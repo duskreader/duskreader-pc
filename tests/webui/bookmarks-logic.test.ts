@@ -13,6 +13,9 @@ import assert from 'node:assert/strict';
 import {
     getBookmarkGroup,
     getBookmarkTypeIds,
+    getImagesOf,
+    getItemChapterNumbers,
+    getNotesOf,
     getTypeName,
     isSameChapter,
     isTypeNameTaken,
@@ -130,5 +133,49 @@ describe('search, filters and sorting', () => {
         assert.deepEqual(sortBookmarkGroups(groups, 'lastRead').map((g) => g.mangaId), [2, 1]);
         assert.deepEqual(sortBookmarkGroups(groups, 'title').map((g) => g.mangaId), [2, 1]);
         assert.deepEqual(sortBookmarkGroups(groups, 'count').map((g) => g.mangaId), [1, 2]);
+    });
+});
+
+describe('notes and images', () => {
+    const withMemory = {
+        ...moonlit,
+        chapters: [...moonlit.chapters, chapter(5, 4), chapter(6, 5), chapter(7, 11)],
+        notes: [
+            { chapterNumber: 4, text: 'Reread the storm' },
+            { chapterNumber: 11, text: 'Only a note here' },
+        ],
+        images: [{ chapterNumber: 3 }, { chapterNumber: 5 }, { chapterNumber: 12 }],
+    };
+    const group = getBookmarkGroup(withMemory);
+
+    test('a scene covers the chapters from its first to its last', () => {
+        assert.deepEqual(getItemChapterNumbers(3, { chapterStart: 3, chapterEnd: 5 }, withMemory.chapters), [3, 4, 5]);
+        // the first chapter counts even when the source doesn't have it
+        assert.deepEqual(getItemChapterNumbers(6, { chapterStart: 6, chapterEnd: 6 }, withMemory.chapters), [6]);
+        assert.deepEqual(getItemChapterNumbers(7.099999904632568, null, withMemory.chapters), [7.1]);
+        assert.deepEqual(getNotesOf(withMemory.notes, [3, 4, 5]), ['Reread the storm']);
+        assert.equal(getImagesOf(withMemory.images, [3, 4, 5]).length, 2);
+    });
+
+    test('items carry the notes and image count of their chapters', () => {
+        const scene = group.items.find((item) => item.target.sceneId === '2002');
+        assert.deepEqual(scene?.notes, ['Reread the storm']);
+        assert.equal(scene?.imageCount, 2);
+        assert.equal(scene?.isBookmarked, true);
+    });
+
+    test('chapters with only a note or image are items, but not bookmarked', () => {
+        const only = group.items.filter((item) => !item.isBookmarked).map((item) => item.target.chapterNumber);
+        assert.deepEqual(only, [12, 11, 5, 4, 3]);
+    });
+
+    test('they are listed only when searched for or with the notes filter, like the Android app', () => {
+        const listed = (query: string, filter: Parameters<typeof searchBookmarkGroups>[2]) =>
+            searchBookmarkGroups([group], query, filter).flatMap((g) => g.items.map((i) => i.target.chapterNumber));
+        assert.ok(!listed('', { kind: 'all' }).includes(11));
+        assert.deepEqual(listed('only a note', { kind: 'all' }), [11]);
+        assert.deepEqual(listed('', { kind: 'notes' }), [11, 4, 3]);
+        // the scene over chapters 3-5 is found by the note on chapter 4
+        assert.deepEqual(listed('reread the storm', { kind: 'all' }), [4, 3]);
     });
 });

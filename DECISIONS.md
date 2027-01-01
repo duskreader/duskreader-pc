@@ -18,7 +18,8 @@ Choices made while building the first version, so they can be changed later on p
      more lines in `ChapterList.tsx` and `ChapterListCard.tsx`; for bookmarks `ChapterCard.tsx`
      (a slot for our buttons), `PornhwaDbMatchTable.kt` (more tables at start-up),
      `NavigationBar.constants.ts` (the Bookmarks item) and more lines in `App.tsx`,
-     `AppRoute.constants.ts` and `TachideskGraphQLSchema.kt`
+     `AppRoute.constants.ts` and `TachideskGraphQLSchema.kt`; for images `JavalinSetup.kt` (one
+     line for our image endpoint)
 3. **Work happens on the branch `first-version`**, never on `main`.
 
 ## Server
@@ -185,4 +186,28 @@ Choices made while building the first version, so they can be changed later on p
     type). It is in the side bar on desktop and under More on small screens.
 49. **Bookmarks aren't in Suwayomi's own backup yet**; the Android backup import (feature 13)
     and phone sync come later.
+
+### 5. Notes and images on chapters
+
+50. **Stored like the Android app's `chapter_note` and `chapter_screenshot`**: by series and chapter
+    number, for each user, in `duskreader_chapter_note` and `duskreader_chapter_image`. An image
+    row already has the Android columns for the page it came from and its crop and flip, which the
+    saved panels of the next feature use; the file itself is never changed.
+51. **Image files go to `duskreader/images` in the server's data folder**, named with a random id
+    and the type found from the file's first bytes (JPEG, PNG, WebP, GIF or AVIF, at most 30 MB);
+    anything else is refused, whatever its name. Choosing another folder comes with the backup
+    import (feature 13). A file is deleted with its last image.
+52. **Images are served by one small endpoint**, `/api/v1/duskreader/images/{id}`, which only gives
+    the signed-in user's own images (others answer "not found"). GraphQL can't carry files, and
+    uploads use Suwayomi's existing GraphQL upload, as its backup restore does.
+53. **Buttons as on Android**: an image button with the number of images, and a note button once
+    there is a note; both open one dialog with the images, chips to pick a scene's chapter, and
+    the note. The note saves itself 0.4 s after typing stops and when the dialog closes, as on
+    Android. On a PC the quick look shows on hover and keyboard focus instead of while holding,
+    and images can also be pasted or dropped. The Android sheet's "Open chapter" button is left
+    out, because the chapter card, the scene heading and the Bookmarks page already open it.
+54. **The Bookmarks page follows Android's search rules**: chapters with only a note or image are
+    listed when the search finds their note or title, or with the "With notes" filter. The count
+    next to a series now says "items", since those aren't bookmarks. Suwayomi's own series notes
+    aren't searched.
 

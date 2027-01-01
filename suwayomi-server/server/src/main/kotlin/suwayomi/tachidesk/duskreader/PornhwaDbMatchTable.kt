@@ -14,6 +14,8 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import suwayomi.tachidesk.duskreader.saved.BookmarkRepository
 import suwayomi.tachidesk.duskreader.saved.DuskreaderBookmarkTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderBookmarkTypeTable
+import suwayomi.tachidesk.duskreader.saved.DuskreaderChapterImageTable
+import suwayomi.tachidesk.duskreader.saved.DuskreaderChapterNoteTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderUserSettingTable
 import suwayomi.tachidesk.manga.model.table.MangaTable
 
@@ -48,6 +50,8 @@ object DuskreaderDatabase {
                 DuskreaderBookmarkTypeTable,
                 DuskreaderBookmarkTable,
                 DuskreaderUserSettingTable,
+                DuskreaderChapterNoteTable,
+                DuskreaderChapterImageTable,
             )
         }
         BookmarkRepository.ensureFavoriteType()

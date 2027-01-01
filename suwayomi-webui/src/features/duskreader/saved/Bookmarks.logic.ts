@@ -69,13 +69,49 @@ type SceneLike = {
 
 type CharacterLike = { id: string; name: string };
 
+type NoteLike = { chapterNumber: number; text: string };
+type ImageLike = { chapterNumber: number };
+
 type EntryLike<Chapter extends ChapterLike> = {
     mangaId: number;
     title: string;
     chapters: readonly Chapter[];
     bookmarks: readonly BookmarkLike[];
+    notes?: readonly NoteLike[];
+    images?: readonly ImageLike[];
     details?: { scenes: readonly SceneLike[]; characters: readonly CharacterLike[] } | null;
 };
+
+/**
+ * The chapters a chapter or scene covers, whose notes and images it shows: the chapter itself, or the source's chapters
+ * from the scene's first to its last, always with the first.
+ */
+export const getItemChapterNumbers = (
+    chapterNumber: number,
+    scene: Pick<SceneLike, 'chapterStart' | 'chapterEnd'> | null,
+    chapters: readonly { chapterNumber: number }[],
+): number[] => {
+    const first = normalizeChapterNumber(chapterNumber);
+    if (!scene) {
+        return [first];
+    }
+    const end = normalizeChapterNumber(scene.chapterEnd ?? scene.chapterStart);
+    const numbers = chapters
+        .map((chapter) => normalizeChapterNumber(chapter.chapterNumber))
+        .filter((number) => number >= first && number <= end);
+    return [...new Set([first, ...numbers])].sort((a, b) => a - b);
+};
+
+/** What the chapters keep, in the order of the chapters. */
+export const getNotesOf = (notes: readonly NoteLike[], chapterNumbers: readonly number[]): string[] =>
+    chapterNumbers.flatMap((number) =>
+        notes.filter((note) => isSameChapter(note.chapterNumber, number)).map((note) => note.text),
+    );
+
+export const getImagesOf = <Image extends ImageLike>(
+    images: readonly Image[],
+    chapterNumbers: readonly number[],
+): Image[] => chapterNumbers.flatMap((number) => images.filter((image) => isSameChapter(image.chapterNumber, number)));
 
 /** A bookmarked chapter or scene as the Bookmarks page lists it. */
 export type BookmarkItem<Chapter extends ChapterLike = ChapterLike> = {
@@ -85,6 +121,11 @@ export type BookmarkItem<Chapter extends ChapterLike = ChapterLike> = {
     scene: SceneLike | null;
     characters: CharacterLike[];
     typeIds: number[];
+    /** Whether it has a type or Suwayomi's own bookmark; chapters with only a note or image don't */
+    isBookmarked: boolean;
+    chapterNumbers: number[];
+    notes: string[];
+    imageCount: number;
     isRead: boolean;
 };
 
@@ -101,8 +142,41 @@ export type BookmarkGroup<Chapter extends ChapterLike = ChapterLike> = {
  * have Suwayomi's own bookmark (without a type), like the Android app lists chapters with its bookmark flag.
  */
 export const getBookmarkGroup = <Chapter extends ChapterLike>(entry: EntryLike<Chapter>): BookmarkGroup<Chapter> => {
+    const notes = entry.notes ?? [];
+    const images = entry.images ?? [];
     const chaptersWith = (chapterNumber: number) =>
         entry.chapters.filter((chapter) => isSameChapter(chapter.chapterNumber, chapterNumber));
+    const createItem = (
+        target: TargetLike,
+        scene: SceneLike | null,
+        typeIds: number[],
+        isBookmarked: boolean,
+    ): BookmarkItem<Chapter> => {
+        const chapters = chaptersWith(target.chapterNumber);
+        const chapterNumbers = getItemChapterNumbers(target.chapterNumber, scene, entry.chapters);
+        return {
+            target,
+            chapters,
+            scene,
+            characters: scene
+                ? scene.characterIds
+                      .map((id) => entry.details?.characters.find((character) => character.id === id))
+                      .filter((character): character is CharacterLike => character !== undefined)
+                : [],
+            typeIds,
+            isBookmarked,
+            chapterNumbers,
+            notes: getNotesOf(notes, chapterNumbers),
+            imageCount: getImagesOf(images, chapterNumbers).length,
+            isRead: chapters.some((chapter) => chapter.isRead),
+        };
+    };
+    const chapterTarget = (chapterNumber: number) => ({
+        mangaId: entry.mangaId,
+        chapterNumber: normalizeChapterNumber(chapterNumber),
+        sceneId: CHAPTER_SCENE_ID,
+    });
+
     const items: BookmarkItem<Chapter>[] = entry.bookmarks
         .filter((bookmark) => bookmark.typeIds.length)
         .map((bookmark) => {
@@ -110,42 +184,32 @@ export const getBookmarkGroup = <Chapter extends ChapterLike>(entry: EntryLike<C
                 bookmark.sceneId === CHAPTER_SCENE_ID
                     ? null
                     : (entry.details?.scenes.find(({ id }) => id === bookmark.sceneId) ?? null);
-            const chapters = chaptersWith(bookmark.chapterNumber);
-            return {
-                target: { mangaId: entry.mangaId, chapterNumber: bookmark.chapterNumber, sceneId: bookmark.sceneId },
-                chapters,
+            return createItem(
+                { mangaId: entry.mangaId, chapterNumber: bookmark.chapterNumber, sceneId: bookmark.sceneId },
                 scene,
-                characters: scene
-                    ? scene.characterIds
-                          .map((id) => entry.details?.characters.find((character) => character.id === id))
-                          .filter((character): character is CharacterLike => character !== undefined)
-                    : [],
-                typeIds: [...bookmark.typeIds],
-                isRead: chapters.some((chapter) => chapter.isRead),
-            };
+                [...bookmark.typeIds],
+                true,
+            );
         });
+
+    const isListed = (target: TargetLike) => items.some((item) => isSameTarget(item.target, target));
 
     entry.chapters
         .filter((chapter) => chapter.isBookmarked && chapter.chapterNumber >= 0)
         .forEach((chapter) => {
-            const target = {
-                mangaId: entry.mangaId,
-                chapterNumber: normalizeChapterNumber(chapter.chapterNumber),
-                sceneId: CHAPTER_SCENE_ID,
-            };
-            if (items.some((item) => isSameTarget(item.target, target))) {
-                return;
+            const target = chapterTarget(chapter.chapterNumber);
+            if (!isListed(target)) {
+                items.push(createItem(target, null, [], true));
             }
-            const chapters = chaptersWith(chapter.chapterNumber);
-            items.push({
-                target,
-                chapters,
-                scene: null,
-                characters: [],
-                typeIds: [],
-                isRead: chapters.some((c) => c.isRead),
-            });
         });
+
+    // chapters that only have a note or an image, which the page shows when they are searched for
+    [...notes, ...images].forEach(({ chapterNumber }) => {
+        const target = chapterTarget(chapterNumber);
+        if (!isListed(target)) {
+            items.push(createItem(target, null, [], false));
+        }
+    });
 
     items.sort(
         (a, b) =>
@@ -162,8 +226,11 @@ export const getBookmarkGroup = <Chapter extends ChapterLike>(entry: EntryLike<C
     };
 };
 
-/** Filters of the Bookmarks page: everything, unread chapters, or one bookmark type. */
-export type BookmarkFilter = { kind: 'all' } | { kind: 'unread' } | { kind: 'type'; typeId: number };
+export type BookmarkFilter =
+    | { kind: 'all' }
+    | { kind: 'unread' }
+    | { kind: 'notes' }
+    | { kind: 'type'; typeId: number };
 
 export type BookmarkSort = 'lastRead' | 'title' | 'count';
 
@@ -171,6 +238,8 @@ const itemMatchesFilter = (item: BookmarkItem, filter: BookmarkFilter): boolean 
     switch (filter.kind) {
         case 'unread':
             return !item.isRead;
+        case 'notes':
+            return item.notes.length > 0;
         case 'type':
             return item.typeIds.includes(filter.typeId);
         case 'all':
@@ -184,6 +253,7 @@ const itemTexts = (item: BookmarkItem): string[] => [
     ...item.characters.map((character) => character.name),
     ...(item.scene?.tags ?? []),
     item.scene?.description ?? '',
+    ...item.notes,
 ];
 
 /**
@@ -200,11 +270,13 @@ export const searchBookmarkGroups = <Chapter extends ChapterLike>(
     return groups
         .map((group) => {
             const titleMatches = !needle || group.title.toLowerCase().includes(needle);
-            const items = group.items.filter(
-                (item) =>
-                    itemMatchesFilter(item, filter) &&
-                    (titleMatches || itemTexts(item).some((text) => text.toLowerCase().includes(needle))),
-            );
+            // like the Android app, chapters with only a note or an image are listed when searched for, or with the
+            // notes filter
+            const items = group.items.filter((item) => {
+                const textMatches = !!needle && itemTexts(item).some((text) => text.toLowerCase().includes(needle));
+                const isShown = titleMatches && (item.isBookmarked || filter.kind === 'notes');
+                return itemMatchesFilter(item, filter) && (textMatches || isShown);
+            });
             return { ...group, items };
         })
         .filter((group) => group.items.length);

@@ -14,9 +14,10 @@ import {
 } from '@/features/duskreader/saved/Bookmarks.logic.ts';
 import { useSavedData } from '@/features/duskreader/saved/Saved.requests.ts';
 import { BookmarkControl } from '@/features/duskreader/saved/components/BookmarkControl.tsx';
+import { MemoryButtons } from '@/features/duskreader/saved/memory/MemoryButtons.tsx';
 import { formatChapter } from '@/features/pornhwadb/PornhwaDb.logic.ts';
 
-/** Duskreader's buttons on a chapter card of the series page: for now, the bookmark. */
+/** Duskreader's buttons on a chapter card of the series page: images, note and bookmark. */
 export const DuskreaderChapterActions = ({
     chapter,
     color,
@@ -41,13 +42,21 @@ export const DuskreaderChapterActions = ({
     const number = formatChapter(chapter.chapterNumber);
 
     return (
-        <BookmarkControl
-            target={target}
-            typeIds={typeIds}
-            label={t`chapter ${number}`}
-            chapterIds={[chapter.id]}
-            isFlagged={chapter.isBookmarked && !typeIds.length}
-            color={color}
-        />
+        <>
+            <MemoryButtons
+                mangaId={chapter.mangaId}
+                label={t`chapter ${number}`}
+                title={t`Chapter ${number}`}
+                chapterNumbers={[target.chapterNumber]}
+            />
+            <BookmarkControl
+                target={target}
+                typeIds={typeIds}
+                label={t`chapter ${number}`}
+                chapterIds={[chapter.id]}
+                isFlagged={chapter.isBookmarked && !typeIds.length}
+                color={color}
+            />
+        </>
     );
 };

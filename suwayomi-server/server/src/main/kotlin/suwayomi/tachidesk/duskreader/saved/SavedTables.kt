@@ -54,3 +54,41 @@ object DuskreaderUserSettingTable : Table("duskreader_user_setting") {
 
     override val primaryKey = PrimaryKey(user, key)
 }
+
+/** The user's note on a chapter, like the Android app's chapter_note. */
+object DuskreaderChapterNoteTable : Table("duskreader_chapter_note") {
+    val user = reference("user_id", UserAccountTable, onDelete = ReferenceOption.CASCADE)
+    val manga = reference("manga_id", MangaTable, onDelete = ReferenceOption.CASCADE)
+    val chapterNumber = double("chapter_number")
+    val text = text("text")
+
+    init {
+        uniqueIndex("duskreader_chapter_note_unique", user, manga, chapterNumber)
+    }
+}
+
+/**
+ * An image the user keeps for a chapter, like the Android app's chapter_screenshot. The file is in the images folder;
+ * [page] and [pageOffset] say where in the chapter it was taken, and are null for an image the user added. The crop is
+ * relative to the size of the image, so the file itself never changes.
+ */
+object DuskreaderChapterImageTable : IntIdTable("duskreader_chapter_image") {
+    val user = reference("user_id", UserAccountTable, onDelete = ReferenceOption.CASCADE)
+    val manga = reference("manga_id", MangaTable, onDelete = ReferenceOption.CASCADE)
+    val chapterNumber = double("chapter_number")
+    val fileName = varchar("file_name", 200)
+    val page = integer("page").nullable()
+    val pageOffset = double("page_offset").nullable()
+    val cropLeft = double("crop_left").default(0.0)
+    val cropTop = double("crop_top").default(0.0)
+    val cropRight = double("crop_right").default(1.0)
+    val cropBottom = double("crop_bottom").default(1.0)
+    val isFlipped = bool("is_flipped").default(false)
+
+    /** Milliseconds since the epoch. */
+    val createdAt = long("created_at")
+
+    init {
+        index("duskreader_chapter_image_manga", false, manga)
+    }
+}

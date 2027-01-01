@@ -151,7 +151,11 @@ const SceneItem = ({
         >
             <Stack sx={{ flexDirection: 'row', alignItems: 'flex-start', gap: 1, justifyContent: 'space-between' }}>
                 <SceneChapterHeading scene={scene} label={label} chapterSource={chapterSource} />
-                <DuskreaderSceneActions mangaId={chapterSource.mangaId} scene={scene} />
+                <DuskreaderSceneActions
+                    mangaId={chapterSource.mangaId}
+                    scene={scene}
+                    chapters={chapterSource.chapters}
+                />
             </Stack>
             {scene.description && (
                 <Typography variant="body2" sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
