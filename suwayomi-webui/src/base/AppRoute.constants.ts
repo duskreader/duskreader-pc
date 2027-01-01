@@ -220,6 +220,10 @@ export const AppRoutes = {
         match: 'bookmarks/collections/:id',
         path: (collectionId: number) => `/bookmarks/collections/${collectionId}`,
     },
+    duskreaderStatistics: {
+        match: 'statistics',
+        path: '/statistics',
+    },
     recent: {
         match: 'recent',
         path: '/recent',

@@ -24,6 +24,7 @@ import suwayomi.tachidesk.duskreader.graphql.DuskreaderCollectionQuery // Duskre
 import suwayomi.tachidesk.duskreader.graphql.DuskreaderMemoryMutation // Duskreader
 import suwayomi.tachidesk.duskreader.graphql.DuskreaderSavedMutation // Duskreader
 import suwayomi.tachidesk.duskreader.graphql.DuskreaderSavedQuery // Duskreader
+import suwayomi.tachidesk.duskreader.graphql.DuskreaderStatisticsQuery // Duskreader: feature 11
 import suwayomi.tachidesk.duskreader.graphql.PornhwaDbMutation // Duskreader
 import suwayomi.tachidesk.duskreader.graphql.PornhwaDbOpinionMutation // Duskreader: feature 9
 import suwayomi.tachidesk.duskreader.graphql.PornhwaDbOpinionQuery // Duskreader: feature 9
@@ -141,6 +142,7 @@ object GraphQLSchemaProvider {
                         TopLevelObject(DuskreaderCollectionQuery()), // Duskreader
                         TopLevelObject(PornhwaDbSimilarQuery()), // Duskreader: feature 8
                         TopLevelObject(PornhwaDbOpinionQuery()), // Duskreader: feature 9
+                        TopLevelObject(DuskreaderStatisticsQuery()), // Duskreader: feature 11
                     ),
                 mutations =
                     listOf(

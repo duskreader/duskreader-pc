@@ -75,12 +75,18 @@ PornhwaDB on each series page, like the Android app
   permissions; without them "Rate and reviews" says which one is missing and everything else
   keeps working. The changes go to the key owner's account, so only users who may change the
   server settings can make them.
+- **Statistics**: the tags, characters and artists you read the most, this month, this year or in
+  total (Statistics in the side bar, or under More in a small window). A chapter counts once it is
+  marked as read, in the month and year it was last opened; one only marked as read counts for all
+  time. Tags and artists are what the sources give (the author when a source has no artist);
+  characters are those with a PornhwaDB scene in a read chapter. A tag or an artist searches your
+  library for it, a character opens its series. Each user has their own statistics, and they need
+  no PornhwaDB requests.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
 
-Not yet: statistics, private categories, backup
-import, phone sync and an installer.
+Not yet: private categories, backup import, phone sync and an installer.
 
 ## Run it on Windows
 

@@ -431,3 +431,44 @@ Choices made while building the first version, so they can be changed later on p
     - `server/.../graphql/server/TachideskGraphQLSchema.kt`: registers `PornhwaDbOpinionQuery`
       and `PornhwaDbOpinionMutation` (4 lines).
     - `src/i18n/locales/en.po`: the new strings.
+
+### 10. Gallery tab
+
+94. **10. Gallery tab: done elsewhere, not built here.**
+
+### 11. Reading statistics
+
+95. **Counted like the Android app's `GetReadingHighlights`**: chapters marked as read, the same
+    chapter of several scanlators once; tags are the sources' genres, artists the sources' artists
+    (or authors, when a source has no artist), characters those with a PornhwaDB scene in a read
+    chapter, at most 10 each, most chapters first (ties by name). Names differing only in
+    capitals, spaces, hyphens or underscores count together, shown in the spelling most entries
+    use; on a tie, the spelling with the most read chapters, then the first in code point order
+    ("Drama" before "drama"), so the result doesn't depend on the order of the entries (Android's
+    does).
+96. **Periods use Suwayomi's `last_read_at`**, the last time a chapter was opened, like Android's one
+    history row per chapter: a chapter counts in the month and year it was last opened; one only
+    marked as read counts for all time. The browser sends the starts of its month and year,
+    because the server doesn't know the user's time zone.
+97. **Worked out on the server for each user, from stored data only**: no request to PornhwaDB, no
+    table of our own and no new setting. Hidden entries (private categories) can be passed to
+    `ReadingStatistics.compute` once that feature exists.
+98. **The Statistics page is a main menu page** (`/statistics`, in the side bar on desktop and under
+    More in a small window, after Images): `src/features/duskreader/statistics/screens/Statistics.tsx`.
+    It shows one list at a time in tabs (Tags, Characters, Artists) under a period switch (This
+    month, This year, All time), both kept in the address (`?period=month&list=characters`). A tag
+    or artist opens the library search for it (Suwayomi has no `genre:` search); a character opens
+    its series. Characters are rows like the others, not Android's horizontal strip, so they work
+    with the keyboard and at 390 px.
+99. **The browser checks** are in `tests/e2e/pc-statistics.mjs` and run last, because they set a
+    known read state. They write made-up `details.json` files (genres, author, artist) into the
+    local source folders of two test series in the test's own data folder, and put the read state
+    of every chapter back at the end (the `details.json` files are removed, but the genres already
+    read into the database stay until the series is refreshed).
+100. **Suwayomi files changed for this feature** (each change marked `Duskreader`):
+     - `server/.../graphql/server/TachideskGraphQLSchema.kt`: registers
+       `DuskreaderStatisticsQuery` (2 lines).
+     - `src/App.tsx`, `src/base/AppRoute.constants.ts`: the `/statistics` route.
+     - `src/features/navigation-bar/NavigationBar.constants.ts`: the Statistics menu item and its
+       two icons.
+     - `src/i18n/locales/en.po`: the new strings.

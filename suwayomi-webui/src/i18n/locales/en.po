@@ -31,9 +31,16 @@ msgstr "\"Library: read\": shows your rating and favourite, and whether a series
 msgid "\"Library: write\": rate, remove ratings, mark favourites and add series to your PornhwaDB library from \"Rate and reviews\". Without it, your rating and favourite are still shown, but a change is taken back with a message that names this permission."
 msgstr "\"Library: write\": rate, remove ratings, mark favourites and add series to your PornhwaDB library from \"Rate and reviews\". Without it, your rating and favourite are still shown, but a change is taken back with a message that names this permission."
 
+#. placeholder {0}: highlights.chapterCount
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "{0, plural, one {# chapter read} other {# chapters read}}"
+msgstr "{0, plural, one {# chapter read} other {# chapters read}}"
+
+#. placeholder {0}: row.chapterCount
 #. placeholder {0}: selectedChapters.length
 #. placeholder {0}: visibleChapters.length
 #: src/features/chapter/components/ChapterList.tsx
+#: src/features/duskreader/statistics/components/StatisticsList.tsx
 msgid "{0, plural, one {# chapter} other {# chapters}}"
 msgstr "{0, plural, one {# chapter} other {# chapters}}"
 
@@ -445,6 +452,14 @@ msgstr "*: Active setting"
 msgid "<0>Suwayomi</0> and its contributors made the server and web interface this is built on (Mozilla Public License 2.0). The Duskreader features follow <1>Duskreader for Android</1> (Apache License 2.0)."
 msgstr "<0>Suwayomi</0> and its contributors made the server and web interface this is built on (Mozilla Public License 2.0). The Duskreader features follow <1>Duskreader for Android</1> (Apache License 2.0)."
 
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "A chapter counts in the month it was last opened. Chapters only marked as read count for all time."
+msgstr "A chapter counts in the month it was last opened. Chapters only marked as read count for all time."
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "A character counts for every read chapter with a scene of theirs. Select one to open the series."
+msgstr "A character counts for every read chapter with a scene of theirs. Select one to open the series."
+
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "A key is saved. It is never shown here. Paste a new one to replace it."
 msgstr "A key is saved. It is never shown here. Paste a new one to replace it."
@@ -612,6 +627,10 @@ msgstr "All collections"
 msgid "All images"
 msgstr "All images"
 
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "All time"
+msgstr "All time"
+
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "Allow deleting bookmarked chapters"
 msgstr "Allow deleting bookmarked chapters"
@@ -666,6 +685,14 @@ msgstr "Are you sure?"
 #: src/features/manga/components/details/MangaDetails.tsx
 msgid "Artist"
 msgstr "Artist"
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Artists"
+msgstr "Artists"
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Artists are those the sources name, or the authors. Select one to search your library for them."
+msgstr "Artists are those the sources name, or the authors. Select one to search your library for them."
 
 #: src/features/migration/Migration.constants.ts
 #: src/features/settings/screens/ServerSettings.tsx
@@ -1132,6 +1159,14 @@ msgstr "Chapters {chapters}"
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Chapters and scenes you bookmark show up here."
 msgstr "Chapters and scenes you bookmark show up here."
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Chapters you read show up here."
+msgstr "Chapters you read show up here."
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Characters"
+msgstr "Characters"
 
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Characters ({characterCount})"
@@ -2944,6 +2979,10 @@ msgstr "Links"
 msgid "List"
 msgstr "List"
 
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Lists"
+msgstr "Lists"
+
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Loading"
 msgstr "Loading"
@@ -3471,6 +3510,10 @@ msgstr "No sources installed"
 msgid "None"
 msgstr "None"
 
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "None of the chapters you read has a PornhwaDB scene. Open a series to match it with PornhwaDB."
+msgstr "None of the chapters you read has a PornhwaDB scene. Open a series to match it with PornhwaDB."
+
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Not added"
 msgstr "Not added"
@@ -3776,6 +3819,10 @@ msgstr "Pending…"
 #: src/features/settings/components/koreaderSync/KoreaderSyncSettings.tsx
 msgid "Percentage Tolerance"
 msgstr "Percentage Tolerance"
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Period"
+msgstr "Period"
 
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Pick a character to show only their chapters. Pick them again to show all."
@@ -4852,6 +4899,11 @@ msgstr "Started"
 msgid "Static navigation"
 msgstr "Static navigation"
 
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+#: src/features/navigation-bar/NavigationBar.constants.ts
+msgid "Statistics"
+msgstr "Statistics"
+
 #: src/features/library/components/LibraryOptionsPanel.tsx
 #: src/features/manga/components/details/MangaDetails.tsx
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
@@ -4958,6 +5010,14 @@ msgstr "System"
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Tabs"
 msgstr "Tabs"
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Tags"
+msgstr "Tags"
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Tags are the genres the sources give. Select one to search your library for it."
+msgstr "Tags are the genres the sources give. Select one to search your library for it."
 
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneLayout.tsx
 msgid "Tap zones"
@@ -5083,6 +5143,14 @@ msgstr "The search failed: {message}"
 msgid "The server is taking too long to respond. Please try again."
 msgstr "The server is taking too long to respond. Please try again."
 
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "The sources of the chapters you read give no genres."
+msgstr "The sources of the chapters you read give no genres."
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "The sources of the chapters you read name no artists or authors."
+msgstr "The sources of the chapters you read name no artists or authors."
+
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "The theme name must be unique and has a limit of 16 characters"
 msgstr "The theme name must be unique and has a limit of 16 characters"
@@ -5162,6 +5230,10 @@ msgstr "This key didn't work and wasn't saved. Copy it again and check that it h
 msgid "This mode is deprecated and will be removed in the future"
 msgstr "This mode is deprecated and will be removed in the future"
 
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "This month"
+msgstr "This month"
+
 #: src/features/duskreader/capture/CaptureService.tsx
 #: src/features/duskreader/capture/components/PageCropDialog.tsx
 msgid "This page can't be cropped"
@@ -5203,6 +5275,10 @@ msgstr "This will delete the saved search \"{savedSearch}\""
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "This will remove the tracking locally."
 msgstr "This will remove the tracking locally."
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "This year"
+msgstr "This year"
 
 #: src/features/reader/settings/behaviour/components/ReaderSettingScrollAmount.tsx
 msgid "Tiny"
@@ -5246,6 +5322,18 @@ msgstr "Toggle stretch image"
 #: src/features/reader/settings/general/components/ReaderSettingSafeAreaInset.tsx
 msgid "Top"
 msgstr "Top"
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Top artists"
+msgstr "Top artists"
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Top characters"
+msgstr "Top characters"
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "Top tags"
+msgstr "Top tags"
 
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Total chapters"
@@ -5331,6 +5419,7 @@ msgstr "Unable to load client settings"
 #: src/features/duskreader/collections/screens/Collections.tsx
 #: src/features/duskreader/gallery/screens/Gallery.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
+#: src/features/duskreader/statistics/screens/Statistics.tsx
 #: src/features/extension/info/screens/ExtensionInfo.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/history/screens/History.tsx
@@ -5709,6 +5798,14 @@ msgstr "You have not read any series yet."
 #: src/features/browse/extensions/Extensions.tsx
 msgid "You have to add a extension store to be able to install extensions"
 msgstr "You have to add a extension store to be able to install extensions"
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "You haven't read a chapter this month."
+msgstr "You haven't read a chapter this month."
+
+#: src/features/duskreader/statistics/screens/Statistics.tsx
+msgid "You haven't read a chapter this year."
+msgstr "You haven't read a chapter this year."
 
 #: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 msgid "Your API key doesn't have the \"{permission}\" permission this needs. Characters, scenes, similar series and reviews keep working without it. To use this too, create a key with it on PornhwaDB and save it in the settings."

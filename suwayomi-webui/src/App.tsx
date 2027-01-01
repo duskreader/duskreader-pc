@@ -120,6 +120,10 @@ const { Collection } = loadable(
     () => import('@/features/duskreader/collections/screens/Collection.tsx'),
     lazyLoadFallback,
 );
+const { Statistics } = loadable(
+    () => import('@/features/duskreader/statistics/screens/Statistics.tsx'),
+    lazyLoadFallback,
+);
 const { ExtensionStores } = loadable(
     () => import('@/features/extension/store/screens/ExtensionStores.tsx'),
     lazyLoadFallback,
@@ -339,6 +343,7 @@ const MainApp = () => {
                         <Route path={AppRoutes.duskreaderImages.match} element={<Gallery />} />
                         <Route path={AppRoutes.duskreaderCollections.match} element={<Collections />} />
                         <Route path={AppRoutes.duskreaderCollection.match} element={<Collection />} />
+                        <Route path={AppRoutes.duskreaderStatistics.match} element={<Statistics />} />
                         <Route path={AppRoutes.browse.match} element={<Browse />} />
                         <Route path={AppRoutes.browse.match} element={<Browse />} />
                         <Route path={AppRoutes.migrate.match}>
