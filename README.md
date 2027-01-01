@@ -18,6 +18,9 @@ PornhwaDB on each series page, like the Android app
 - **Series page**: characters (portrait, name, role, description) and scenes (chapters,
   characters, tags). Click a character to see only their chapters, and click again to see all.
   Hover over a portrait to see it larger.
+- **Scenes open the reader**: click a scene (or press Enter on it) to read its first chapter. When
+  the source doesn't have that chapter, the scene says so: it opens the first chapter of the scene
+  the source does have, or, with none of them, it isn't a link.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.

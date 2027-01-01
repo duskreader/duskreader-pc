@@ -37,7 +37,12 @@ import { dateTimeFormatter } from '@/base/utils/DateHelper.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
-import type { MangaIdInfo, MangaTitleInfo } from '@/features/manga/Manga.types.ts';
+import type { MangaIdInfo, MangaMetaInfo, MangaTitleInfo } from '@/features/manga/Manga.types.ts';
+import { requestManager } from '@/lib/requests/RequestManager.ts';
+import { GET_CHAPTERS_MANGA } from '@/lib/graphql/chapter/ChapterQuery.ts';
+import type { GetChaptersMangaQuery, GetChaptersMangaQueryVariables } from '@/lib/graphql/generated/graphql.ts';
+import { useChapterListOptions } from '@/features/chapter/utils/ChapterList.util.tsx';
+import type { GqlMetaHolder } from '@/features/metadata/Metadata.types.ts';
 import {
     countCharacterScenes,
     getCharacterChapterRanges,
@@ -55,6 +60,7 @@ import {
 } from '@/features/pornhwadb/PornhwaDbCharacterFilter.ts';
 import { PornhwaDbCharacterButton } from '@/features/pornhwadb/components/PornhwaDbCharacterButton.tsx';
 import { PornhwaDbScenes } from '@/features/pornhwadb/components/PornhwaDbScenes.tsx';
+import type { PornhwaDbSceneChapterSource } from '@/features/pornhwadb/components/PornhwaDbScenes.tsx';
 import { PornhwaDbFindSeriesDialog } from '@/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx';
 
 const COLLAPSED_CHARACTER_COUNT = 12;
@@ -135,7 +141,15 @@ const SelectedCharacterInfo = ({
     );
 };
 
-const Characters = ({ mangaId, details }: { mangaId: number; details: PornhwaDbSeriesDetails }) => {
+const Characters = ({
+    mangaId,
+    details,
+    chapterSource,
+}: {
+    mangaId: number;
+    details: PornhwaDbSeriesDetails;
+    chapterSource: PornhwaDbSceneChapterSource;
+}) => {
     const { t } = useLingui();
     const filter = usePornhwaDbCharacterFilter(mangaId);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -222,7 +236,12 @@ const Characters = ({ mangaId, details }: { mangaId: number; details: PornhwaDbS
                     onShowAll={() => PornhwaDbCharacterFilter.clear(mangaId)}
                 />
             )}
-            <PornhwaDbScenes scenes={scenes} characters={characters} selectedCharacter={selectedCharacter} />
+            <PornhwaDbScenes
+                scenes={scenes}
+                characters={characters}
+                selectedCharacter={selectedCharacter}
+                chapterSource={chapterSource}
+            />
         </Stack>
     );
 };
@@ -321,10 +340,21 @@ const SectionMenu = ({
 };
 
 /** The PornhwaDB characters and scenes of a series, shown on the series page below the description. */
-export const PornhwaDbSection = ({ manga }: { manga: MangaIdInfo & MangaTitleInfo }) => {
+export const PornhwaDbSection = ({ manga }: { manga: MangaIdInfo & MangaTitleInfo & MangaMetaInfo }) => {
     const { t } = useLingui();
     const headingId = useId();
     const mangaId = manga.id;
+
+    // the same query as the chapter list, so the scenes can open their chapters in the reader
+    const { data: chaptersData } = requestManager.useGetMangaChapters<
+        GetChaptersMangaQuery,
+        GetChaptersMangaQueryVariables
+    >(GET_CHAPTERS_MANGA, mangaId);
+    const { excludedScanlators } = useChapterListOptions(manga as MangaIdInfo & GqlMetaHolder);
+    const chapterSource = useMemo<PornhwaDbSceneChapterSource>(
+        () => ({ mangaId, chapters: chaptersData?.chapters.nodes, excludedScanlators }),
+        [mangaId, chaptersData, excludedScanlators],
+    );
 
     const { data, loading, error, refetch } = usePornhwaDbSeries(mangaId);
     const payload = data?.pornhwaDbSeries;
@@ -485,7 +515,7 @@ export const PornhwaDbSection = ({ manga }: { manga: MangaIdInfo & MangaTitleInf
                     {t`Showing a copy from ${fetchedAt}.`}
                 </Typography>
             )}
-            {details && <Characters mangaId={mangaId} details={details} />}
+            {details && <Characters mangaId={mangaId} details={details} chapterSource={chapterSource} />}
             <PornhwaDbFindSeriesDialog
                 open={isFindSeriesOpen}
                 mangaId={mangaId}

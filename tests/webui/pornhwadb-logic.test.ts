@@ -14,6 +14,8 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     countCharacterScenes,
+    findSceneChapter,
+    formatChapter,
     filterChaptersByRanges,
     formatSceneChapters,
     getCharacterChapterRanges,
@@ -160,5 +162,39 @@ describe('error messages', () => {
         );
         assert.equal(shortenErrorMessage('x'.repeat(300), 10), `${'x'.repeat(9)}…`);
         assert.equal(shortenErrorMessage(''), '');
+    });
+});
+
+describe('findSceneChapter', () => {
+    const chapter = (id: number, chapterNumber: number, scanlator = 'A') => ({ id, chapterNumber, scanlator });
+    const chapters = [chapter(1, 1), chapter(2, 2), chapter(4, 4), chapter(5, 7.5), chapter(6, 2, 'B'), chapter(7, -1)];
+
+    test('opens the chapter the scene starts in', () => {
+        assert.deepEqual(findSceneChapter(chapters, { chapterStart: 1 }), { chapter: chapters[0], isStartChapter: true });
+        assert.equal(findSceneChapter(chapters, { chapterStart: 7.5, chapterEnd: null })?.chapter.id, 5);
+    });
+
+    test('uses the first chapter the source has within the scene when the first one is missing', () => {
+        assert.deepEqual(findSceneChapter(chapters, { chapterStart: 3, chapterEnd: 5 }), {
+            chapter: chapters[2],
+            isStartChapter: false,
+        });
+    });
+
+    test('is null when the source has none of the scene\u2019s chapters', () => {
+        assert.equal(findSceneChapter(chapters, { chapterStart: 5, chapterEnd: 6 }), null);
+        assert.equal(findSceneChapter(chapters, { chapterStart: 9 }), null);
+        assert.equal(findSceneChapter([], { chapterStart: 1 }), null);
+    });
+
+    test('prefers a chapter of a preferred scanlator, then the list order', () => {
+        assert.equal(findSceneChapter(chapters, { chapterStart: 2 })?.chapter.id, 2);
+        assert.equal(findSceneChapter(chapters, { chapterStart: 2 }, (c) => c.scanlator === 'B')?.chapter.id, 6);
+    });
+
+    test('tolerates decimals that went through JSON', () => {
+        assert.equal(findSceneChapter([chapter(1, 7.500000000001)], { chapterStart: 7.5 })?.isStartChapter, true);
+        assert.equal(formatChapter(7.5), '7.5');
+        assert.equal(formatChapter(12), '12');
     });
 });

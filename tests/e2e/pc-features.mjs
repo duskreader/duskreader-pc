@@ -6,7 +6,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { serverUrl } from './environment.mjs';
+import { graphql, serverUrl, STANDIN_KEY } from './environment.mjs';
 
 const DESKTOP = { width: 1440, height: 900 };
 const SMALL = { width: 390, height: 844 };
@@ -16,7 +16,19 @@ const SMALL = { width: 390, height: 844 };
  * @param ctx the test library and page helpers (ids, openSeries…)
  */
 export async function runPcFeatureChecks(t, ctx) {
+  // the first version's checks end with a working key, but each group also works on its own
+  await ctx.setApiKey(STANDIN_KEY);
   await brandingChecks(t, ctx);
+  await sceneReaderChecks(t, ctx);
+}
+
+/** The chapters of an entry as the server has them. */
+async function chaptersOf(mangaId) {
+  const data = await graphql(
+    `query ($id: Int!) { chapters(condition: { mangaId: $id }) { nodes { id name chapterNumber sourceOrder } } }`,
+    { id: mangaId },
+  );
+  return data.chapters.nodes;
 }
 
 // --- 1. Duskreader name and icon --------------------------------------------------------------------------------
@@ -79,5 +91,77 @@ async function brandingChecks(t) {
     }
     expect(reached, 'Tab never reached the Suwayomi link');
     await closePage(page);
+  });
+}
+
+// --- 2. Scenes open their chapter in the reader -----------------------------------------------------------------
+
+async function sceneReaderChecks(t, ctx) {
+  const { check, expect, expectEqual, openPage, closePage, shot, section, scrollToTop, assertNoHorizontalOverflow } = t;
+  const { ids, openSeries } = ctx;
+  console.log('Scenes open the reader');
+  const moonlit = ids['Moonlit Workshop'];
+  const moonlitChapters = await chaptersOf(moonlit);
+  const readerUrl = (chapterNumber) => {
+    const chapter = moonlitChapters.find((c) => c.chapterNumber === chapterNumber);
+    return `/manga/${moonlit}/chapter/${chapter.sourceOrder}`;
+  };
+
+  await check('clicking a scene opens its chapter in the reader', async () => {
+    const page = await openPage({ viewport: { width: 1440, height: 1600 } });
+    await openSeries(page, moonlit);
+    const link = section(page).getByRole('link', { name: 'Read chapter 1 (Chapter 1)' });
+    await scrollToTop(page, link);
+    await shot(page, '41-scene-links-light-desktop');
+    await link.click();
+    await page.waitForURL((url) => url.pathname === readerUrl(1));
+    // the reader shows the generated test page of that chapter
+    await page.locator('img[src*="/chapter/"], img[src*="/page/"]').first().waitFor();
+    await closePage(page);
+  });
+
+  await check('a scene over several chapters opens the first, and 7.5 opens chapter 7.5', async () => {
+    const page = await openPage({ viewport: { width: 1440, height: 2400 }, colorScheme: 'dark' });
+    await openSeries(page, moonlit);
+    await section(page).getByRole('button', { name: 'Show all 10 scenes' }).click();
+    await section(page).getByRole('link', { name: 'Read chapter 3 (Chapters 3–5)' }).waitFor();
+    await section(page).getByRole('link', { name: 'Read chapter 7.5 (Chapter 7.5)' }).click();
+    await page.waitForURL((url) => url.pathname === readerUrl(7.5));
+    await closePage(page);
+  });
+
+  await check('keyboard: Enter on a scene opens its chapter (dark, small window)', async () => {
+    const page = await openPage({ viewport: SMALL, colorScheme: 'dark' });
+    await openSeries(page, moonlit);
+    const link = section(page).getByRole('link', { name: 'Read chapter 1 (Chapter 1)' });
+    await link.focus();
+    await scrollToTop(page, link);
+    await assertNoHorizontalOverflow(page, 'the series page with scene links');
+    await shot(page, '42-scene-link-focus-dark-small');
+    await page.keyboard.press('Enter');
+    await page.waitForURL((url) => url.pathname === readerUrl(1));
+    await closePage(page);
+  });
+
+  await check('a scene whose chapters the source lacks says so and has no link', async () => {
+    const page = await openPage({ viewport: SMALL });
+    await openSeries(page, ids['Harbor Lights (Uncensored)']);
+    const region = section(page);
+    await region.getByRole('link', { name: 'Read chapter 2 (Chapter 2)' }).waitFor();
+    const note = region.getByText("This source doesn't have chapters 5–6, so the scene can't be opened.");
+    await note.waitFor();
+    expectEqual(await region.getByRole('link', { name: /Chapters 5–6/ }).count(), 0, 'links to chapters 5–6');
+    await scrollToTop(page, note);
+    await shot(page, '43-scene-missing-chapter-light-small');
+    await closePage(page);
+
+    const dark = await openPage({ colorScheme: 'dark' });
+    await openSeries(dark, ids['Paper Cranes']);
+    await section(dark).getByText("This source doesn't have chapter 4, so the scene can't be opened.").waitFor();
+    expect(
+      await section(dark).getByRole('link', { name: 'Read chapter 1 (Chapter 1)' }).isVisible(),
+      'chapter 1 of Paper Cranes has no link',
+    );
+    await closePage(dark);
   });
 }

@@ -138,3 +138,44 @@ export const shortenErrorMessage = (message: string, maxLength: number = 200): s
 
     return `${firstLine.slice(0, maxLength - 1)}…`;
 };
+
+/** Chapter numbers are decimals that went through JSON, so they are compared with a little room. */
+const isSameChapterNumber = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6;
+
+export type PornhwaDbSceneChapter<Chapter> = {
+    chapter: Chapter;
+    /** Whether it is the chapter the scene starts in; otherwise the source lacks that one and a later one is used. */
+    isStartChapter: boolean;
+};
+
+/**
+ * The chapter a scene opens, like the Android app: the one with the scene's first chapter number. When the source
+ * doesn't have that one, the first chapter it has within the scene is used, and null means it has none of them.
+ * When several chapters share the number (several scanlators), a preferred one comes first, then the list's order.
+ */
+export const findSceneChapter = <Chapter extends { chapterNumber: number }>(
+    chapters: readonly Chapter[],
+    scene: Pick<SceneLike, 'chapterStart' | 'chapterEnd'>,
+    isPreferred: (chapter: Chapter) => boolean = () => true,
+): PornhwaDbSceneChapter<Chapter> | null => {
+    const { start, end } = getSceneRange(scene);
+    const candidates = chapters.filter(
+        ({ chapterNumber }) =>
+            Number.isFinite(chapterNumber) &&
+            chapterNumber >= 0 &&
+            chapterNumber > start - 1e-6 &&
+            chapterNumber < end + 1e-6,
+    );
+    if (!candidates.length) {
+        return null;
+    }
+
+    const lowest = Math.min(...candidates.map((chapter) => chapter.chapterNumber));
+    const sameNumber = candidates.filter((chapter) => isSameChapterNumber(chapter.chapterNumber, lowest));
+    const chapter = sameNumber.find(isPreferred) ?? sameNumber[0];
+
+    return { chapter, isStartChapter: isSameChapterNumber(chapter.chapterNumber, start) };
+};
+
+/** "3" or "7.5", for messages about one chapter. */
+export const formatChapter = (chapterNumber: number): string => formatChapterNumber(chapterNumber);

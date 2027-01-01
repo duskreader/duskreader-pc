@@ -3350,6 +3350,10 @@ msgstr "Quick settings"
 msgid "Random"
 msgstr "Random"
 
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "Read chapter {openedChapter} ({label})"
+msgstr "Read chapter {openedChapter} ({label})"
+
 #: src/features/reader/settings/screens/GlobalReaderSettings.tsx
 #: src/features/settings/screens/Settings.tsx
 msgid "Reader"
@@ -4340,6 +4344,18 @@ msgstr "This mode is deprecated and will be removed in the future"
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "This series wasn't matched with a series on PornhwaDB."
 msgstr "This series wasn't matched with a series on PornhwaDB."
+
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "This source doesn't have chapter {startChapter}, so chapter {openedChapter} opens."
+msgstr "This source doesn't have chapter {startChapter}, so chapter {openedChapter} opens."
+
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "This source doesn't have chapter {startChapter}, so the scene can't be opened."
+msgstr "This source doesn't have chapter {startChapter}, so the scene can't be opened."
+
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "This source doesn't have chapters {range}, so the scene can't be opened."
+msgstr "This source doesn't have chapters {range}, so the scene can't be opened."
 
 #: src/features/source/browse/components/SourceOptions.tsx
 msgid "This will delete the saved search \"{savedSearch}\""

@@ -121,3 +121,18 @@ Choices made while building the first version, so they can be changed later on p
     gets a Duskreader block first, with the unofficial notice and the credits.
 34. **The tray icon is our own resource** (`server/src/main/resources/duskreader/icon.png`), so
     Suwayomi's `icon/` folder stays untouched.
+
+### 2. Scenes open the reader
+
+35. **A scene opens the chapter it starts in**, like the Android app. When the source lacks that
+    chapter but has a later one within the scene (a scene over chapters 3–5 and no chapter 3), the
+    first of those opens, with a note saying so; the Android app opens nothing in that case. With
+    none of the scene's chapters, the scene says "This source doesn't have chapter …" and isn't a
+    link.
+36. **Several chapters with the same number** (several scanlators): one whose scanlator isn't
+    hidden in the chapter list's filter is used first, then the first in the list.
+37. **The scene's chapters are the link** (with a book icon), named "Read chapter N (…)" for screen
+    readers. It opens the reader the same way a chapter card does, so reading resumes where the
+    user stopped in that chapter.
+38. **The section reads the chapters with the chapter list's own query**, which Apollo shares, so
+    no extra request is sent.

@@ -8,11 +8,24 @@
 
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
+import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import { useMemo, useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { useLingui } from '@lingui/react/macro';
+import { AppRoutes } from '@/base/AppRoute.constants.ts';
+import { Chapters } from '@/features/chapter/services/Chapters.ts';
+import type {
+    ChapterNumberInfo,
+    ChapterReadInfo,
+    ChapterScanlatorInfo,
+    ChapterSourceOrderInfo,
+} from '@/features/chapter/Chapter.types.ts';
 import {
+    findSceneChapter,
+    formatChapter,
     formatSceneChapters,
     getKnownSceneCharacters,
     isSingleChapterScene,
@@ -24,18 +37,105 @@ import { PornhwaDbPortrait } from '@/features/pornhwadb/components/PornhwaDbPort
 
 const COLLAPSED_SCENE_COUNT = 5;
 
+/** What the scene list needs of the source's chapters to open a scene in the reader. */
+export type PornhwaDbSceneChapterSource = {
+    mangaId: number;
+    /** The entry's chapters, or undefined while they load */
+    chapters:
+        | readonly (ChapterNumberInfo & ChapterSourceOrderInfo & ChapterReadInfo & ChapterScanlatorInfo)[]
+        | undefined;
+    /** Chapters of scanlators the user hides in the chapter list are used only when no other has the number */
+    excludedScanlators: readonly string[];
+};
+
+/** The scene's chapters as a link to the reader, or a note that the source doesn't have them. */
+const SceneChapterHeading = ({
+    scene,
+    label,
+    chapterSource,
+}: {
+    scene: PornhwaDbScene;
+    label: string;
+    chapterSource: PornhwaDbSceneChapterSource;
+}) => {
+    const { t } = useLingui();
+    const { mangaId, chapters, excludedScanlators } = chapterSource;
+    const target = useMemo(
+        () =>
+            chapters
+                ? findSceneChapter(
+                      chapters,
+                      scene,
+                      ({ scanlator }) => !scanlator || !excludedScanlators.includes(scanlator),
+                  )
+                : undefined,
+        [chapters, scene, excludedScanlators],
+    );
+    const startChapter = formatChapter(scene.chapterStart);
+    const range = formatSceneChapters(scene);
+
+    if (target === undefined) {
+        return (
+            <Typography variant="subtitle2" component="p">
+                {label}
+            </Typography>
+        );
+    }
+
+    if (target === null) {
+        return (
+            <Stack sx={{ gap: 0.25 }}>
+                <Typography variant="subtitle2" component="p">
+                    {label}
+                </Typography>
+                <Typography variant="caption" sx={{ color: 'warning.main' }}>
+                    {isSingleChapterScene(scene)
+                        ? t`This source doesn't have chapter ${startChapter}, so the scene can't be opened.`
+                        : t`This source doesn't have chapters ${range}, so the scene can't be opened.`}
+                </Typography>
+            </Stack>
+        );
+    }
+
+    const openedChapter = formatChapter(target.chapter.chapterNumber);
+
+    return (
+        <Stack sx={{ gap: 0.25, alignItems: 'flex-start' }}>
+            <Link
+                component={RouterLink}
+                to={AppRoutes.reader.path(mangaId, target.chapter.sourceOrder)}
+                state={Chapters.getReaderOpenChapterLocationState(target.chapter, true)}
+                variant="subtitle2"
+                aria-label={t`Read chapter ${openedChapter} (${label})`}
+                sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+            >
+                <MenuBookIcon sx={{ fontSize: '1.1em' }} aria-hidden />
+                {label}
+            </Link>
+            {!target.isStartChapter && (
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                    {t`This source doesn't have chapter ${startChapter}, so chapter ${openedChapter} opens.`}
+                </Typography>
+            )}
+        </Stack>
+    );
+};
+
 const SceneItem = ({
     scene,
     characters,
     selectedCharacterId,
+    chapterSource,
 }: {
     scene: PornhwaDbScene;
     characters: PornhwaDbCharacter[];
     selectedCharacterId: string | undefined;
+    chapterSource: PornhwaDbSceneChapterSource;
 }) => {
     const { t } = useLingui();
     const chapters = formatSceneChapters(scene);
     const sceneCharacters = getKnownSceneCharacters(scene, characters);
+    const label = isSingleChapterScene(scene) ? t`Chapter ${chapters}` : t`Chapters ${chapters}`;
 
     return (
         <Stack
@@ -48,9 +148,7 @@ const SceneItem = ({
                 '&:last-of-type': { borderBottom: 0 },
             }}
         >
-            <Typography variant="subtitle2" component="p">
-                {isSingleChapterScene(scene) ? t`Chapter ${chapters}` : t`Chapters ${chapters}`}
-            </Typography>
+            <SceneChapterHeading scene={scene} label={label} chapterSource={chapterSource} />
             {scene.description && (
                 <Typography variant="body2" sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
                     {scene.description}
@@ -92,10 +190,12 @@ export const PornhwaDbScenes = ({
     scenes,
     characters,
     selectedCharacter,
+    chapterSource,
 }: {
     scenes: PornhwaDbScene[];
     characters: PornhwaDbCharacter[];
     selectedCharacter: Pick<PornhwaDbCharacter, 'id' | 'name'> | undefined;
+    chapterSource: PornhwaDbSceneChapterSource;
 }) => {
     const { t } = useLingui();
     const [isExpanded, setIsExpanded] = useState(false);
@@ -141,6 +241,7 @@ export const PornhwaDbScenes = ({
                             scene={scene}
                             characters={characters}
                             selectedCharacterId={selectedCharacter?.id}
+                            chapterSource={chapterSource}
                         />
                     ))}
                 </Stack>
