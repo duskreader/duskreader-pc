@@ -20,6 +20,8 @@ import { useLingui } from '@lingui/react/macro';
 import { usePornhwaDbMatch } from '@/features/duskreader/series-page/usePornhwaDbMatch.ts';
 // feature 8
 import { DuskreaderSimilarPanel } from '@/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx';
+// feature 9
+import { DuskreaderOpinionButton } from '@/features/duskreader/opinion/components/DuskreaderOpinionButton.tsx';
 
 export const DuskreaderSeriesPageHookIn = ({ mangaId }: { mangaId: number }) => {
     const { t } = useLingui();
@@ -36,6 +38,8 @@ export const DuskreaderSeriesPageHookIn = ({ mangaId }: { mangaId: number }) => 
     return (
         <Stack sx={{ gap: 1, minWidth: 0 }}>
             <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: 1 }}>
+                {/* Feature 9 */}
+                <DuskreaderOpinionButton mangaId={mangaId} />
                 {/* Feature 8 */}
                 <Button
                     size="small"

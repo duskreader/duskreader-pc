@@ -19,7 +19,17 @@ java -Dduskreader.pornhwadb.baseUrl=http://localhost:4580 -jar Suwayomi-Server.j
 ```
 
 (or set the environment variable `DUSKREADER_PORNHWADB_BASE_URL=http://localhost:4580`), and save the API key
-**`standin-test-key`** in Settings → PornhwaDB. Any other key is rejected with 401.
+**`standin-test-key`** in Settings → PornhwaDB. It has every permission. Three more made-up keys test ratings and
+favourites (feature 9):
+
+| Key | Permissions |
+| --- | --- |
+| `standin-test-key` | Catalogue: read, Library: read, Library: write |
+| `standin-catalogue-key` | Catalogue: read only, so ratings and favourites answer 403 `INSUFFICIENT_SCOPE` |
+| `standin-read-only-key` | Catalogue: read and Library: read, so changes answer 403 `INSUFFICIENT_SCOPE` |
+| `standin-new-account-key` | All three, but rating answers 403 `FORBIDDEN`, like an account that is less than a day old |
+
+Any other key is rejected with 401.
 
 ## Options
 
@@ -34,9 +44,13 @@ java -Dduskreader.pornhwadb.baseUrl=http://localhost:4580 -jar Suwayomi-Server.j
 The mode can also be changed while it runs by opening `http://localhost:4580/__standin/mode/offline`,
 `/__standin/mode/ratelimit`, `/__standin/mode/rejected` or `/__standin/mode/normal`.
 
-The routes and switches of the pc-features branch are in `pc-features-routes.mjs` (the `rejected` mode, and the
-list of feature modules) and `similar-routes.mjs` (feature 8); `server.mjs` calls them from a few lines marked
-`Duskreader pc-features`.
+The made-up user's library (ratings, favourites, reading statuses) is kept in memory while the stand-in runs.
+`/__standin/reset` puts it back as it was at the start, and `/__standin/moderation/on` makes new ratings wait for a
+moderator (`/__standin/moderation/off` accepts them at once again).
+
+The routes, keys and switches of the pc-features branch are in `pc-features-routes.mjs` (the `rejected` mode, and the
+list of feature modules), `similar-routes.mjs` (feature 8) and `opinion-routes.mjs` (feature 9); `server.mjs` calls
+them from a few lines marked `Duskreader pc-features`.
 
 The stand-in prints one line per request, without the API key.
 
@@ -55,6 +69,12 @@ The stand-in prints one line per request, without the API key.
 **Similar series** are worked out from shared scene tags, authors and artists, and list the series itself first (the
 app must leave it out). Moonlit Workshop's are Clocktower Lanes, Harbor Lights and Paper Cranes.
 
+**Reviews**: 25 made-up reviews of Moonlit Workshop (so a second page is needed), 2 of Harbor Lights, none of the
+others. Some are anonymous and some have no rating.
+
+**The made-up user's library** starts with Harbor Lights in it (reading, rated 4, a favourite). Moonlit Workshop isn't
+in it, so it has to be added before it can be rated.
+
 Nothing matches "Unknown Title".
 
 ## What it serves
@@ -67,9 +87,15 @@ Nothing matches "Unknown Title".
 - `GET /images/characters/{id}.svg` and `/images/covers/{id}.svg`: generated pictures
 - `GET /pornhwa/{id}/{slug}`: a plain placeholder page for the "open on PornhwaDB" link
 - `GET /api/v1/pornhwa/{id or slug}/similar?limit=…`: similar series (feature 8)
+- `GET /api/v1/pornhwa/{id or slug}/reviews?page=…&limit=…&sort=date&order=desc`: reviews, the newest first (feature 9)
+- `GET /api/v1/me/tracking?ids=…` and `PUT /api/v1/me/tracking/{id}` (`{status, currentChapter, isPrivate}`): the
+  made-up user's library, needing `library:read` and `library:write` (feature 9)
+- `GET`, `PATCH` (`{rating}`) and `DELETE /api/v1/me/tracking/{id}/rating`; `GET`, `PUT` (`{}`) and
+  `DELETE /api/v1/me/tracking/{id}/favorite` (feature 9). A rating is only taken for a series in the library
 
 The answers follow the shapes in PornhwaDB's API reference (v1.4.0) for these endpoints: `{"data": …, "requestId": …}`
 with an `X-Request-ID` header, errors as `{"error", "code", "requestId"}` (`MISSING_API_KEY`, `INVALID_API_KEY`,
-`VALIDATION_ERROR`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`), `X-RateLimit-*` headers on accepted requests, and
+`VALIDATION_ERROR`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`, and for feature 9 `INSUFFICIENT_SCOPE` with
+`details.requiredScope`, `FORBIDDEN` and `METHOD_NOT_ALLOWED`), `X-RateLimit-*` headers on accepted requests, and
 `Content-Location` when a series is asked for by its numeric id. Every API request needs the `X-API-Key` header. Only
 the fields Duskreader reads are filled in.

@@ -7,13 +7,14 @@
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as similar from './similar-routes.mjs'; // feature 8
+import * as opinion from './opinion-routes.mjs'; // feature 9
 
 /**
  * Each feature module may export install(helpers), KEYS (more made-up keys the stand-in accepts),
  * standin(path, res, helpers) for /__standin/ switches and route(req, res, ctx, helpers) for API requests. Each
  * returns true when it answered.
  */
-const FEATURES = [similar];
+const FEATURES = [similar, opinion];
 
 let helpers;
 

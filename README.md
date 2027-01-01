@@ -11,8 +11,9 @@ PornhwaDB on each series page, like the Android app
 
 ## What works so far
 
-- **Settings → PornhwaDB**: add your PornhwaDB API key, with a short guide to getting one. The key
-  stays on the server and is never sent to the browser or written to logs.
+- **Settings → PornhwaDB**: add your PornhwaDB API key, with a short guide to getting one and what
+  each of its permissions is for. The key stays on the server and is never sent to the browser or
+  written to logs.
 - **Matching**: each series is matched with PornhwaDB by its title. "Find series" lets you pick the
   right one by hand.
 - **Series page**: characters (portrait, name, role, description) and scenes (chapters,
@@ -65,11 +66,20 @@ PornhwaDB on each series page, like the Android app
   share). A series already in your library says "In library" and opens its entry; any other one
   opens a search of your sources for its title, so you can add it. Offline, too many requests and
   a rejected key are explained, with Retry.
+- **Ratings and reviews**: "Rate and reviews", next to "Similar series" on a matched series page,
+  shows your PornhwaDB rating (half stars, by mouse or with the arrow keys), your favourite and the
+  series' reviews, the newest first, 20 at a time. A series has to be in your PornhwaDB library to
+  be rated, so one that isn't offers "Reading", "Completed" or "Plan to read" first and is added
+  privately. A rating that waits for a moderator says so. Reviews are written on the website
+  ("Write on the website"). Ratings need a key with the "Library: read" and "Library: write"
+  permissions; without them "Rate and reviews" says which one is missing and everything else
+  keeps working. The changes go to the key owner's account, so only users who may change the
+  server settings can make them.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
 
-Not yet: ratings and reviews, statistics, private categories, backup
+Not yet: statistics, private categories, backup
 import, phone sync and an installer.
 
 ## Run it on Windows

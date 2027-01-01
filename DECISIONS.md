@@ -378,3 +378,56 @@ Choices made while building the first version, so they can be changed later on p
     - `src/features/manga/components/details/MangaDetails.tsx`: the one hook-in below the
       PornhwaDB section (4 lines).
     - `src/i18n/locales/en.po`: the new strings.
+
+### 9. Ratings and reviews
+
+87. **Like the Android app's `GetSeriesOpinion`, `SetSeriesOpinion` and `GetSeriesReviews`**: the
+    rating (0.5 to 5 in half stars), the favourite and the library status are read from PornhwaDB
+    each time the dialog opens, because they can also be changed on the website; nothing is
+    stored here. A series has to be in the PornhwaDB library to be rated, so one that isn't
+    offers Reading, Completed or Plan to read first. Series added from here are private on the
+    profile (Android has a setting for it; this version has none yet). A rating that a moderator
+    still has to accept is shown with a note. Reviews are read 20 at a time, the newest first,
+    and written only on the website.
+88. **Changes need the `MANAGE_SETTINGS` permission.** The key is the server's, and saving it
+    (`setPornhwaDbApiKey`) already needs `MANAGE_SETTINGS`; ratings, favourites and library
+    additions go to the account of whoever owns that key, for every user of the server. So the
+    three mutations (`ratePornhwaDbSeries`, `setPornhwaDbSeriesFavorite`,
+    `addPornhwaDbSeriesToLibrary`) carry `@RequirePermissions(UserPermission.MANAGE_SETTINGS)`,
+    the same check as the key, and the opinion query returns `canChange` so the dialog disables
+    the controls and says why. Checked against Suwayomi's user model: `MANAGE_SETTINGS` is not
+    in `UserPermission.defaultPermissions`, and with the auth modes NONE, BASIC_AUTH and
+    SIMPLE_LOGIN every request is `UserType.Admin`, so a single-user server can always rate; only
+    UI_LOGIN users without the permission cannot. Reading the opinion and the reviews needs only
+    a signed-in user, so those users do see the key owner's rating and favourite; that is the
+    same account whose matches and characters everyone already sees, and it is stated under
+    Privacy in the settings.
+89. **Permissions are told apart from a rejected key.** A 403 on a library request is
+    `PERMISSION_MISSING` with the scope PornhwaDB names in `details.requiredScope`
+    (`library:read` or `library:write`), or `NOT_ALLOWED` for a refused change that isn't about
+    the scope (such as a new account that can't rate yet). A 401, or a 403 on the catalogue, is
+    still a rejected key, so the first version behaves as before. A key with only "Catalogue:
+    read" keeps characters, scenes, similar series and reviews working; "Rate and reviews" names
+    the missing permission and links to the settings, whose key guide now lists what each
+    permission is for. A refused change is taken back in the dialog.
+90. **Changes have their own request limit**: at most 28 a minute, through a second OkHttp
+    client built from the shared one (so the 90-a-minute limit still counts them), like the
+    Android app's trackingClient. A rating is sent 0.6 s after the last star change, so moving
+    along the stars with the arrow keys sends only the last one.
+91. **Self-contained button, for the new series page layout**:
+    `src/features/duskreader/opinion/components/DuskreaderOpinionButton.tsx` needs only the manga
+    id, renders nothing without a match and opens its own dialog
+    (`PornhwaDbOpinionDialog.tsx`). It belongs in the series info; until the new layout places
+    it, it is shown by the existing hook-in (`series-page/DuskreaderSeriesPageHookIn.tsx`, one
+    import and one line), so no new lines on the series page itself.
+92. **The stand-in** has a made-up user library (Harbor Lights in it, rated 4 and a favourite;
+    Moonlit Workshop not in it), 27 made-up reviews, three more made-up keys with fewer
+    permissions or a new account, and `/__standin/reset` and `/__standin/moderation/on|off`, all
+    in `opinion-routes.mjs`, added to the feature list in `pc-features-routes.mjs`; `server.mjs`
+    is unchanged. The browser checks are in `tests/e2e/pc-opinion.mjs`; they rate by clicking on
+    the stars with the mouse (the left half of a star for half a star), because a click on MUI's
+    hidden radio buttons lands on the wrong half, and with the arrow keys.
+93. **Suwayomi files changed for this feature** (each change marked `Duskreader`):
+    - `server/.../graphql/server/TachideskGraphQLSchema.kt`: registers `PornhwaDbOpinionQuery`
+      and `PornhwaDbOpinionMutation` (4 lines).
+    - `src/i18n/locales/en.po`: the new strings.

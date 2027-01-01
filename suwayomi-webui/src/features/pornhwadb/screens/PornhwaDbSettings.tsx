@@ -65,6 +65,34 @@ const ResultMessage = ({ result }: { result: SetPornhwaDbApiKeyResult }) => {
     );
 };
 
+// Features 8 and 9: what each permission of a key is for, and what happens without it
+const Permissions = () => {
+    const { t } = useLingui();
+    const headingId = useId();
+
+    return (
+        <Stack component="section" aria-labelledby={headingId} sx={{ gap: 1 }}>
+            <Typography id={headingId} variant="subtitle1" component="h3" sx={{ fontWeight: 'bold' }}>
+                {t`What each permission is for`}
+            </Typography>
+            <Box component="ul" sx={{ m: 0, pl: 3, '& > li': { mb: 0.5 } }}>
+                <Typography component="li" variant="body2">
+                    {t`"Catalogue: read" (needed): characters, scenes, similar series and reviews.`}
+                </Typography>
+                <Typography component="li" variant="body2">
+                    {t`"Library: read": shows your rating and favourite, and whether a series is in your PornhwaDB library. Without it, "Rate and reviews" still shows the reviews and says that this permission is missing.`}
+                </Typography>
+                <Typography component="li" variant="body2">
+                    {t`"Library: write": rate, remove ratings, mark favourites and add series to your PornhwaDB library from "Rate and reviews". Without it, your rating and favourite are still shown, but a change is taken back with a message that names this permission.`}
+                </Typography>
+            </Box>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                {t`A key with only "Catalogue: read" works for everything else: characters, scenes, similar series and reviews don't need the other two. To rate series too, save a key that also has "Library: read" and "Library: write". Only users who may change the server settings can rate, because ratings go to the account the key belongs to.`}
+            </Typography>
+        </Stack>
+    );
+};
+
 const Guide = () => {
     const { t } = useLingui();
     const headingId = useId();
@@ -88,12 +116,13 @@ const Guide = () => {
                     </Trans>
                 </Typography>
                 <Typography component="li" variant="body2">
-                    {t`Choose Create API key and name it, for example "${SUGGESTED_KEY_NAME}". Only the "Catalogue: read" permission is needed; the others can be left unticked.`}
+                    {t`Choose Create API key and name it, for example "${SUGGESTED_KEY_NAME}". Only the "Catalogue: read" permission is needed; to rate series and mark favourites from here too, also tick "Library: read" and "Library: write".`}
                 </Typography>
                 <Typography component="li" variant="body2">
                     {t`Copy the key, paste it above and choose Save.`}
                 </Typography>
             </Box>
+            <Permissions />
         </Stack>
     );
 };
@@ -146,7 +175,7 @@ export const PornhwaDbSettings = () => {
         <Stack sx={{ gap: 3, p: 2, maxWidth: 720 }}>
             <Stack sx={{ gap: 1 }}>
                 <Typography variant="body1">
-                    {t`Shows the characters and scenes of a series from PornhwaDB on its series page.`}
+                    {t`Shows the characters, scenes and similar series of a series from PornhwaDB on its series page, and lets you rate it and read its reviews.`}
                 </Typography>
                 <Alert severity="warning" variant="outlined">
                     {t`PornhwaDB and this feature are for adults only (18+).`}
@@ -212,6 +241,9 @@ export const PornhwaDbSettings = () => {
                 </Typography>
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t`The title of every series you open is sent to pornhwadb.com to find its match.`}
+                </Typography>
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                    {t`Ratings, favourites and series added from "Rate and reviews" are saved to the PornhwaDB account the key belongs to, for every user of this server. Series added from here are kept private on your profile.`}
                 </Typography>
             </Stack>
         </Stack>

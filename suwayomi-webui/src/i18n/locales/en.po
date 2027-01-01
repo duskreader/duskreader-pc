@@ -19,6 +19,18 @@ msgstr ""
 msgid "— State: {0}"
 msgstr "— State: {0}"
 
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "\"Catalogue: read\" (needed): characters, scenes, similar series and reviews."
+msgstr "\"Catalogue: read\" (needed): characters, scenes, similar series and reviews."
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "\"Library: read\": shows your rating and favourite, and whether a series is in your PornhwaDB library. Without it, \"Rate and reviews\" still shows the reviews and says that this permission is missing."
+msgstr "\"Library: read\": shows your rating and favourite, and whether a series is in your PornhwaDB library. Without it, \"Rate and reviews\" still shows the reviews and says that this permission is missing."
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "\"Library: write\": rate, remove ratings, mark favourites and add series to your PornhwaDB library from \"Rate and reviews\". Without it, your rating and favourite are still shown, but a change is taken back with a message that names this permission."
+msgstr "\"Library: write\": rate, remove ratings, mark favourites and add series to your PornhwaDB library from \"Rate and reviews\". Without it, your rating and favourite are still shown, but a change is taken back with a message that names this permission."
+
 #. placeholder {0}: selectedChapters.length
 #. placeholder {0}: visibleChapters.length
 #: src/features/chapter/components/ChapterList.tsx
@@ -437,9 +449,17 @@ msgstr "<0>Suwayomi</0> and its contributors made the server and web interface t
 msgid "A key is saved. It is never shown here. Paste a new one to replace it."
 msgstr "A key is saved. It is never shown here. Paste a new one to replace it."
 
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "A key with only \"Catalogue: read\" works for everything else: characters, scenes, similar series and reviews don't need the other two. To rate series too, save a key that also has \"Library: read\" and \"Library: write\". Only users who may change the server settings can rate, because ratings go to the account the key belongs to."
+msgstr "A key with only \"Catalogue: read\" works for everything else: characters, scenes, similar series and reviews don't need the other two. To rate series too, save a key that also has \"Library: read\" and \"Library: write\". Only users who may change the server settings can rate, because ratings go to the account the key belongs to."
+
 #: src/features/manga/services/Mangas.ts
 msgid "A migration is already in progress"
 msgstr "A migration is already in progress"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "A moderator has to accept this rating before it counts."
+msgstr "A moderator has to accept this rating before it counts."
 
 #: src/features/settings/Settings.constants.ts
 msgid "A preview focused web frontend built with svelte"
@@ -612,6 +632,10 @@ msgstr "An entry can not be in the Default category and other categories at the 
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "and"
 msgstr "and"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Anonymous"
+msgstr "Anonymous"
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "API key"
@@ -1138,8 +1162,8 @@ msgid "Checking for update"
 msgstr "Checking for update"
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
-msgid "Choose Create API key and name it, for example \"{SUGGESTED_KEY_NAME}\". Only the \"Catalogue: read\" permission is needed; the others can be left unticked."
-msgstr "Choose Create API key and name it, for example \"{SUGGESTED_KEY_NAME}\". Only the \"Catalogue: read\" permission is needed; the others can be left unticked."
+msgid "Choose Create API key and name it, for example \"{SUGGESTED_KEY_NAME}\". Only the \"Catalogue: read\" permission is needed; to rate series and mark favourites from here too, also tick \"Library: read\" and \"Library: write\"."
+msgstr "Choose Create API key and name it, for example \"{SUGGESTED_KEY_NAME}\". Only the \"Catalogue: read\" permission is needed; to rate series and mark favourites from here too, also tick \"Library: read\" and \"Library: write\"."
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Choose the order in which chapters are displayed."
@@ -1191,6 +1215,7 @@ msgstr "Client data"
 #: src/base/components/texts/TextPreview.tsx
 #: src/features/app-updates/components/VersionUpdateInfoDialog.tsx
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 #: src/features/duskreader/saved/memory/ImageViewer.tsx
 #: src/features/duskreader/saved/memory/MemoryDialog.tsx
@@ -1236,6 +1261,7 @@ msgstr "Compact grid"
 msgid "Compatible"
 msgstr "Compatible"
 
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
 #: src/features/manga/Manga.constants.ts
 msgid "Completed"
 msgstr "Completed"
@@ -1538,6 +1564,11 @@ msgstr "Could not retry failed downloads"
 #: src/features/settings/screens/Appearance.tsx
 msgid "Could not save changes"
 msgstr "Could not save changes"
+
+#. placeholder {0}: sendProblem.message
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Could not save it: {0}"
+msgstr "Could not save it: {0}"
 
 #: src/features/manga/components/details/MangaNotes.tsx
 msgid "Could not save notes"
@@ -2269,6 +2300,10 @@ msgstr "Failed to save changes"
 msgid "Favorite"
 msgstr "Favorite"
 
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Favourite on PornhwaDB"
+msgstr "Favourite on PornhwaDB"
+
 #: src/features/settings/Settings.constants.ts
 msgid "Features and changes in this version might not be completely ready yet and can cause bugs.\n"
 "Make sure that you have automatic backups enabled to prevent loss of your library!\n"
@@ -2921,6 +2956,10 @@ msgstr "Loading client settings…"
 msgid "Loading PornhwaDB details"
 msgstr "Loading PornhwaDB details"
 
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Loading reviews"
+msgstr "Loading reviews"
+
 #: src/base/AppInitializer.ts
 msgid "Loading server settings…"
 msgstr "Loading server settings…"
@@ -2940,6 +2979,10 @@ msgstr "Loading theme fonts…"
 #: src/base/AppInitializer.ts
 msgid "Loading user settings…"
 msgstr "Loading user settings…"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Loading your rating"
+msgstr "Loading your rating"
 
 #: src/base/components/settings/SelectSetting.tsx
 msgid "Loading…"
@@ -3382,6 +3425,10 @@ msgstr "No match found"
 msgid "No pages found"
 msgstr "No pages found"
 
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "No reviews yet."
+msgstr "No reviews yet."
+
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "No scenes listed for {characterName}."
 msgstr "No scenes listed for {characterName}."
@@ -3427,6 +3474,10 @@ msgstr "None"
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Not added"
 msgstr "Not added"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Not rated"
+msgstr "Not rated"
 
 #: src/features/duskreader/saved/memory/MemoryDialog.tsx
 msgid "Not saved"
@@ -3535,6 +3586,14 @@ msgstr "Ongoing"
 msgid "Only outdated matches found"
 msgstr "Only outdated matches found"
 
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Only series in your PornhwaDB library can be rated. Add this one as:"
+msgstr "Only series in your PornhwaDB library can be rated. Add this one as:"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Only users who can change the settings can rate, because ratings go to the PornhwaDB account of the server's API key."
+msgstr "Only users who can change the settings can rate, because ratings go to the PornhwaDB account of the server's API key."
+
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Only while Suwayomi is in use, notification permission have not been granted"
 msgstr "Only while Suwayomi is in use, notification permission have not been granted"
@@ -3631,6 +3690,7 @@ msgstr "Open website"
 msgid "Opening the page"
 msgstr "Opening the page"
 
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "opens in a new tab"
 msgstr "opens in a new tab"
@@ -3721,6 +3781,10 @@ msgstr "Percentage Tolerance"
 msgid "Pick a character to show only their chapters. Pick them again to show all."
 msgstr "Pick a character to show only their chapters. Pick them again to show all."
 
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Pick a star to rate the series, or the left half of a star for half a star. Ratings and favourites are saved to the PornhwaDB account of the API key."
+msgstr "Pick a star to rate the series, or the left half of a star for half a star. Ratings and favourites are saved to the PornhwaDB account of the API key."
+
 #: src/features/browse/sources/components/SourceCard.tsx
 msgid "Pin source"
 msgstr "Pin source"
@@ -3730,6 +3794,10 @@ msgstr "Pin source"
 #: src/features/global-search/screens/SearchAll.tsx
 msgid "Pinned"
 msgstr "Pinned"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Plan to read"
+msgstr "Plan to read"
 
 #: src/features/source/browse/screens/SourceMangas.tsx
 msgid "Popular"
@@ -3865,6 +3933,15 @@ msgstr "Quick settings"
 msgid "Random"
 msgstr "Random"
 
+#: src/features/duskreader/opinion/components/DuskreaderOpinionButton.tsx
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Rate and reviews"
+msgstr "Rate and reviews"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Ratings, favourites and series added from \"Rate and reviews\" are saved to the PornhwaDB account the key belongs to, for every user of this server. Series added from here are kept private on your profile."
+msgstr "Ratings, favourites and series added from \"Rate and reviews\" are saved to the PornhwaDB account the key belongs to, for every user of this server. Series added from here are kept private on your profile."
+
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Read"
 msgstr "Read"
@@ -3890,6 +3967,10 @@ msgstr "Reader — Manga {mangaId} Chapter {chapterSourceOrder}"
 #: src/features/reader/settings/layout/components/ReaderSettingWidth.tsx
 msgid "Reader width"
 msgstr "Reader width"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Reading"
+msgstr "Reading"
 
 #: src/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopReadingDirection.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingReadingDirection.tsx
@@ -3998,6 +4079,10 @@ msgstr "Remove match"
 msgid "Remove non library manga from categories"
 msgstr "Remove non library manga from categories"
 
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Remove rating"
+msgstr "Remove rating"
+
 #: src/features/manga/Manga.constants.ts
 msgid "Remove selected from the library"
 msgstr "Remove selected from the library"
@@ -4059,6 +4144,7 @@ msgstr "Resume"
 #: src/base/components/feedback/EmptyView.tsx
 #: src/base/components/SpinnerImage.tsx
 #: src/features/chapter/components/buttons/ChapterDownloadRetryButton.tsx
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
 #: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 #: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
@@ -4074,6 +4160,14 @@ msgstr "Retry all"
 #: src/features/reader/overlay/navigation/desktop/components/ReaderNavBarDesktopActions.tsx
 msgid "Retry errored pages"
 msgstr "Retry errored pages"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Review by {name}"
+msgstr "Review by {name}"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Reviews"
+msgstr "Reviews"
 
 #: src/features/reader/overlay/progress-bar/settings/components/ReaderSettingProgressBarPosition.tsx
 #: src/features/reader/settings/general/components/ReaderSettingSafeAreaInset.tsx
@@ -4167,6 +4261,10 @@ msgstr "Saved to the images of chapter {chapter}"
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Saved, but PornhwaDB couldn't be reached to check it. If nothing shows up later, add the key again."
 msgstr "Saved, but PornhwaDB couldn't be reached to check it. If nothing shows up later, add the key again."
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Saving"
+msgstr "Saving"
 
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Saving theme changes…"
@@ -4525,6 +4623,10 @@ msgstr "Show less"
 msgid "Show more"
 msgstr "Show more"
 
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Show more reviews"
+msgstr "Show more reviews"
+
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Show number of items"
 msgstr "Show number of items"
@@ -4575,8 +4677,8 @@ msgid "Shows a dialog in case the version of the server has changed"
 msgstr "Shows a dialog in case the version of the server has changed"
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
-msgid "Shows the characters and scenes of a series from PornhwaDB on its series page."
-msgstr "Shows the characters and scenes of a series from PornhwaDB on its series page."
+msgid "Shows the characters, scenes and similar series of a series from PornhwaDB on its series page, and lets you rate it and read its reviews."
+msgstr "Shows the characters, scenes and similar series of a series from PornhwaDB on its series page, and lets you rate it and read its reviews."
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Sign in to pornhwadb.com, or create an account there."
@@ -4660,6 +4762,10 @@ msgid "Something went wrong\n"
 "An error occurred that we cannot recover from"
 msgstr "Something went wrong\n"
 "An error occurred that we cannot recover from"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Something went wrong: {message}"
+msgstr "Something went wrong: {message}"
 
 #: src/features/chapter/components/ChapterOptions.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
@@ -5514,6 +5620,10 @@ msgstr "WebView"
 msgid "Weekly"
 msgstr "Weekly"
 
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "What each permission is for"
+msgstr "What each permission is for"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "When enabled, download and streaming links are provided directly in the chapter list. KoSync strategies are applied, but PROMPT conflicts are ignored (treating local progress as priority)"
 msgstr "When enabled, download and streaming links are provided directly in the chapter list. KoSync strategies are applied, but PROMPT conflicts are ignored (treating local progress as priority)"
@@ -5541,6 +5651,10 @@ msgstr "With notes"
 #: src/features/settings/Settings.constants.ts
 msgid "With unread chapter(s)"
 msgstr "With unread chapter(s)"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Write on the website"
+msgstr "Write on the website"
 
 #: src/base/utils/DateHelper.ts
 msgid "Yesterday"
@@ -5611,3 +5725,11 @@ msgstr "Your library is empty"
 #: src/features/settings/Settings.constants.ts
 msgid "Your library will be accessible. Use this only on private networks or when otherwise securing access."
 msgstr "Your library will be accessible. Use this only on private networks or when otherwise securing access."
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Your opinion"
+msgstr "Your opinion"
+
+#: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+msgid "Your rating"
+msgstr "Your rating"

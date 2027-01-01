@@ -30,8 +30,11 @@ class FakePornhwaDbServer : AutoCloseable {
 
     val requests = CopyOnWriteArrayList<RecordedRequest>()
 
-    /** Similar series (feature 8), then the catalogue. */
-    fun standard(request: RecordedRequest): Reply = FakePornhwaDbSimilar.reply(request) ?: catalogue(request)
+    /** The made-up user's PornhwaDB library, with their ratings and favourites (feature 9). */
+    val library = FakePornhwaDbLibrary()
+
+    /** Similar series (feature 8), the user's library (feature 9), then the catalogue. */
+    fun standard(request: RecordedRequest): Reply = FakePornhwaDbSimilar.reply(request) ?: library.reply(request) ?: catalogue(request)
 
     /** Answers a request; replace it to change what the server says. */
     @Volatile
@@ -68,6 +71,7 @@ class FakePornhwaDbServer : AutoCloseable {
 
     fun reset() {
         requests.clear()
+        library.reset()
         handler = this::standard
     }
 
