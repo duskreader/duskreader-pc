@@ -19,6 +19,8 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import suwayomi.tachidesk.duskreader.graphql.DuskreaderSavedMutation // Duskreader
+import suwayomi.tachidesk.duskreader.graphql.DuskreaderSavedQuery // Duskreader
 import suwayomi.tachidesk.duskreader.graphql.PornhwaDbMutation // Duskreader
 import suwayomi.tachidesk.duskreader.graphql.PornhwaDbQuery // Duskreader
 import suwayomi.tachidesk.graphql.directives.RequireAuthDirectiveWiring
@@ -129,6 +131,7 @@ object GraphQLSchemaProvider {
                         TopLevelObject(UserQuery()),
                         TopLevelObject(UserSettingsQuery()),
                         TopLevelObject(PornhwaDbQuery()), // Duskreader
+                        TopLevelObject(DuskreaderSavedQuery()), // Duskreader
                     ),
                 mutations =
                     listOf(
@@ -152,6 +155,7 @@ object GraphQLSchemaProvider {
                         TopLevelObject(UserSettingsMutation()),
                         TopLevelObject(WebviewMutation()),
                         TopLevelObject(PornhwaDbMutation()), // Duskreader
+                        TopLevelObject(DuskreaderSavedMutation()), // Duskreader
                     ),
                 subscriptions =
                     listOf(

@@ -11,6 +11,10 @@ import org.jetbrains.exposed.v1.core.ReferenceOption
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import suwayomi.tachidesk.duskreader.saved.BookmarkRepository
+import suwayomi.tachidesk.duskreader.saved.DuskreaderBookmarkTable
+import suwayomi.tachidesk.duskreader.saved.DuskreaderBookmarkTypeTable
+import suwayomi.tachidesk.duskreader.saved.DuskreaderUserSettingTable
 import suwayomi.tachidesk.manga.model.table.MangaTable
 
 /**
@@ -39,7 +43,13 @@ object DuskreaderDatabase {
      */
     fun createTables() {
         transaction {
-            SchemaUtils.create(PornhwaDbMatchTable)
+            SchemaUtils.create(
+                PornhwaDbMatchTable,
+                DuskreaderBookmarkTypeTable,
+                DuskreaderBookmarkTable,
+                DuskreaderUserSettingTable,
+            )
         }
+        BookmarkRepository.ensureFavoriteType()
     }
 }

@@ -34,6 +34,7 @@ import {
 } from '@/features/pornhwadb/PornhwaDb.logic.ts';
 import type { PornhwaDbCharacter, PornhwaDbScene } from '@/features/pornhwadb/PornhwaDb.types.ts';
 import { PornhwaDbPortrait } from '@/features/pornhwadb/components/PornhwaDbPortrait.tsx';
+import { DuskreaderSceneActions } from '@/features/duskreader/saved/components/DuskreaderSceneActions.tsx';
 
 const COLLAPSED_SCENE_COUNT = 5;
 
@@ -148,7 +149,10 @@ const SceneItem = ({
                 '&:last-of-type': { borderBottom: 0 },
             }}
         >
-            <SceneChapterHeading scene={scene} label={label} chapterSource={chapterSource} />
+            <Stack sx={{ flexDirection: 'row', alignItems: 'flex-start', gap: 1, justifyContent: 'space-between' }}>
+                <SceneChapterHeading scene={scene} label={label} chapterSource={chapterSource} />
+                <DuskreaderSceneActions mangaId={chapterSource.mangaId} scene={scene} />
+            </Stack>
             {scene.description && (
                 <Typography variant="body2" sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
                     {scene.description}

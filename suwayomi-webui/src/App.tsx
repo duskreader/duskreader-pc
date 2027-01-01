@@ -109,6 +109,7 @@ const { PornhwaDbSettings } = loadable(
     () => import('@/features/pornhwadb/screens/PornhwaDbSettings.tsx'),
     lazyLoadFallback,
 );
+const { Bookmarks } = loadable(() => import('@/features/duskreader/saved/screens/Bookmarks.tsx'), lazyLoadFallback); // Duskreader
 const { ExtensionStores } = loadable(
     () => import('@/features/extension/store/screens/ExtensionStores.tsx'),
     lazyLoadFallback,
@@ -323,6 +324,8 @@ const MainApp = () => {
                         <Route path={AppRoutes.library.match} element={<Library />} />
                         <Route path={AppRoutes.updates.match} element={<Updates />} />
                         {!hideHistory && <Route path={AppRoutes.history.match} element={<History />} />}
+                        {/* Duskreader */}
+                        <Route path={AppRoutes.duskreaderBookmarks.match} element={<Bookmarks />} />
                         <Route path={AppRoutes.browse.match} element={<Browse />} />
                         <Route path={AppRoutes.browse.match} element={<Browse />} />
                         <Route path={AppRoutes.migrate.match}>

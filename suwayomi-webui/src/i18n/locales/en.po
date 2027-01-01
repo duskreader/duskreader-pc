@@ -151,6 +151,10 @@ msgstr "{categoryCount, plural, one {# category} other {# categories}}"
 msgid "{chapterCount, plural, one {Showing # chapter with {name}} other {Showing # chapters with {name}}}"
 msgstr "{chapterCount, plural, one {Showing # chapter with {name}} other {Showing # chapters with {name}}}"
 
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "{count, plural, one {# bookmark} other {# bookmarks}}"
+msgstr "{count, plural, one {# bookmark} other {# bookmarks}}"
+
 #: src/features/updates/LibraryUpdateNotifier.ts
 msgid "{count, plural, one {# new chapter} other {# new chapters}}"
 msgstr "{count, plural, one {# new chapter} other {# new chapters}}"
@@ -428,6 +432,7 @@ msgid "Active setting ({title})"
 msgstr "Active setting ({title})"
 
 #: src/base/components/settings/MutableListSetting.tsx
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 #: src/features/extension/store/screens/ExtensionStores.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
@@ -499,6 +504,7 @@ msgstr "Age rating"
 #: src/features/backup/Backup.utils.ts
 #: src/features/category/components/CategoriesInclusionSetting.tsx
 #: src/features/chapter/components/actions/ChaptersDownloadActionMenuItems.tsx
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 msgid "All"
 msgstr "All"
@@ -719,14 +725,36 @@ msgstr "Black"
 msgid "Blue"
 msgstr "Blue"
 
+#: src/features/duskreader/saved/components/BookmarkControl.tsx
+msgid "Bookmark {label} as \"{lastTypeName}\""
+msgstr "Bookmark {label} as \"{lastTypeName}\""
+
 #: src/features/chapter/Chapter.constants.ts
 msgid "Bookmark selected"
 msgstr "Bookmark selected"
+
+#: src/features/duskreader/saved/components/BookmarkControl.tsx
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+msgid "Bookmark types"
+msgstr "Bookmark types"
+
+#: src/features/duskreader/saved/components/BookmarkControl.tsx
+msgid "Bookmark types of {label}"
+msgstr "Bookmark types of {label}"
 
 #: src/features/chapter/components/ChapterOptions.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Bookmarked"
 msgstr "Bookmarked"
+
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Bookmarked in the chapter list, without a type"
+msgstr "Bookmarked in the chapter list, without a type"
+
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+#: src/features/navigation-bar/NavigationBar.constants.ts
+msgid "Bookmarks"
+msgstr "Bookmarks"
 
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 msgid "Both"
@@ -826,6 +854,7 @@ msgstr "Can't migrate an entry to itself"
 #: src/features/category/components/CategorySelect.tsx
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 #: src/features/migration/components/MigrationOptionsDialog.tsx
@@ -923,6 +952,14 @@ msgstr "Chapter"
 msgid "Chapter {chapters}"
 msgstr "Chapter {chapters}"
 
+#: src/features/duskreader/saved/components/DuskreaderChapterActions.tsx
+msgid "chapter {number}"
+msgstr "chapter {number}"
+
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Chapter {number}"
+msgstr "Chapter {number}"
+
 #: src/features/reader/screens/Reader.tsx
 msgid "Chapter does not exist"
 msgstr "Chapter does not exist"
@@ -955,6 +992,10 @@ msgstr "Chapters"
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "Chapters {chapters}"
 msgstr "Chapters {chapters}"
+
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Chapters and scenes you bookmark show up here."
+msgstr "Chapters and scenes you bookmark show up here."
 
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Characters ({characterCount})"
@@ -1036,6 +1077,7 @@ msgstr "Client data"
 #: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
 #: src/base/components/texts/TextPreview.tsx
 #: src/features/app-updates/components/VersionUpdateInfoDialog.tsx
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 msgid "Close"
 msgstr "Close"
@@ -1160,6 +1202,10 @@ msgstr "Could not add extension store"
 msgid "Could not add manga to library!"
 msgstr "Could not add manga to library!"
 
+#: src/features/duskreader/saved/components/BookmarkControl.tsx
+msgid "Could not change the bookmark"
+msgstr "Could not change the bookmark"
+
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 msgid "Could not check for duplicated manga in your library.\n"
 "\n"
@@ -1196,6 +1242,10 @@ msgstr "Could not create backup"
 msgid "Could not create category"
 msgstr "Could not create category"
 
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+msgid "Could not create the bookmark type"
+msgstr "Could not create the bookmark type"
+
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Could not create theme"
 msgstr "Could not create theme"
@@ -1203,6 +1253,10 @@ msgstr "Could not create theme"
 #: src/features/category/components/CategorySettingsCard.tsx
 msgid "Could not delete category"
 msgstr "Could not delete category"
+
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+msgid "Could not delete the bookmark type"
+msgstr "Could not delete the bookmark type"
 
 #. placeholder {0}: theme.getName()
 #: src/features/theme/components/ThemeList.tsx
@@ -1538,6 +1592,7 @@ msgstr "Default category when adding new manga to the library"
 #: src/features/category/components/CategorySettingsCard.tsx
 #: src/features/chapter/Chapter.constants.ts
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 #: src/features/extension/store/screens/ExtensionStores.tsx
 #: src/features/reader/hotkeys/settings/components/Hotkey.tsx
 #: src/features/settings/components/images/KeyValueItem.tsx
@@ -1547,10 +1602,23 @@ msgstr "Default category when adding new manga to the library"
 msgid "Delete"
 msgstr "Delete"
 
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+msgid "Delete \"{name}\"? Chapters with it stay bookmarked, but scenes that only have this type don't."
+msgstr "Delete \"{name}\"? Chapters with it stay bookmarked, but scenes that only have this type don't."
+
+#. placeholder {0}: type.name
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+msgid "Delete {0}"
+msgstr "Delete {0}"
+
 #: src/base/components/AppbarSearch.tsx
 #: src/features/downloads/screens/DownloadQueue.tsx
 msgid "Delete all"
 msgstr "Delete all"
+
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+msgid "Delete bookmark type"
+msgstr "Delete bookmark type"
 
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "Delete chapter after manually marking it as read"
@@ -1970,6 +2038,12 @@ msgstr "Failed to disconnect from KOReader Sync server."
 msgid "Failed to save changes"
 msgstr "Failed to save changes"
 
+#: src/features/duskreader/saved/components/BookmarkControl.tsx
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Favorite"
+msgstr "Favorite"
+
 #: src/features/settings/Settings.constants.ts
 msgid "Features and changes in this version might not be completely ready yet and can cause bugs.\n"
 "Make sure that you have automatic backups enabled to prevent loss of your library!\n"
@@ -2014,6 +2088,10 @@ msgstr "Filter manga feed to display only chapters you haven’t read yet."
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Filter mode"
 msgstr "Filter mode"
+
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Filters"
+msgstr "Filters"
 
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Find series"
@@ -2454,6 +2532,10 @@ msgstr "Language with code: {code}"
 msgid "Large"
 msgstr "Large"
 
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Last read"
+msgstr "Last read"
+
 #: src/features/downloads/components/DeleteChaptersWhileReadingSetting.tsx
 msgid "Last read chapter"
 msgstr "Last read chapter"
@@ -2634,6 +2716,10 @@ msgstr "Logging in to {trackerName}…"
 #: src/features/manga/Manga.constants.ts
 msgid "entry-type-detection-long-strip"
 msgstr "Long strip"
+
+#: src/features/duskreader/saved/components/BookmarkControl.tsx
+msgid "Manage bookmark types…"
+msgstr "Manage bookmark types…"
 
 #: src/features/device/screens/DeviceSetting.tsx
 msgid "Manage your existing devices.\n"
@@ -2844,6 +2930,10 @@ msgstr "Modern"
 msgid "More"
 msgstr "More"
 
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Most bookmarks"
+msgstr "Most bookmarks"
+
 #: src/features/theme/Themes.ts
 msgid "Mountain Sunset"
 msgstr "Mountain Sunset"
@@ -2891,6 +2981,10 @@ msgstr "New API key"
 msgid "New category"
 msgstr "New category"
 
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+msgid "New type"
+msgstr "New type"
+
 #: src/features/reader/tap-zones/ReaderTapZone.constants.ts
 msgid "Next"
 msgstr "Next"
@@ -2908,6 +3002,10 @@ msgstr "Next page"
 #: src/features/reader/viewer/components/ReaderTransitionPage.tsx
 msgid "Next:"
 msgstr "Next:"
+
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "No bookmarks match."
+msgstr "No bookmarks match."
 
 #: src/features/chapter/components/ChapterList.tsx
 msgid "No chapters found"
@@ -3356,6 +3454,14 @@ msgstr "Quick settings"
 msgid "Random"
 msgstr "Random"
 
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Read"
+msgstr "Read"
+
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Read chapter {number} ({title})"
+msgstr "Read chapter {number} ({title})"
+
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "Read chapter {openedChapter} ({label})"
 msgstr "Read chapter {openedChapter} ({label})"
@@ -3432,12 +3538,17 @@ msgstr "Remind later"
 msgid "Remove"
 msgstr "Remove"
 
+#: src/features/duskreader/saved/components/BookmarkControl.tsx
+msgid "Remove \"{lastTypeName}\" from {label}"
+msgstr "Remove \"{lastTypeName}\" from {label}"
+
 #. placeholder {0}: tracker.name
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "Remove {0} tracking?"
 msgstr "Remove {0} tracking?"
 
 #: src/features/chapter/Chapter.constants.ts
+#: src/features/duskreader/saved/components/BookmarkControl.tsx
 msgid "Remove bookmark"
 msgstr "Remove bookmark"
 
@@ -3592,6 +3703,18 @@ msgstr "Scale type"
 msgid "Scanlator"
 msgstr "Scanlator"
 
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Scene in chapter {number}"
+msgstr "Scene in chapter {number}"
+
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Scene in chapter {range}"
+msgstr "Scene in chapter {range}"
+
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Scene in chapters {range}"
+msgstr "Scene in chapters {range}"
+
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "Scenes ({totalSceneCount})"
 msgstr "Scenes ({totalSceneCount})"
@@ -3671,6 +3794,10 @@ msgstr "Search results"
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Search results will include manga that do not match the current filters"
 msgstr "Search results will include manga that do not match the current filters"
+
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Search series, chapters, characters, tags"
+msgstr "Search series, chapters, characters, tags"
 
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 msgid "Searching"
@@ -4003,6 +4130,10 @@ msgstr "Something went wrong\n"
 msgid "Sort"
 msgstr "Sort"
 
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Sort by"
+msgstr "Sort by"
+
 #: src/features/browse/screens/Browse.tsx
 #: src/features/browse/screens/BrowseSettings.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
@@ -4285,6 +4416,14 @@ msgstr "The previous chapter has a different scanlator than the current one.\n"
 "Previous: {nextScanlator}\n"
 "Current: {currentScanlator}"
 
+#: src/features/duskreader/saved/components/DuskreaderSceneActions.tsx
+msgid "the scene in chapter {chapters}"
+msgstr "the scene in chapter {chapters}"
+
+#: src/features/duskreader/saved/components/DuskreaderSceneActions.tsx
+msgid "the scene in chapters {chapters}"
+msgstr "the scene in chapters {chapters}"
+
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 msgid "The search failed: {message}"
 msgstr "The search failed: {message}"
@@ -4351,6 +4490,10 @@ msgstr "This mode is deprecated and will be removed in the future"
 msgid "This series wasn't matched with a series on PornhwaDB."
 msgstr "This series wasn't matched with a series on PornhwaDB."
 
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "This source doesn't have chapter {number}."
+msgstr "This source doesn't have chapter {number}."
+
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "This source doesn't have chapter {startChapter}, so chapter {openedChapter} opens."
 msgstr "This source doesn't have chapter {startChapter}, so chapter {openedChapter} opens."
@@ -4362,6 +4505,10 @@ msgstr "This source doesn't have chapter {startChapter}, so the scene can't be o
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "This source doesn't have chapters {range}, so the scene can't be opened."
 msgstr "This source doesn't have chapters {range}, so the scene can't be opened."
+
+#: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
+msgid "This type already exists"
+msgstr "This type already exists"
 
 #: src/features/source/browse/components/SourceOptions.tsx
 msgid "This will delete the saved search \"{savedSearch}\""
@@ -4375,6 +4522,7 @@ msgstr "This will remove the tracking locally."
 msgid "Tiny"
 msgstr "Tiny"
 
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 msgid "Title"
 msgstr "Title"
@@ -4459,6 +4607,10 @@ msgstr "Tree Frog Green"
 msgid "Type"
 msgstr "Type"
 
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Types"
+msgstr "Types"
+
 #: src/features/settings/Settings.constants.ts
 msgid "UI Login"
 msgstr "UI Login"
@@ -4479,6 +4631,7 @@ msgstr "Unable to load client settings"
 #: src/features/device/screens/DeviceSetting.tsx
 #: src/features/downloads/screens/DownloadQueue.tsx
 #: src/features/downloads/screens/DownloadSettings.tsx
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
 #: src/features/extension/info/screens/ExtensionInfo.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/history/screens/History.tsx
@@ -4562,6 +4715,7 @@ msgstr "Unpin source"
 
 #: src/features/chapter/components/actions/ChaptersDownloadActionMenuItems.tsx
 #: src/features/chapter/components/ChapterOptions.tsx
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Unread"
 msgstr "Unread"

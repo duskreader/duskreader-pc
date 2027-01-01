@@ -67,6 +67,8 @@ interface IProps {
     selected: boolean | null;
     selectable?: boolean;
     isActiveChapter?: boolean; // reader
+    /** Duskreader: our buttons, shown before the options button */
+    duskreaderActions?: React.ReactNode;
 }
 
 const handleClickOpenMenu = (
@@ -92,6 +94,7 @@ export const ChapterCard = memo((props: IProps) => {
         selected,
         selectable = true,
         isActiveChapter = false,
+        duskreaderActions, // Duskreader
     } = props;
     const isSelecting = selected !== null;
 
@@ -179,6 +182,7 @@ export const ChapterCard = memo((props: IProps) => {
                                     }}
                                 />
 
+                                {duskreaderActions /* Duskreader */}
                                 <DownloadStateIndicatorCircular
                                     chapterId={chapter.id}
                                     color={

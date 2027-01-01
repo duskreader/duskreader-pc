@@ -15,7 +15,10 @@ Choices made while building the first version, so they can be changed later on p
      our folder), and the English strings in `src/i18n/locales/en.po`
    - added on `pc-features`: server `SystemTray.kt`; web `index.html`, the icons and
      `site.webmanifest` in `public/`, `NavbarContext.tsx`, `SplashScreen.tsx`, `About.tsx`, and
-     more lines in `ChapterList.tsx` and `ChapterListCard.tsx`
+     more lines in `ChapterList.tsx` and `ChapterListCard.tsx`; for bookmarks `ChapterCard.tsx`
+     (a slot for our buttons), `PornhwaDbMatchTable.kt` (more tables at start-up),
+     `NavigationBar.constants.ts` (the Bookmarks item) and more lines in `App.tsx`,
+     `AppRoute.constants.ts` and `TachideskGraphQLSchema.kt`
 3. **Work happens on the branch `first-version`**, never on `main`.
 
 ## Server
@@ -154,3 +157,32 @@ Choices made while building the first version, so they can be changed later on p
 42. **Hooked in with two small changes**: `ChapterList.tsx` works out the lines for the chapters it
     shows (also while a character is picked), and `ChapterListCard.tsx` puts each card and
     separator next to its lines.
+
+### 4. Bookmarks
+
+43. **The data follows the Android app's `saved.sq`**: bookmark types with unique names (any
+    case), Favorite as the type with an empty name that can't be renamed or deleted, and
+    bookmarks stored by series, chapter number and scene (scene 0 is the chapter itself). Keeping
+    the chapter number, not Suwayomi's chapter id, means a bookmark survives a source change and
+    matches the Android backup import later. Numbers are rounded to 4 decimals so 7.5 always
+    matches 7.5.
+44. **Types are shared by all users of the server; bookmarks and the last used type belong to
+    each user.** Our three tables (`duskreader_bookmark_type`, `duskreader_bookmark`,
+    `duskreader_user_setting`) are created by our start-up code, like the match table, so
+    first-version data keeps working.
+45. **Suwayomi's own bookmark follows ours for chapters**: a chapter with at least one type is
+    bookmarked in Suwayomi for every chapter with that number (all scanlators), and removing its
+    last type removes it. Scenes don't touch it. A chapter that only has Suwayomi's bookmark (set
+    before, or from another app) is listed on the Bookmarks page as "without a type".
+46. **Click and menu as on Android**: a click toggles the type used last (Favorite at first);
+    the arrow next to it, a right click or the keyboard opens a menu of all types with
+    checkboxes, "Remove bookmark" and "Manage bookmark types…". The Android app's double-tap for
+    Favorite isn't copied, because a double click on a chapter card is easy to hit by mistake.
+47. **Deleting a type asks first** and removes it from every bookmark; a scene left with no type
+    is no longer bookmarked, a chapter keeps Suwayomi's bookmark.
+48. **The Bookmarks page** groups bookmarks by series like the Android `BookmarksTab`: search,
+    sort (last read, title, most bookmarks; kept in the browser) and filters (all, unread, one
+    type). It is in the side bar on desktop and under More on small screens.
+49. **Bookmarks aren't in Suwayomi's own backup yet**; the Android backup import (feature 13)
+    and phone sync come later.
+

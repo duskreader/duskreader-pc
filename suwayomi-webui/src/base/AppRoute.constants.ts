@@ -203,6 +203,11 @@ export const AppRoutes = {
         match: 'history',
         path: '/history',
     },
+    // Duskreader
+    duskreaderBookmarks: {
+        match: 'bookmarks',
+        path: '/bookmarks',
+    },
     recent: {
         match: 'recent',
         path: '/recent',

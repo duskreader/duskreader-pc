@@ -15,6 +15,7 @@ import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { MissingChaptersInfoSeparator } from '@/features/chapter/components/MissingChaptersInfoSeparator.tsx';
 import { CharacterLinesRow } from '@/features/duskreader/characterlines/CharacterLinesRow.tsx'; // Duskreader
 import type { CharacterLines } from '@/features/duskreader/characterlines/useCharacterLines.ts'; // Duskreader
+import { DuskreaderChapterActions } from '@/features/duskreader/saved/components/DuskreaderChapterActions.tsx'; // Duskreader
 
 type ChapterCardProps = ComponentProps<typeof ChapterCard>;
 
@@ -48,7 +49,11 @@ export const ChapterListCard = ({
                 segments={characterLines?.getChapterSegments(chapters[index].id)}
                 topInset={8}
             >
-                <ChapterCard {...chapterCardProps} chapter={chapters[index]} />
+                <ChapterCard
+                    {...chapterCardProps}
+                    chapter={chapters[index]}
+                    duskreaderActions={<DuskreaderChapterActions chapter={chapters[index]} />} // Duskreader
+                />
             </CharacterLinesRow>
             {areChaptersMissing && (
                 <CharacterLinesRow lines={characterLines} segments={characterLines?.getGapSegments(chapters[index].id)}>

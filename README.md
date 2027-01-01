@@ -23,11 +23,18 @@ PornhwaDB on each series page, like the Android app
   the source does have, or, with none of them, it isn't a link.
 - **Character lines** in the chapter list: a coloured line for each character with a scene in
   that chapter. Hover over the lines, or move to them with Tab, to see the names.
+- **Bookmarks** on chapters and scenes, with your own bookmark types (Favorite is always there).
+  Click the bookmark button to use the type you picked last, or open its menu (the small arrow, or
+  a right click) to pick types, remove the bookmark or manage types. The **Bookmarks** page lists
+  everything you bookmarked by series, with search (series, chapters, characters, tags, scene
+  text), sorting (last read, title, most bookmarks) and filters (unread, or one type). Bookmarks
+  are kept on the server for each user, and a bookmarked chapter also shows Suwayomi's own
+  bookmark.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
 
-Not yet: bookmarks, notes, saved images, statistics, private categories, backup import, phone
+Not yet: notes, saved images, statistics, private categories, backup import, phone
 sync and an installer.
 
 ## Run it on Windows

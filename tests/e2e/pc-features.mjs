@@ -21,6 +21,7 @@ export async function runPcFeatureChecks(t, ctx) {
   await brandingChecks(t, ctx);
   await sceneReaderChecks(t, ctx);
   await characterLineChecks(t, ctx);
+  await bookmarkChecks(t, ctx);
 }
 
 /** The chapters of an entry as the server has them. */
@@ -256,3 +257,212 @@ async function characterLineChecks(t, ctx) {
     await closePage(page);
   });
 }
+
+// --- 4. Bookmarks with the user's own types, and the Bookmarks page -----------------------------------------------
+
+const SAVED_QUERY = `query ($id: Int!) {
+  duskreaderSaved(mangaId: $id) { bookmarks { chapterNumber sceneId typeIds } }
+  duskreaderBookmarkTypes { lastTypeId types { id name } }
+}`;
+
+async function savedOf(mangaId) {
+  const data = await graphql(SAVED_QUERY, { id: mangaId });
+  return { bookmarks: data.duskreaderSaved.bookmarks, types: data.duskreaderBookmarkTypes.types };
+}
+
+async function setBookmark(target, typeIds) {
+  await graphql(
+    `mutation ($input: SetDuskreaderBookmarkInput!) { setDuskreaderBookmark(input: $input) { lastTypeId } }`,
+    { input: { target, typeIds } },
+  );
+}
+
+async function chapterFlag(mangaId, chapterNumber) {
+  const data = await graphql(
+    `query ($id: Int!) { chapters(condition: { mangaId: $id }) { nodes { chapterNumber isBookmarked } } }`,
+    { id: mangaId },
+  );
+  return data.chapters.nodes.find((chapter) => chapter.chapterNumber === chapterNumber).isBookmarked;
+}
+
+async function bookmarkChecks(t, ctx) {
+  const { check, expect, expectEqual, openPage, closePage, shot, section, scrollToTop, assertNoHorizontalOverflow } = t;
+  const { ids, openSeries } = ctx;
+  console.log('Bookmarks');
+  const moonlit = ids['Moonlit Workshop'];
+  const harbor = ids['Harbor Lights (Uncensored)'];
+  const tall = { width: 1440, height: 1600 };
+  const typeId = async (name) => (await savedOf(moonlit)).types.find((type) => type.name === name)?.id;
+
+  await check('clicking the bookmark of a chapter marks it as Favorite, also for Suwayomi', async () => {
+    const page = await openPage({ viewport: tall });
+    await openSeries(page, moonlit);
+    await page.getByRole('button', { name: 'Bookmark chapter 20 as "Favorite"', exact: true }).click();
+    await page.getByRole('button', { name: 'Remove "Favorite" from chapter 20', exact: true }).waitFor();
+    // the chapter card was not opened by the click
+    expect(!page.url().includes('/chapter/'), `the click opened ${page.url()}`);
+    const { bookmarks, types } = await savedOf(moonlit);
+    const favorite = types.find((type) => type.name === '');
+    expectEqual(bookmarks, [{ chapterNumber: 20, sceneId: '0', typeIds: [favorite.id] }], 'bookmarks of Moonlit Workshop');
+    expectEqual(await chapterFlag(moonlit, 20), true, 'Suwayomi bookmark of chapter 20');
+    // kept on the server: a new page sees it
+    const other = await openPage({ viewport: tall });
+    await openSeries(other, moonlit);
+    await other.getByRole('button', { name: 'Remove "Favorite" from chapter 20', exact: true }).waitFor();
+    await shot(other, '47-bookmark-chapter-light-desktop');
+    await closePage(other);
+    await closePage(page);
+  });
+
+  await check('a new bookmark type can be made and picked for a scene from the menu', async () => {
+    const page = await openPage({ viewport: tall, colorScheme: 'dark' });
+    await openSeries(page, moonlit);
+    const menuButton = section(page).getByRole('button', { name: 'Bookmark types of the scene in chapter 1', exact: true });
+    await scrollToTop(page, menuButton);
+    await menuButton.click();
+    await page.getByRole('menuitem', { name: 'Manage bookmark types…', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Bookmark types', exact: true });
+    await dialog.getByRole('textbox', { name: 'New type', exact: true }).fill('Reread');
+    await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+    await dialog.getByRole('listitem').filter({ hasText: 'Reread' }).waitFor();
+    // names are unique, whatever the case
+    await dialog.getByRole('textbox', { name: 'New type', exact: true }).fill('reREAD');
+    await dialog.getByText('This type already exists').waitFor();
+    expect(await dialog.getByRole('button', { name: 'Add', exact: true }).isDisabled(), 'Add works for a name that exists');
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+
+    await menuButton.click();
+    const menu = page.getByRole('menu', { name: 'Bookmark types of the scene in chapter 1', exact: true });
+    await menu.getByRole('menuitemcheckbox', { name: 'Reread', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await section(page).getByRole('button', { name: 'Remove "Reread" from the scene in chapter 1', exact: true }).waitFor();
+    const reread = await typeId('Reread');
+    const scene = (await savedOf(moonlit)).bookmarks.find((bookmark) => bookmark.sceneId !== '0');
+    expect(scene, 'no scene bookmark on the server');
+    expectEqual([scene.chapterNumber, scene.typeIds], [1, [reread]], 'the scene bookmark');
+    // a scene bookmark does not set Suwayomi's flag of the chapter
+    expectEqual(await chapterFlag(moonlit, 1), false, 'Suwayomi bookmark of chapter 1');
+    // the last picked type is what a plain click uses next
+    await page.getByRole('button', { name: 'Bookmark chapter 19 as "Reread"', exact: true }).waitFor();
+    await menuButton.click();
+    await shot(page, '48-bookmark-types-menu-dark-desktop');
+    await page.keyboard.press('Escape');
+    await closePage(page);
+  });
+
+  await check('the Bookmarks page lists bookmarks by series, with search, filters and sorting', async () => {
+    // a second series, one chapter the source doesn't have
+    await setBookmark({ mangaId: harbor, chapterNumber: 2 }, [await typeId('')]);
+    await setBookmark({ mangaId: harbor, chapterNumber: 99 }, [await typeId('Reread')]);
+    const page = await openPage({ viewport: DESKTOP_TALL });
+    await page.goto(`${serverUrl()}/bookmarks`);
+    const moonlitGroup = page.getByRole('region', { name: 'Moonlit Workshop', exact: true });
+    const harborGroup = page.getByRole('region', { name: 'Harbor Lights (Uncensored)', exact: true });
+    await moonlitGroup.getByText('Scene in chapter 1', { exact: true }).waitFor();
+    await moonlitGroup.getByRole('heading', { name: 'Chapter 20', exact: true }).waitFor();
+    await harborGroup.getByText("This source doesn't have chapter 99.").waitFor();
+    await moonlitGroup.getByRole('link', { name: 'Read chapter 1 (Scene in chapter 1)', exact: true }).waitFor();
+
+    const groupOrder = () =>
+      page.locator('section[aria-label]').evaluateAll((sections) => sections.map((s) => s.ariaLabel));
+    const sortBy = async (name) => {
+      await page.getByRole('combobox', { name: 'Sort by', exact: true }).click();
+      await page.getByRole('option', { name }).click();
+    };
+    await sortBy('Title');
+    expectEqual(await groupOrder(), ['Harbor Lights (Uncensored)', 'Moonlit Workshop'], 'groups sorted by title');
+    await setBookmark({ mangaId: moonlit, chapterNumber: 10 }, [await typeId('')]);
+    await page.reload();
+    await moonlitGroup.getByRole('heading', { name: 'Chapter 10', exact: true }).waitFor();
+    await sortBy('Most bookmarks');
+    expectEqual(await groupOrder(), ['Moonlit Workshop', 'Harbor Lights (Uncensored)'], 'groups sorted by count');
+    await page.reload();
+    await moonlitGroup.waitFor();
+    expectEqual(await groupOrder(), ['Moonlit Workshop', 'Harbor Lights (Uncensored)'], 'sort kept after reload');
+
+    // search finds scene descriptions and character names
+    const search = page.getByRole('searchbox', { name: 'Search series, chapters, characters, tags', exact: true });
+    await search.fill('quiet talk');
+    await harborGroup.waitFor({ state: 'hidden' });
+    expectEqual(await moonlitGroup.getByRole('heading', { level: 4 }).count(), 1, 'items found for "quiet talk"');
+    await search.fill('nothing like this');
+    await page.getByText('No bookmarks match.').waitFor();
+    await search.fill('');
+
+    const filters = page.getByRole('list', { name: 'Filters', exact: true });
+    await filters.getByRole('button', { name: 'Reread', exact: true }).click();
+    expectEqual(await filters.getByRole('button', { name: 'Reread', exact: true }).getAttribute('aria-pressed'), 'true', 'Reread filter');
+    await moonlitGroup.getByText('Scene in chapter 1', { exact: true }).waitFor();
+    expectEqual(await moonlitGroup.getByRole('heading', { name: 'Chapter 20', exact: true }).count(), 0, 'chapter 20 with the Reread filter');
+    await harborGroup.getByText("This source doesn't have chapter 99.").waitFor();
+    await filters.getByRole('button', { name: 'All', exact: true }).click();
+    await assertNoHorizontalOverflow(page, 'the Bookmarks page');
+    await shot(page, '49-bookmarks-page-light-desktop');
+
+    await moonlitGroup.getByRole('link', { name: 'Read chapter 20 (Chapter 20)', exact: true }).click();
+    await page.waitForURL((url) => url.pathname.startsWith(`/manga/${moonlit}/chapter/`));
+    await closePage(page);
+  });
+
+  await check('keyboard: bookmark from the menu and use the Bookmarks page (dark, small window)', async () => {
+    const page = await openPage({ viewport: SMALL, colorScheme: 'dark' });
+    await openSeries(page, moonlit);
+    const menuButton = page.getByRole('button', { name: 'Bookmark types of chapter 19', exact: true });
+    await menuButton.focus();
+    await page.keyboard.press('Enter');
+    const menu = page.getByRole('menu', { name: 'Bookmark types of chapter 19', exact: true });
+    await menu.waitFor();
+    // the first item, Favorite, has the focus
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: /^Remove "Favorite" from chapter 19$/ }).waitFor();
+    expectEqual(await chapterFlag(moonlit, 19), true, 'Suwayomi bookmark of chapter 19');
+
+    await page.goto(`${serverUrl()}/bookmarks`);
+    const search = page.getByRole('searchbox', { name: 'Search series, chapters, characters, tags', exact: true });
+    await search.waitFor();
+    await search.focus();
+    await page.keyboard.type('Harbor');
+    await page.getByRole('region', { name: 'Moonlit Workshop', exact: true }).waitFor({ state: 'hidden' });
+    await page.getByRole('region', { name: 'Harbor Lights (Uncensored)', exact: true }).waitFor();
+    await assertNoHorizontalOverflow(page, 'the Bookmarks page');
+    await shot(page, '50-bookmarks-search-dark-small');
+    await closePage(page);
+  });
+
+  await check('deleting a type keeps bookmarked chapters and removes scenes with only that type', async () => {
+    const page = await openPage({ viewport: SMALL });
+    await page.goto(`${serverUrl()}/bookmarks`);
+    await page.getByRole('button', { name: 'Types', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Bookmark types', exact: true });
+    await dialog.getByRole('button', { name: 'Delete Reread', exact: true }).click();
+    const confirm = page.getByRole('dialog', { name: 'Delete bookmark type', exact: true });
+    await confirm.getByText(/Delete "Reread"\? Chapters with it stay bookmarked/).waitFor();
+    await shot(page, '51-delete-bookmark-type-light-small');
+    await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
+    await confirm.waitFor({ state: 'hidden' });
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    const moonlitGroup = page.getByRole('region', { name: 'Moonlit Workshop', exact: true });
+    await moonlitGroup.getByRole('heading', { name: 'Chapter 20', exact: true }).waitFor();
+    await moonlitGroup.getByText('Scene in chapter 1', { exact: true }).waitFor({ state: 'hidden' });
+    expectEqual(await typeId('Reread'), undefined, 'the Reread type on the server');
+    const { bookmarks } = await savedOf(moonlit);
+    expect(bookmarks.every((bookmark) => bookmark.sceneId === '0'), 'a scene bookmark is left');
+    // Favorite can't be deleted
+    await page.getByRole('button', { name: 'Types', exact: true }).click();
+    expectEqual(await dialog.getByRole('button', { name: /^Delete/ }).count(), 0, 'delete buttons left');
+    await closePage(page);
+  });
+
+  await check('removing the last type of a chapter also removes Suwayomi\'s bookmark', async () => {
+    const page = await openPage({ viewport: tall });
+    await openSeries(page, moonlit);
+    await page.getByRole('button', { name: 'Remove "Favorite" from chapter 10', exact: true }).click();
+    await page.getByRole('button', { name: 'Bookmark chapter 10 as "Favorite"', exact: true }).waitFor();
+    expectEqual(await chapterFlag(moonlit, 10), false, 'Suwayomi bookmark of chapter 10');
+    await closePage(page);
+  });
+}
+
+const DESKTOP_TALL = { width: 1440, height: 1400 };
