@@ -67,6 +67,9 @@ function resetLibrary() {
 }
 resetLibrary();
 
+/** Feature 12 (tracking-routes.mjs) shares the library's reading statuses; a reset replaces the map, so it's asked for each time. */
+export const libraryItems = () => library.items;
+
 const LIBRARY_STATUSES = ['reading', 'completed', 'dropped', 'plan_to_read', 'on_hold', 're_reading'];
 
 /**

@@ -124,6 +124,11 @@ const { Statistics } = loadable(
     () => import('@/features/duskreader/statistics/screens/Statistics.tsx'),
     lazyLoadFallback,
 );
+// Duskreader: feature 12
+const { PornhwaDbUpload } = loadable(
+    () => import('@/features/duskreader/upload/screens/PornhwaDbUpload.tsx'),
+    lazyLoadFallback,
+);
 const { ExtensionStores } = loadable(
     () => import('@/features/extension/store/screens/ExtensionStores.tsx'),
     lazyLoadFallback,
@@ -311,6 +316,11 @@ const MainApp = () => {
                             <Route path={AppRoutes.settings.children.appearance.match} element={<Appearance />} />
                             {/* Duskreader */}
                             <Route path={AppRoutes.settings.children.pornhwaDb.match} element={<PornhwaDbSettings />} />
+                            {/* Duskreader: feature 12 */}
+                            <Route
+                                path={AppRoutes.settings.children.pornhwaDbUpload.match}
+                                element={<PornhwaDbUpload />}
+                            />
                         </Route>
 
                         {/* Manga Routes */}

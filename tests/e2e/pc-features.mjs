@@ -14,6 +14,7 @@ import { imagesChecks } from './pc-images.mjs';
 import { opinionChecks } from './pc-opinion.mjs'; // feature 9
 import { similarSeriesChecks } from './pc-similar.mjs'; // feature 8
 import { statisticsChecks } from './pc-statistics.mjs'; // feature 11
+import { uploadChecks } from './pc-upload.mjs'; // feature 12
 
 export const DESKTOP = { width: 1440, height: 900 };
 export const SMALL = { width: 390, height: 844 };
@@ -36,6 +37,7 @@ export async function runPcFeatureChecks(t, ctx) {
   await collectionChecks(t, ctx);
   await similarSeriesChecks(t, ctx); // feature 8
   await opinionChecks(t, ctx); // feature 9
+  await uploadChecks(t, ctx); // feature 12, before statistics; it puts the read state back
   await statisticsChecks(t, ctx); // feature 11, last: it changes read state
 }
 

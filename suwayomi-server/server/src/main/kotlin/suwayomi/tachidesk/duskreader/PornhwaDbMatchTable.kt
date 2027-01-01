@@ -19,6 +19,8 @@ import suwayomi.tachidesk.duskreader.saved.DuskreaderChapterNoteTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderCollectionItemTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderCollectionTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderUserSettingTable
+import suwayomi.tachidesk.duskreader.upload.DuskreaderPornhwaDbUploadRunTable
+import suwayomi.tachidesk.duskreader.upload.PornhwaDbUploadRepository
 import suwayomi.tachidesk.manga.model.table.MangaTable
 
 /**
@@ -56,8 +58,12 @@ object DuskreaderDatabase {
                 DuskreaderChapterImageTable,
                 DuskreaderCollectionTable,
                 DuskreaderCollectionItemTable,
+                // Feature 12
+                DuskreaderPornhwaDbUploadRunTable,
             )
         }
         BookmarkRepository.ensureFavoriteType()
+        // Feature 12: an upload that ran when the server stopped
+        PornhwaDbUploadRepository.markInterrupted()
     }
 }

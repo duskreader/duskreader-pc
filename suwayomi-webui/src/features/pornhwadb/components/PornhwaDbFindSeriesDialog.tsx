@@ -127,12 +127,15 @@ export const PornhwaDbFindSeriesDialog = ({
     mangaTitle,
     onClose,
     onLinked,
+    pickSeries,
 }: {
     open: boolean;
     mangaId: number;
     mangaTitle: string;
     onClose: () => void;
     onLinked?: () => void;
+    /** Duskreader feature 12: does something else with the picked series instead of matching the entry with it */
+    pickSeries?: (result: PornhwaDbSearchResult) => Promise<void>;
 }) => {
     const { t } = useLingui();
     const titleId = useId();
@@ -184,9 +187,13 @@ export const PornhwaDbFindSeriesDialog = ({
         const { title } = result;
         setIsLinking(true);
         try {
-            const payload = await PornhwaDbRequests.linkSeries(mangaId, result.id);
-            if (payload.status === 'MATCHED') {
-                Notifications.success(t`Matched with ${title}`);
+            if (pickSeries) {
+                await pickSeries(result); // Duskreader: feature 12
+            } else {
+                const payload = await PornhwaDbRequests.linkSeries(mangaId, result.id);
+                if (payload.status === 'MATCHED') {
+                    Notifications.success(t`Matched with ${title}`);
+                }
             }
             onLinked?.();
             onClose();

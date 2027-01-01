@@ -7,6 +7,7 @@
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as similar from './similar-routes.mjs'; // feature 8
+import * as tracking from './tracking-routes.mjs'; // feature 12: before opinion, whose library it shares
 import * as opinion from './opinion-routes.mjs'; // feature 9
 
 /**
@@ -14,7 +15,7 @@ import * as opinion from './opinion-routes.mjs'; // feature 9
  * standin(path, res, helpers) for /__standin/ switches and route(req, res, ctx, helpers) for API requests. Each
  * returns true when it answered.
  */
-const FEATURES = [similar, opinion];
+const FEATURES = [similar, tracking, opinion]; // feature 12: tracking
 
 let helpers;
 

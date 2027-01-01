@@ -17,6 +17,7 @@ import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.upsert
+import suwayomi.tachidesk.duskreader.upload.PornhwaDbReadingSync // Duskreader: feature 12
 import suwayomi.tachidesk.graphql.directives.RequireAuth
 import suwayomi.tachidesk.graphql.types.ChapterMetaType
 import suwayomi.tachidesk.graphql.types.ChapterType
@@ -119,6 +120,7 @@ class ChapterMutation {
                 KoreaderSyncService.schedulePushProgress(userId, chapterId)
             }
         }
+        if (patch.isRead == true) PornhwaDbReadingSync.chaptersRead(userId, ids) // Duskreader: feature 12
     }
 
     @RequireAuth

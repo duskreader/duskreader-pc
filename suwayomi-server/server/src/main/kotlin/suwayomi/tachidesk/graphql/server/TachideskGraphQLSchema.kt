@@ -30,6 +30,8 @@ import suwayomi.tachidesk.duskreader.graphql.PornhwaDbOpinionMutation // Duskrea
 import suwayomi.tachidesk.duskreader.graphql.PornhwaDbOpinionQuery // Duskreader: feature 9
 import suwayomi.tachidesk.duskreader.graphql.PornhwaDbQuery // Duskreader
 import suwayomi.tachidesk.duskreader.graphql.PornhwaDbSimilarQuery // Duskreader: feature 8
+import suwayomi.tachidesk.duskreader.graphql.PornhwaDbUploadMutation // Duskreader: feature 12
+import suwayomi.tachidesk.duskreader.graphql.PornhwaDbUploadQuery // Duskreader: feature 12
 import suwayomi.tachidesk.graphql.directives.RequireAuthDirectiveWiring
 import suwayomi.tachidesk.graphql.directives.RequirePermissionsDirectiveWiring
 import suwayomi.tachidesk.graphql.mutations.BackupMutation
@@ -143,6 +145,7 @@ object GraphQLSchemaProvider {
                         TopLevelObject(PornhwaDbSimilarQuery()), // Duskreader: feature 8
                         TopLevelObject(PornhwaDbOpinionQuery()), // Duskreader: feature 9
                         TopLevelObject(DuskreaderStatisticsQuery()), // Duskreader: feature 11
+                        TopLevelObject(PornhwaDbUploadQuery()), // Duskreader: feature 12
                     ),
                 mutations =
                     listOf(
@@ -170,6 +173,7 @@ object GraphQLSchemaProvider {
                         TopLevelObject(DuskreaderMemoryMutation()), // Duskreader
                         TopLevelObject(DuskreaderCollectionMutation()), // Duskreader
                         TopLevelObject(PornhwaDbOpinionMutation()), // Duskreader: feature 9
+                        TopLevelObject(PornhwaDbUploadMutation()), // Duskreader: feature 12
                     ),
                 subscriptions =
                     listOf(

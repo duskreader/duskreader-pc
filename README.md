@@ -82,6 +82,14 @@ PornhwaDB on each series page, like the Android app
   characters are those with a PornhwaDB scene in a read chapter. A tag or an artist searches your
   library for it, a character opens its series. Each user has their own statistics, and they need
   no PornhwaDB requests.
+- **Upload library and reading progress** (Settings → PornhwaDB): add the series you already read
+  to your PornhwaDB library. Choose the categories, let it find the matches, check them (correct a
+  wrong or missing one with "Find series") and choose Completed, Read so far or None for each
+  series, then upload. Finding and uploading run on the server, so they go on when the browser is
+  closed; a change is never sent backwards. "Send chapters you read" (off by default) also sends
+  each chapter you finish. Nothing is changed on PornhwaDB until you upload or turn that on. It
+  needs a key with the "Library: read" and "Library: write" permissions, and only users who may
+  change the server settings can use it, because the changes go to the key owner's account.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.

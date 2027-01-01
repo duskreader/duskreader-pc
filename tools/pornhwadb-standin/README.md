@@ -99,3 +99,20 @@ with an `X-Request-ID` header, errors as `{"error", "code", "requestId"}` (`MISS
 `details.requiredScope`, `FORBIDDEN` and `METHOD_NOT_ALLOWED`), `X-RateLimit-*` headers on accepted requests, and
 `Content-Location` when a series is asked for by its numeric id. Every API request needs the `X-API-Key` header. Only
 the fields Duskreader reads are filled in.
+
+## Uploading the library (feature 12)
+
+`tracking-routes.mjs` answers before feature 9's routes and shares their made-up library:
+
+- `GET /api/v1/me/tracking?page=…&limit=…`: the whole library, by series id, with `status`, `currentChapter` and
+  `isPrivate`; `?ids=…` still gives only those series
+- `PUT /api/v1/me/tracking/{id}` (`{status, currentChapter, isPrivate}`) keeps the chapter. Like PornhwaDB it takes at
+  most 30 changes a minute and answers `429 RATE_LIMITED` with `Retry-After` after that
+
+Switches for tests:
+
+- `/__standin/tracking`: the made-up library as JSON, to check what was uploaded (no key needed)
+- `/__standin/tracking/write-limit/{n}/{seconds}`: at most n changes every so many seconds (for example `2/3`)
+- `/__standin/tracking/fail/{id}`: the next change of that series answers 500
+- `/__standin/tracking/reset`: back to 30 changes a minute and no failing series. `/__standin/reset` empties the
+  library as before

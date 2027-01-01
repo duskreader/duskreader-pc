@@ -137,6 +137,11 @@ export const AppRoutes = {
                 match: 'pornhwadb',
                 path: '/settings/pornhwadb',
             },
+            // Duskreader: feature 12
+            pornhwaDbUpload: {
+                match: 'pornhwadb/upload',
+                path: '/settings/pornhwadb/upload',
+            },
         },
     },
     sources: {

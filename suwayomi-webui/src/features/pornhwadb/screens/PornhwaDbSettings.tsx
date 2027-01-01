@@ -28,6 +28,7 @@ import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { PornhwaDbRequests, usePornhwaDbSettings } from '@/features/pornhwadb/PornhwaDb.requests.ts';
 import { shortenErrorMessage } from '@/features/pornhwadb/PornhwaDb.logic.ts';
 import type { SetPornhwaDbApiKeyResult } from '@/features/pornhwadb/PornhwaDb.types.ts';
+import { PornhwaDbUploadSettingsLink } from '@/features/duskreader/upload/components/PornhwaDbUploadSettingsLink.tsx'; // Duskreader: feature 12
 
 const DEVELOPER_PAGE_URL = 'https://pornhwadb.com/profile?tab=settings&section=developer';
 const SUGGESTED_KEY_NAME = 'Duskreader PC';
@@ -229,6 +230,9 @@ export const PornhwaDbSettings = () => {
                 </Stack>
                 {lastResult && <ResultMessage result={lastResult} />}
             </Stack>
+
+            {/* Duskreader: feature 12 */}
+            <PornhwaDbUploadSettingsLink />
 
             <Guide />
 

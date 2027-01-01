@@ -472,3 +472,69 @@ Choices made while building the first version, so they can be changed later on p
      - `src/features/navigation-bar/NavigationBar.constants.ts`: the Statistics menu item and its
        two icons.
      - `src/i18n/locales/en.po`: the new strings.
+
+### 12. Upload to PornhwaDB
+
+101. **Uploads run on the server, one per user, and go to the key's account.** Finding the matches
+     and uploading are a coroutine per user (`duskreader/upload/PornhwaDbUploadJob.kt`,
+     `PornhwaDbUploads.of(userId)`), so they go on with the browser closed; the page asks for the
+     state once a second while one runs. The key is the server's, so, as for ratings (decision 88),
+     every mutation needs `MANAGE_SETTINGS`, and the chapters read are only sent for users who have
+     it. Users without it see the page but can't start anything.
+102. **The same rules as the Android app's `SyncReadingProgress` and `LibrarySync`**: chapter
+     numbers are cut to whole numbers; "Read so far" adds a series as reading (private when "Keep
+     new entries private" is on, the default) or moves its chapter forward, never back, and turns
+     plan to read and on hold into reading; "Completed" sends the last chapter (or PornhwaDB's, if
+     higher). A series starts at "Read so far" when that sends something, otherwise at "None";
+     series with nothing to send are left out. Entries count when any of their categories is
+     ticked (an entry without a category is in the default one); only entries with a read chapter
+     count. Stored matches are used first; the others are matched by title like the series page,
+     and "Find series" in the review corrects or adds a match, stored as on the series page.
+     Several entries of one series are uploaded once.
+103. **Nothing is changed on PornhwaDB until the user uploads or turns on "Send chapters you read"**
+     (off by default). "Find matches" first reads the user's PornhwaDB library (so a key without
+     "Library: read" stops before any title is sent), then searches the titles of entries that
+     were never matched. Marking a chapter as read with the setting off makes no request at all;
+     a server test (`PornhwaDbUploadGraphQLTest.readingAChapterWithSendingOffSendsNoRequestToPornhwaDb`)
+     checks that the stand-in is never asked.
+104. **Changes are paced by the job at 28 a minute** (`PornhwaDbWritePacer`), under PornhwaDB's 30,
+     so the OkHttp limiter of decision 90 never has to wait inside a request, where the one-minute
+     call timeout could end it. Each change is tried up to 5 times, waiting `Retry-After` after a
+     429 or 10 s when PornhwaDB can't be reached; a wait over a minute is shown ("Upload limit
+     reached. Continues by itself at …"). A change that still fails counts as failed and the rest
+     go on; a rejected key or a missing "Library: write" stops the upload at once with the counts so
+     far. Finding stops as offline after 3 entries in a row couldn't be matched because PornhwaDB
+     couldn't be reached.
+105. **The review isn't kept over a restart.** Only the end of the last upload is stored (table
+     `duskreader_pornhwadb_upload_run`); an upload or review that was running when the server
+     stopped is shown as "The upload stopped because the server was stopped", like Android after
+     the app is closed.
+106. **Sending after reading hooks Suwayomi's GraphQL chapter mutation** (`updateChapter` and
+     `updateChapters`, which the web reader uses on a chapter's last page and the chapter list for
+     "Mark as read"): once per call, in the background, the highest chapter read per matched
+     entry; a failure is only logged. Suwayomi's older REST chapter endpoints aren't hooked.
+107. **New settings**, per user in `duskreader_user_setting`: `pornhwadb.sendReadChapters` (default
+     off), `pornhwadb.keepNewEntriesPrivate` (default on) and `pornhwadb.uploadExcludedCategories`
+     (the unticked category ids). **New table** `duskreader_pornhwadb_upload_run` (user, phase,
+     counts, status, missing permission, time), created in `DuskreaderDatabase.createTables()`.
+     No private categories exist yet; when they do, their entries are to be left out in
+     `PornhwaDbUploadRepository.startedEntries`.
+108. **A menu page, not a series-page tab**: `src/features/duskreader/upload/screens/PornhwaDbUpload.tsx`
+     at `/settings/pornhwadb/upload`, reached from Settings → PornhwaDB through
+     `upload/components/PornhwaDbUploadSettingsLink.tsx` (one import and one line in
+     `PornhwaDbSettings.tsx`). Nothing of it shows on the series page. The review reuses the first
+     version's "Find series" dialog through a new optional `pickSeries` prop.
+109. **GraphQL**: queries `pornhwaDbUploadSettings` and `pornhwaDbUpload`; mutations
+     `setPornhwaDbUploadSettings`, `startPornhwaDbUploadMatching`, `choosePornhwaDbUpload`,
+     `matchPornhwaDbUploadEntries`, `startPornhwaDbUpload`, `cancelPornhwaDbUpload` and
+     `resetPornhwaDbUpload`. The stand-in's `tracking-routes.mjs` answers `/me/tracking` (paged,
+     `ids=`) and `PUT /me/tracking/{id}` with PornhwaDB's 30 changes a minute, sharing feature 9's
+     made-up library. The browser checks are in `tests/e2e/pc-upload.mjs` (screenshots 101 to 110)
+     and run before the statistics checks; they put the read state back at the end.
+110. **Suwayomi files changed for this feature** (each change marked `Duskreader`):
+     - `server/.../graphql/mutations/ChapterMutation.kt`: one import and one line at the end of
+       `updateChapters`, calling `PornhwaDbReadingSync.chaptersRead` when chapters were marked read.
+     - `server/.../graphql/server/TachideskGraphQLSchema.kt`: registers `PornhwaDbUploadQuery` and
+       `PornhwaDbUploadMutation` (4 lines).
+     - `src/App.tsx`, `src/base/AppRoute.constants.ts`: the `/settings/pornhwadb/upload` route.
+     - `src/i18n/locales/en.po`: the new strings.
