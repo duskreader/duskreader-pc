@@ -654,3 +654,9 @@ Choices made while building the first version, so they can be changed later on p
      Our own files changed too: `branding/DuskreaderAboutSection.tsx` (the hook-in), the Windows scripts, the
      package README and the workflow (the `release` job), `tests/e2e/environment.mjs` (one line) and
      `tests/e2e/pc-features.mjs` (an import and a call).
+
+### 15. Sync between phone and PC
+
+130. **Design first, waiting for approval.** The design is in `docs/SYNC.md`. Nothing of it is built, and
+    the Android app isn't changed, until the owner approves it and answers its open questions.
+

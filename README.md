@@ -116,6 +116,8 @@ PornhwaDB on each series page, like the Android app
 Not yet: private categories, phone sync, an installer, and updates on Linux and macOS (they can check
 and show what's new, but are updated by hand).
 
+Phone sync is designed in [docs/SYNC.md](docs/SYNC.md) and waits for approval before it is built.
+
 ## Run it on Windows
 
 ### Option 1: download a ready-made build
