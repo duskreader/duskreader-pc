@@ -19,6 +19,8 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import suwayomi.tachidesk.duskreader.graphql.PornhwaDbMutation // Duskreader
+import suwayomi.tachidesk.duskreader.graphql.PornhwaDbQuery // Duskreader
 import suwayomi.tachidesk.graphql.directives.RequireAuthDirectiveWiring
 import suwayomi.tachidesk.graphql.directives.RequirePermissionsDirectiveWiring
 import suwayomi.tachidesk.graphql.mutations.BackupMutation
@@ -103,7 +105,7 @@ object GraphQLSchemaProvider {
             toSchema(
                 config =
                     SchemaGeneratorConfig(
-                        supportedPackages = listOf("suwayomi.tachidesk.graphql"),
+                        supportedPackages = listOf("suwayomi.tachidesk.graphql", "suwayomi.tachidesk.duskreader"), // Duskreader
                         introspectionEnabled = true,
                         hooks = CustomSchemaGeneratorHooks(),
                     ),
@@ -126,6 +128,7 @@ object GraphQLSchemaProvider {
                         TopLevelObject(UpdateQuery()),
                         TopLevelObject(UserQuery()),
                         TopLevelObject(UserSettingsQuery()),
+                        TopLevelObject(PornhwaDbQuery()), // Duskreader
                     ),
                 mutations =
                     listOf(
@@ -148,6 +151,7 @@ object GraphQLSchemaProvider {
                         TopLevelObject(UserMutation()),
                         TopLevelObject(UserSettingsMutation()),
                         TopLevelObject(WebviewMutation()),
+                        TopLevelObject(PornhwaDbMutation()), // Duskreader
                     ),
                 subscriptions =
                     listOf(
