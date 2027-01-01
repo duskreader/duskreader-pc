@@ -132,6 +132,11 @@ export const AppRoutes = {
                 match: 'history',
                 path: '/settings/history',
             },
+            // Duskreader
+            pornhwaDb: {
+                match: 'pornhwadb',
+                path: '/settings/pornhwadb',
+            },
         },
     },
     sources: {

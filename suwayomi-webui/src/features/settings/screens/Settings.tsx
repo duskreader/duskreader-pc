@@ -23,6 +23,7 @@ import SyncIcon from '@mui/icons-material/Sync';
 import PaletteIcon from '@mui/icons-material/Palette';
 import HistoryIcon from '@mui/icons-material/History';
 import ImageIcon from '@mui/icons-material/Image';
+import RecentActorsIcon from '@mui/icons-material/RecentActors'; // Duskreader
 import Box from '@mui/material/Box';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
@@ -41,6 +42,8 @@ const SETTING_MENU_ITEMS = [
     { to: AppRoutes.settings.children.download.path, icon: <GetAppOutlinedIcon />, label: msg`Downloads` },
     { to: AppRoutes.settings.children.images.path, icon: <ImageIcon />, label: msg`Images` },
     { to: AppRoutes.settings.children.tracking.path, icon: <SyncIcon />, label: msg`Tracking` },
+    // Duskreader
+    { to: AppRoutes.settings.children.pornhwaDb.path, icon: <RecentActorsIcon />, label: msg`PornhwaDB` },
     { to: AppRoutes.settings.children.backup.path, icon: <BackupIcon />, label: msg`Backup` },
     { to: AppRoutes.settings.children.browse.path, icon: <ExploreOutlinedIcon />, label: msg`Browse` },
     { to: AppRoutes.settings.children.history.path, icon: <HistoryIcon />, label: msg`History` },

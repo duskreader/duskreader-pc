@@ -1,5 +1,6 @@
 // A stand-in for the PornhwaDB API, with a small made-up catalogue, for developing and testing Duskreader
-// without the real website. Plain Node (v18 or newer), no dependencies.
+// without the real website. Plain Node (v18 or newer), no dependencies. It answers in the shapes PornhwaDB's API
+// reference (v1.4.0) documents for the few endpoints Duskreader uses.
 //
 // Copyright (C) Contributors to the Duskreader project
 //
@@ -8,6 +9,7 @@
 //
 // Usage: node server.mjs   (see README.md for the options)
 
+import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 
 const PORT = Number(process.env.PORT ?? 4580);
@@ -15,6 +17,12 @@ const HOST = process.env.HOST ?? '127.0.0.1';
 const API_KEY = 'standin-test-key';
 const MODES = ['normal', 'offline', 'ratelimit'];
 let mode = MODES.includes(process.env.STANDIN_MODE) ? process.env.STANDIN_MODE : 'normal';
+const RETRY_AFTER = Math.max(1, Number(process.env.STANDIN_RETRY_AFTER ?? 10));
+// The real API gives pages of at most 100; a smaller value makes the app read several pages of scenes.
+const MAX_PAGE_SIZE = Math.min(100, Math.max(1, Number(process.env.STANDIN_MAX_PAGE_SIZE ?? 100)));
+// The details include at most this many scenes, like the real API, which points to the chapters endpoint for the rest.
+const DETAIL_SCENE_LIMIT = 6;
+const RATE_LIMIT = 100;
 
 // --- Made-up catalogue ---------------------------------------------------------------------------------------------
 
@@ -50,9 +58,11 @@ const SERIES = [
       ),
       character(1003, 'Elda Finch', 'Supporting', 'The baker next door, who knows everyone in town.', false),
       character(1004, 'Rowan Pike', 'Supporting', 'A young apprentice who wants to build a clock tower.'),
-      character(1005, 'Sable Quinn', 'Minor', null),
+      character(1005, 'Sable Quinn', null, null),
     ],
-    // Deliberately not in chapter order: the server sorts them.
+    // Deliberately not in chapter order: the server sorts them. There are more than the details include, so the
+    // rest come from the chapters endpoint. Chapter numbers are whole numbers in the API reference; 7.5 checks that
+    // decimals are still read.
     scenes: [
       scene(2003, 7.5, null, 'A short interlude by the window', ['rain'], [1004]),
       scene(2001, 1, null, 'A quiet talk in the library', ['drama', 'rain'], [1001, 1002]),
@@ -60,6 +70,10 @@ const SERIES = [
       scene(2004, 8, null, 'Letters found in a drawer', ['mystery'], [1001, 1005]),
       scene(2005, 10, null, 'The clock tower festival', ['festival', 'comedy'], [1002, 1003, 1004]),
       scene(2006, 12, null, 'An early morning walk', ['slice of life'], [1001]),
+      scene(2007, 14, null, 'Repairing the town hall clock', ['work'], [1001, 1004]),
+      scene(2008, 15, 16, 'A picnic by the river', ['picnic', 'comedy'], [1002, 1003]),
+      scene(2009, 18, null, 'The lost umbrella is found', ['comedy'], [1002]),
+      scene(2010, 20, null, 'Lanterns for the winter market', ['festival'], [1001, 1002, 1003, 1004]),
     ],
   },
   {
@@ -179,13 +193,66 @@ function send(res, status, body, headers = {}) {
   res.end(isText ? body : JSON.stringify(body));
 }
 
+// Rate limit counters per fixed one-minute window, like the real API's X-RateLimit-* headers.
+let windowStart = 0;
+let windowCount = 0;
+
+function rateLimitHeaders() {
+  const minute = Math.floor(Date.now() / 60000) * 60000;
+  if (minute !== windowStart) {
+    windowStart = minute;
+    windowCount = 0;
+  }
+  windowCount += 1;
+  return {
+    'X-RateLimit-Limit': String(RATE_LIMIT),
+    'X-RateLimit-Remaining': String(Math.max(0, RATE_LIMIT - windowCount)),
+    'X-RateLimit-Reset': String((windowStart + 60000) / 1000),
+  };
+}
+
+/** An API answer: JSON with the request's id in the body and in X-Request-ID. */
+function sendApi(res, requestId, status, body, headers = {}) {
+  send(res, status, { ...body, requestId }, { 'X-Request-ID': requestId, ...headers });
+}
+
+function sendError(res, requestId, status, code, error, extra = {}, headers = {}) {
+  sendApi(res, requestId, status, { error, code, ...extra }, headers);
+}
+
 function pick(object, fields) {
   if (!fields) return object;
   const wanted = new Set(['id', ...fields.split(',').map((f) => f.trim())]);
   return Object.fromEntries(Object.entries(object).filter(([key]) => wanted.has(key)));
 }
 
-function seriesJson(series, origin, fields, includes) {
+function characterJson(c, origin) {
+  return {
+    id: c.id,
+    name: c.name,
+    image: c.hasImage ? `${origin}/images/characters/${c.id}.svg` : null,
+    role: c.role,
+    tags: [],
+    alternativeNames: [],
+    description: c.description,
+  };
+}
+
+function sceneJson(series, s, origin) {
+  return {
+    id: s.id,
+    chapterStart: s.chapterStart,
+    chapterEnd: s.chapterEnd,
+    description: s.description,
+    tags: s.tags,
+    characters: s.characterIds
+      .map((id) => series.characters.find((c) => c.id === id))
+      .filter(Boolean)
+      .map((c) => characterJson(c, origin)),
+  };
+}
+
+function seriesJson(series, origin, fields, includes = new Set()) {
   const json = {
     id: series.id,
     slug: series.slug,
@@ -194,29 +261,57 @@ function seriesJson(series, origin, fields, includes) {
     coverImage: `${origin}/images/covers/${series.id}.svg`,
     authors: series.authors,
     artists: series.artists,
+    chapterCount: series.scenes.length,
   };
   const picked = pick(json, fields);
-  const include = new Set((includes ?? '').split(',').map((i) => i.trim()));
-  if (include.has('characters')) {
-    picked.characters = series.characters.map((c) => ({
-      id: c.id,
-      name: c.name,
-      image: c.hasImage ? `${origin}/images/characters/${c.id}.svg` : null,
-      role: c.role,
-      description: c.description,
-    }));
-  }
-  if (include.has('chapters')) {
-    picked.chapters = series.scenes.map((s) => ({
-      id: s.id,
-      chapterStart: s.chapterStart,
-      chapterEnd: s.chapterEnd,
-      description: s.description,
-      tags: s.tags,
-      characters: s.characterIds.map((id) => ({ id })),
-    }));
+  if (includes.has('characters')) picked.characters = series.characters.map((c) => characterJson(c, origin));
+  if (includes.has('chapters')) {
+    const included = series.scenes.slice(0, DETAIL_SCENE_LIMIT);
+    picked.chapters = included.map((s) => sceneJson(series, s, origin));
+    picked.chaptersPagination = {
+      total: series.scenes.length,
+      included: included.length,
+      note: `Use /api/v1/pornhwa/${series.slug}/chapters for the rest`,
+    };
   }
   return picked;
+}
+
+/** The pagination object of list answers. */
+function pagination(path, page, limit, total) {
+  const totalPages = Math.ceil(total / limit);
+  const pageUrl = (p) => `${path}?page=${p}&limit=${limit}`;
+  return {
+    page,
+    limit,
+    total,
+    totalPages,
+    hasMore: page < totalPages,
+    nextUrl: page < totalPages ? pageUrl(page + 1) : null,
+    prevUrl: page > 1 ? pageUrl(page - 1) : null,
+    firstUrl: pageUrl(1),
+    lastUrl: pageUrl(Math.max(1, totalPages)),
+    truncated: false,
+  };
+}
+
+/** Reads page and limit, or returns null when they are outside what the API accepts. */
+function pageParams(url, defaultLimit) {
+  const page = Number(url.searchParams.get('page') ?? 1);
+  const limit = Number(url.searchParams.get('limit') ?? defaultLimit);
+  if (!Number.isInteger(page) || page < 1 || page > 1000) return null;
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) return null;
+  return { page, limit: Math.min(limit, MAX_PAGE_SIZE) };
+}
+
+/** The includes[] values, or the comma-separated includes alias. Null when one isn't supported. */
+function includesOf(url) {
+  const values = [
+    ...url.searchParams.getAll('includes[]'),
+    ...url.searchParams.getAll('includes').flatMap((v) => v.split(',')),
+  ].map((v) => v.trim());
+  if (values.some((v) => v !== 'characters' && v !== 'chapters')) return null;
+  return new Set(values);
 }
 
 function matchesSearch(series, search) {
@@ -268,30 +363,82 @@ const server = createServer((req, res) => {
     );
   }
 
-  if (!path.startsWith('/api/v1/')) return send(res, 404, { error: 'Not found' });
-  if (mode === 'offline') return send(res, 503, { error: 'Service unavailable (stand-in offline mode)' });
-  if (mode === 'ratelimit') return send(res, 429, { error: 'Too many requests (stand-in)' }, { 'Retry-After': '30' });
-  if (!keyOk) return send(res, 401, { error: 'Invalid or missing API key' });
-
-  if (path === '/api/v1/me/tracking') return send(res, 200, { data: [] });
+  if (!path.startsWith('/api/v1/')) return send(res, 404, 'Not found');
+  const requestId = randomUUID();
+  if (mode === 'offline') {
+    return sendError(res, requestId, 503, 'INTERNAL_ERROR', 'Service unavailable (stand-in offline mode)');
+  }
+  if (mode === 'ratelimit') {
+    return sendError(
+      res,
+      requestId,
+      429,
+      'RATE_LIMITED',
+      'Rate limit exceeded (stand-in)',
+      { retryAfter: RETRY_AFTER },
+      { 'Retry-After': String(RETRY_AFTER), 'X-RateLimit-Limit': String(RATE_LIMIT), 'X-RateLimit-Remaining': '0' },
+    );
+  }
+  if (!req.headers['x-api-key']) {
+    return sendError(res, requestId, 401, 'MISSING_API_KEY', 'API key required. Provide it via the X-API-Key header.');
+  }
+  if (!keyOk) return sendError(res, requestId, 401, 'INVALID_API_KEY', 'Invalid API key');
+  const limits = rateLimitHeaders();
+  const invalid = () => sendError(res, requestId, 400, 'VALIDATION_ERROR', 'Invalid request parameters', {}, limits);
+  const notFound = () => sendError(res, requestId, 404, 'NOT_FOUND', 'Pornhwa not found', {}, limits);
 
   if (path === '/api/v1/pornhwa') {
+    const params = pageParams(url, 20);
     const search = url.searchParams.get('search');
-    const limit = Number(url.searchParams.get('limit') ?? 20);
+    if (!params || (search && search.length > 200)) return invalid();
     const fields = url.searchParams.get('fields');
-    const found = SERIES.filter((s) => !search || matchesSearch(s, search)).slice(0, limit);
-    return send(res, 200, { data: found.map((s) => seriesJson(s, origin, fields, null)) });
+    const found = SERIES.filter((s) => !search || matchesSearch(s, search));
+    const start = (params.page - 1) * params.limit;
+    return sendApi(
+      res,
+      requestId,
+      200,
+      {
+        data: found.slice(start, start + params.limit).map((s) => seriesJson(s, origin, fields)),
+        pagination: pagination(path, params.page, params.limit, found.length),
+      },
+      limits,
+    );
   }
 
-  const detail = path.match(/^\/api\/v1\/pornhwa\/(\d+)$/);
-  if (detail) {
-    const found = SERIES.find((s) => s.id === Number(detail[1]));
-    if (!found) return send(res, 404, { error: 'Not found' });
-    const data = seriesJson(found, origin, url.searchParams.get('fields'), url.searchParams.get('includes'));
-    return send(res, 200, { data });
+  // A series is found by its slug or its numeric id; an id answers with its canonical path in Content-Location.
+  const seriesPath = path.match(/^\/api\/v1\/pornhwa\/([\w-]+)(\/chapters)?$/);
+  if (seriesPath) {
+    const found = SERIES.find((s) => s.slug === seriesPath[1] || String(s.id) === seriesPath[1]);
+    if (!found) return notFound();
+    const headers = { ...limits };
+    if (found.slug !== seriesPath[1]) {
+      headers['Content-Location'] = `/api/v1/pornhwa/${found.slug}${seriesPath[2] ?? ''}`;
+    }
+
+    if (seriesPath[2]) {
+      const params = pageParams(url, 50);
+      if (!params) return invalid();
+      const start = (params.page - 1) * params.limit;
+      return sendApi(
+        res,
+        requestId,
+        200,
+        {
+          data: found.scenes.slice(start, start + params.limit).map((s) => sceneJson(found, s, origin)),
+          pagination: pagination(`/api/v1/pornhwa/${found.slug}/chapters`, params.page, params.limit, found.scenes.length),
+        },
+        headers,
+      );
+    }
+
+    const includes = includesOf(url);
+    if (!includes) return invalid();
+    const data = seriesJson(found, origin, url.searchParams.get('fields'), includes);
+    return sendApi(res, requestId, 200, { data }, headers);
   }
 
-  return send(res, 404, { error: 'Not found' });
+  return sendError(res, requestId, 404, 'NOT_FOUND', 'Not found', {}, limits);
 });
 
 server.listen(PORT, HOST, () => {

@@ -81,58 +81,112 @@ class FakePornhwaDbServer : AutoCloseable {
         ) =
             """{"id":$id,"title":"$title","coverImage":"/images/covers/$id.svg","authors":["Ada Stone"],"artists":["Ada Stone","Ben Marsh"]}"""
 
+        private const val REQUEST_ID = "00000000-0000-4000-8000-000000000000"
+
+        /** An error body shaped like PornhwaDB's. */
+        fun error(
+            code: String,
+            message: String = "Something went wrong",
+            extra: String = "",
+        ) = """{"error":"$message","code":"$code","requestId":"$REQUEST_ID"$extra}"""
+
+        private fun character(
+            id: Long,
+            name: String,
+        ) = """{"id":$id,"name":"$name","image":null,"role":null,"tags":[],"alternativeNames":[],"description":null}"""
+
+        private val moonlitScenes =
+            listOf(
+                """{"id":2001,"chapterStart":1,"chapterEnd":null,"description":"A quiet talk in the library","tags":["drama","rain"],""" +
+                    """"characters":[${character(1001, "Mira Vale")},${character(1003, "Elda Finch")}]}""",
+                """{"id":2002,"chapterStart":3,"chapterEnd":5,"description":"The storm over the workshop","tags":null,"characters":[]}""",
+                """{"id":2003,"chapterStart":7.5,"description":"A short interlude by the window","tags":["rain"],""" +
+                    """"characters":[${character(1003, "Elda Finch")}]}""",
+                """{"id":2004,"chapterStart":8,"chapterEnd":null,"description":"Letters found in a drawer","tags":["mystery"],"characters":[]}""",
+                """{"id":2005,"chapterStart":10,"chapterEnd":null,"description":"The clock tower festival","tags":["festival"],""" +
+                    """"characters":[${character(1001, "Mira Vale")}]}""",
+            )
+
+        /** Moonlit Workshop's details include 3 of its 5 scenes, out of order, so the rest must be read page by page. */
         val moonlitWorkshopDetails =
             """
             {"data":{"id":101,"slug":"moonlit-workshop","title":"Moonlit Workshop","extraField":true,
               "characters":[
-                {"id":1001,"name":"Mira Vale","image":"https://images.example/1001.svg","role":"Main","description":"A carpenter."},
-                {"id":1003,"name":"Elda Finch","image":null,"role":"Supporting","description":"  "}
+                {"id":1001,"name":"Mira Vale","image":"https://images.example/1001.svg","role":"Main","tags":["Tall"],"alternativeNames":["Mira"],"description":"A carpenter."},
+                {"id":1003,"name":"Elda Finch","image":null,"role":"Supporting","alternativeNames":[],"description":"  "}
               ],
-              "chapters":[
-                {"id":2003,"chapterStart":7.5,"description":"A short interlude by the window","tags":["rain"],"characters":[{"id":1003}]},
-                {"id":2001,"chapterStart":1,"description":"A quiet talk in the library","tags":["drama","rain"],"characters":[{"id":1001},{"id":1003}]},
-                {"id":2002,"chapterStart":3,"chapterEnd":5,"description":"The storm over the workshop","tags":null}
-              ]}}
+              "chaptersPagination":{"total":5,"included":3,"note":"Use the chapters endpoint for the rest"},
+              "chapters":[${moonlitScenes[2]},${moonlitScenes[0]},${moonlitScenes[1]}]},
+             "requestId":"$REQUEST_ID"}
             """.trimIndent()
+
+        /** The fake gives pages of [SCENE_PAGE_SIZE] whatever limit is asked for, so that several pages are read. */
+        const val SCENE_PAGE_SIZE = 2
+
+        fun scenePage(page: Int): String {
+            val chunks = moonlitScenes.chunked(SCENE_PAGE_SIZE)
+            val data = chunks.getOrElse(page - 1) { emptyList() }
+            val hasMore = page < chunks.size
+            return """{"data":[${data.joinToString(",")}],"pagination":{"page":$page,"limit":$SCENE_PAGE_SIZE,""" +
+                """"total":${moonlitScenes.size},"totalPages":${chunks.size},"hasMore":$hasMore,"truncated":false},""" +
+                """"requestId":"$REQUEST_ID"}"""
+        }
+
+        /** The query's parameters, each with all of its values, decoded. */
+        fun parameters(query: String?): Map<String, List<String>> =
+            query
+                ?.split('&')
+                ?.filter { it.isNotEmpty() }
+                ?.groupBy({ it.substringBefore('=') }, { java.net.URLDecoder.decode(it.substringAfter('='), "UTF-8") })
+                .orEmpty()
 
         /** Behaves like PornhwaDB for a tiny made-up catalogue: exact-phrase search on titles and alternative titles. */
         fun catalogue(request: RecordedRequest): Reply {
-            if (request.apiKey != VALID_KEY) return Reply(401, """{"error":"Invalid API key"}""")
-            val params =
-                request.query
-                    ?.split('&')
-                    ?.associate { it.substringBefore('=') to java.net.URLDecoder.decode(it.substringAfter('='), "UTF-8") }
-                    .orEmpty()
+            if (request.apiKey != VALID_KEY) return Reply(401, error("INVALID_API_KEY", "Invalid API key"))
+            val params = parameters(request.query)
+            val seriesPath = Regex("/api/v1/pornhwa/(\\d+)(/chapters)?").matchEntire(request.path)
             return when {
-                request.path == "/api/v1/me/tracking" -> {
-                    Reply(200, """{"data":[]}""")
-                }
-
                 request.path == "/api/v1/pornhwa" -> {
-                    val search = params["search"]?.lowercase()
+                    val search = params["search"]?.single()?.lowercase()
                     val found =
                         series.filter { (_, title, alternatives) ->
                             search == null || (alternatives + title).any { it.lowercase().contains(search) }
                         }
-                    Reply(200, """{"data":[${found.joinToString(",") { searchResult(it.first, it.second) }}]}""")
+                    Reply(
+                        200,
+                        """{"data":[${found.joinToString(",") { searchResult(it.first, it.second) }}],""" +
+                            """"pagination":{"page":1,"limit":50,"total":${found.size},"totalPages":1,"hasMore":false},""" +
+                            """"requestId":"$REQUEST_ID"}""",
+                    )
                 }
 
-                request.path.startsWith("/api/v1/pornhwa/") -> {
-                    val id = request.path.substringAfterLast('/').toLong()
-                    val found = series.find { it.first == id } ?: return Reply(404, """{"error":"Not found"}""")
-                    if (params["fields"] == "alternativeTitles") {
+                seriesPath != null -> {
+                    val id = seriesPath.groupValues[1].toLong()
+                    val found = series.find { it.first == id } ?: return Reply(404, error("NOT_FOUND", "Pornhwa not found"))
+                    if (seriesPath.groupValues[2].isNotEmpty()) {
+                        val page = params["page"]?.single()?.toInt() ?: 1
+                        if (id == 101L) {
+                            Reply(200, scenePage(page))
+                        } else {
+                            Reply(200, """{"data":[],"pagination":{"page":$page,"total":0,"totalPages":0,"hasMore":false}}""")
+                        }
+                    } else if (params["fields"] == listOf("alternativeTitles")) {
                         val titles = found.third.joinToString(",") { "\"$it\"" }
-                        Reply(200, """{"data":{"id":$id,"alternativeTitles":[$titles]}}""")
+                        Reply(200, """{"data":{"id":$id,"alternativeTitles":[$titles]},"requestId":"$REQUEST_ID"}""")
                     } else if (id == 101L) {
                         Reply(200, moonlitWorkshopDetails)
                     } else {
                         val slug = found.second.lowercase().replace(' ', '-')
-                        Reply(200, """{"data":{"id":$id,"slug":"$slug","title":"${found.second}","characters":[],"chapters":[]}}""")
+                        Reply(
+                            200,
+                            """{"data":{"id":$id,"slug":"$slug","title":"${found.second}","characters":[],""" +
+                                """"chaptersPagination":{"total":0,"included":0},"chapters":[]}}""",
+                        )
                     }
                 }
 
                 else -> {
-                    Reply(404, """{"error":"Not found"}""")
+                    Reply(404, error("NOT_FOUND", "Not found"))
                 }
             }
         }

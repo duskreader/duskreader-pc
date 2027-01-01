@@ -27,7 +27,9 @@ java -Dduskreader.pornhwadb.baseUrl=http://localhost:4580 -jar Suwayomi-Server.j
 | --- | --- | --- |
 | `PORT` | `4580` | Port to listen on |
 | `HOST` | `127.0.0.1` | Address to listen on |
-| `STANDIN_MODE` | `normal` | `offline` answers every API request with 503, `ratelimit` with 429 and `Retry-After: 30` |
+| `STANDIN_MODE` | `normal` | `offline` answers every API request with 503, `ratelimit` with 429 and `Retry-After` |
+| `STANDIN_RETRY_AFTER` | `10` | Seconds given in `Retry-After` in `ratelimit` mode. Duskreader sends no requests to PornhwaDB for that long, also after switching back to `normal` |
+| `STANDIN_MAX_PAGE_SIZE` | `100` | The largest page the stand-in gives. Set it to `3`, for example, to make Duskreader read the scenes of Moonlit Workshop in several pages |
 
 The mode can also be changed while it runs by opening `http://localhost:4580/__standin/mode/offline`,
 `/__standin/mode/ratelimit` or `/__standin/mode/normal`.
@@ -38,7 +40,7 @@ The stand-in prints one line per request, without the API key.
 
 | Id | Title | What it's for |
 | --- | --- | --- |
-| 101 | Moonlit Workshop | 5 characters (one without a picture, one with a long description, one without a description) and 6 scenes across chapters 1 to 12, including one spanning chapters 3 to 5 and one at chapter 7.5 |
+| 101 | Moonlit Workshop | 5 characters (one without a picture, one with a long description, one without a role or description) and 10 scenes across chapters 1 to 20, including ones spanning chapters 3 to 5 and 15 to 16 and one at chapter 7.5. The details include only 6 of the scenes, so the rest must be read from the chapters endpoint |
 | 102 | Harbor Lights (also "Lights on the Harbor") | 2 characters, 2 scenes. A library entry called "Harbor Lights (Uncensored)" matches it |
 | 103 | Quiet Garden | Characters but no scenes |
 | 104 | Paper Cranes | Scenes but no characters |
@@ -49,11 +51,16 @@ Nothing matches "Unknown Title".
 
 ## What it serves
 
-- `GET /api/v1/pornhwa?search=…&fields=…&limit=…`: series whose title or alternative title contains the search
-  phrase (case is ignored)
-- `GET /api/v1/pornhwa/{id}?includes=characters,chapters` and `?fields=alternativeTitles`
-- `GET /api/v1/me/tracking?limit=1`: an empty list, used to check a key
+- `GET /api/v1/pornhwa?search=…&fields=…&page=…&limit=…`: series whose title or alternative title contains the search
+  phrase (case is ignored), with a `pagination` object
+- `GET /api/v1/pornhwa/{id or slug}?includes[]=characters&includes[]=chapters` (or the alias
+  `includes=characters,chapters`), with `chaptersPagination` when scenes are included, and `?fields=alternativeTitles`
+- `GET /api/v1/pornhwa/{id or slug}/chapters?page=…&limit=…`: the scenes, page by page
 - `GET /images/characters/{id}.svg` and `/images/covers/{id}.svg`: generated pictures
 - `GET /pornhwa/{id}/{slug}`: a plain placeholder page for the "open on PornhwaDB" link
 
-Responses are wrapped as `{"data": …}` and need the `X-API-Key` header, like the real API.
+The answers follow the shapes in PornhwaDB's API reference (v1.4.0) for these endpoints: `{"data": …, "requestId": …}`
+with an `X-Request-ID` header, errors as `{"error", "code", "requestId"}` (`MISSING_API_KEY`, `INVALID_API_KEY`,
+`VALIDATION_ERROR`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`), `X-RateLimit-*` headers on accepted requests, and
+`Content-Location` when a series is asked for by its numeric id. Every API request needs the `X-API-Key` header. Only
+the fields Duskreader reads are filled in.

@@ -147,6 +147,10 @@ msgstr "{availableUpdates, plural, one {# update available} other {# updates ava
 msgid "{categoryCount, plural, one {# category} other {# categories}}"
 msgstr "{categoryCount, plural, one {# category} other {# categories}}"
 
+#: src/features/pornhwadb/components/PornhwaDbChapterFilterBanner.tsx
+msgid "{chapterCount, plural, one {Showing # chapter with {name}} other {Showing # chapters with {name}}}"
+msgstr "{chapterCount, plural, one {Showing # chapter with {name}} other {Showing # chapters with {name}}}"
+
 #: src/features/updates/LibraryUpdateNotifier.ts
 msgid "{count, plural, one {# new chapter} other {# new chapters}}"
 msgstr "{count, plural, one {# new chapter} other {# new chapters}}"
@@ -351,6 +355,14 @@ msgstr "{otherResultsCount, plural, one {# more match} other {# more matches}}"
 msgid "{progress}% | Updating…"
 msgstr "{progress}% | Updating…"
 
+#: src/features/pornhwadb/components/PornhwaDbCharacterButton.tsx
+msgid "{sceneCount, plural, one {In # scene} other {In # scenes}}"
+msgstr "{sceneCount, plural, one {In # scene} other {In # scenes}}"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "{sceneCount, plural, one {Only chapters with {name} are shown. {name} is in # scene.} other {Only chapters with {name} are shown. {name} is in # scenes.}}"
+msgstr "{sceneCount, plural, one {Only chapters with {name} are shown. {name} is in # scene.} other {Only chapters with {name} are shown. {name} is in # scenes.}}"
+
 #: src/features/backup/Backup.utils.ts
 msgid "{ttl, plural, one {Delete backups that are older than # day} other {Delete backups that are older than # days}}"
 msgstr "{ttl, plural, one {Delete backups that are older than # day} other {Delete backups that are older than # days}}"
@@ -362,6 +374,10 @@ msgstr "{ttl, plural, one {Delete log files that are older than # day} other {De
 #: src/features/reader/settings/components/DefaultSettingFootnote.tsx
 msgid "*: Active setting"
 msgstr "*: Active setting"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "A key is saved. It is never shown here. Paste a new one to replace it."
+msgstr "A key is saved. It is never shown here. Paste a new one to replace it."
 
 #: src/features/manga/services/Mangas.ts
 msgid "A migration is already in progress"
@@ -421,6 +437,10 @@ msgstr "Add"
 msgid "Add a private note about this manga"
 msgstr "Add a private note about this manga"
 
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Add API key"
+msgstr "Add API key"
+
 #: src/features/chapter/Chapter.constants.ts
 msgid "Add bookmark"
 msgstr "Add bookmark"
@@ -443,6 +463,14 @@ msgstr "Add To Library"
 #: src/features/tracker/components/cards/TrackerUntrackedCard.tsx
 msgid "Add tracking"
 msgstr "Add tracking"
+
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+msgid "Add your PornhwaDB API key in the settings first."
+msgstr "Add your PornhwaDB API key in the settings first."
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Add your PornhwaDB API key to see the characters and scenes of this series."
+msgstr "Add your PornhwaDB API key to see the characters and scenes of this series."
 
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 msgid "Added manga to library!"
@@ -491,6 +519,10 @@ msgstr "An entry can not be in the Default category and other categories at the 
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "and"
 msgstr "and"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "API key"
+msgstr "API key"
 
 #: src/features/settings/screens/Appearance.tsx
 #: src/features/settings/screens/Settings.tsx
@@ -793,6 +825,7 @@ msgstr "Can't migrate an entry to itself"
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 #: src/features/migration/components/MigrationOptionsDialog.tsx
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 #: src/features/reader/hotkeys/settings/components/RecordHotkey.tsx
 #: src/features/settings/components/globalUpdate/GlobalUpdateSettingsEntries.tsx
 #: src/features/source/browse/components/SourceOptions.tsx
@@ -881,6 +914,10 @@ msgstr "Channel"
 msgid "Chapter"
 msgstr "Chapter"
 
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "Chapter {chapters}"
+msgstr "Chapter {chapters}"
+
 #: src/features/reader/screens/Reader.tsx
 msgid "Chapter does not exist"
 msgstr "Chapter does not exist"
@@ -909,6 +946,14 @@ msgstr "Chapter transition warning"
 msgid "Chapters"
 msgstr "Chapters"
 
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "Chapters {chapters}"
+msgstr "Chapters {chapters}"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Characters ({characterCount})"
+msgstr "Characters ({characterCount})"
+
 #: src/features/library/screens/LibraryDuplicates.tsx
 msgid "Check description"
 msgstr "Check description"
@@ -928,6 +973,10 @@ msgstr "Checking for authentication…"
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "Checking for update"
 msgstr "Checking for update"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Choose Create API key, name it, for example \"{SUGGESTED_KEY_NAME}\", and keep all permissions ticked."
+msgstr "Choose Create API key, name it, for example \"{SUGGESTED_KEY_NAME}\", and keep all permissions ticked."
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Choose the order in which chapters are displayed."
@@ -1033,6 +1082,10 @@ msgstr "Connected as {currentUsername} to {currentServerAddress}"
 msgid "Connected as {initialUsername} to {initialServerAddress}"
 msgstr "Connected as {initialUsername} to {initialServerAddress}"
 
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Connected. Characters and scenes now show on the series page."
+msgstr "Connected. Characters and scenes now show on the series page."
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Connection"
 msgstr "Connection"
@@ -1084,6 +1137,10 @@ msgstr "Copy"
 #: src/features/extension/store/screens/ExtensionStores.tsx
 msgid "Copy index url"
 msgstr "Copy index url"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Copy the key, paste it above and choose Save."
+msgstr "Copy the key, paste it above and choose Save."
 
 #: src/features/extension/store/screens/ExtensionStores.tsx
 msgid "Could not add extension store"
@@ -1172,6 +1229,10 @@ msgstr "Could not load latest track info from tracker"
 msgid "Could not load manga"
 msgstr "Could not load manga"
 
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Could not load the PornhwaDB details: {errorMessage}"
+msgstr "Could not load the PornhwaDB details: {errorMessage}"
+
 #: src/features/theme/components/ThemePreview.tsx
 msgid "Could not load theme fonts"
 msgstr "Could not load theme fonts"
@@ -1202,6 +1263,10 @@ msgstr "Could not log out from {0}"
 msgid "Could not log out from KOReader Sync"
 msgstr "Could not log out from KOReader Sync"
 
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+msgid "Could not match the series"
+msgstr "Could not match the series"
+
 #: src/features/manga/Manga.constants.ts
 msgid "Could not migrate manga"
 msgstr "Could not migrate manga"
@@ -1209,6 +1274,10 @@ msgstr "Could not migrate manga"
 #: src/features/library/components/LibraryToolbarMenu.tsx
 msgid "Could not open random entry"
 msgstr "Could not open random entry"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Could not refresh the PornhwaDB details"
+msgstr "Could not refresh the PornhwaDB details"
 
 #: src/features/downloads/screens/DownloadQueue.tsx
 msgid "Could not remove all downloads from the queue"
@@ -1221,6 +1290,10 @@ msgstr "Could not remove extension store \"{name}\""
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Could not remove non library manga from categories"
 msgstr "Could not remove non library manga from categories"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Could not remove the match"
+msgstr "Could not remove the match"
 
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Could not reset filters"
@@ -1249,6 +1322,10 @@ msgstr "Could not save changes"
 #: src/features/manga/components/details/MangaNotes.tsx
 msgid "Could not save notes"
 msgstr "Could not save notes"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Could not save the API key"
+msgstr "Could not save the API key"
 
 #: src/features/category/components/CategorySelect.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
@@ -1920,6 +1997,14 @@ msgstr "Filter manga feed to display only chapters you haven’t read yet."
 msgid "Filter mode"
 msgstr "Filter mode"
 
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Find series"
+msgstr "Find series"
+
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+msgid "Find series on PornhwaDB"
+msgstr "Find series on PornhwaDB"
+
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "Finish date"
 msgstr "Finish date"
@@ -2109,6 +2194,10 @@ msgstr "How many chapters should get downloaded while reading."
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "How much time FlareSolverr has to handle the request"
 msgstr "How much time FlareSolverr has to handle the request"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "How to get an API key"
+msgstr "How to get an API key"
 
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 msgid "If enabled, chooses the match furthest ahead.\n"
@@ -2448,9 +2537,17 @@ msgstr "Links"
 msgid "List"
 msgstr "List"
 
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Loading"
+msgstr "Loading"
+
 #: src/base/AppInitializer.ts
 msgid "Loading client settings…"
 msgstr "Loading client settings…"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Loading PornhwaDB details"
+msgstr "Loading PornhwaDB details"
 
 #: src/base/AppInitializer.ts
 msgid "Loading server settings…"
@@ -2618,6 +2715,10 @@ msgstr "Match found"
 msgid "Match the library search even with typos or words in a different order, and show the closest matches first"
 msgstr "Match the library search even with typos or words in a different order, and show the closest matches first"
 
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+msgid "Matched with {title}"
+msgstr "Matched with {title}"
+
 #: src/features/migration/components/migration-entry/MigrationEntry.tsx
 msgid "Matches"
 msgstr "Matches"
@@ -2764,6 +2865,10 @@ msgstr "Name"
 msgid "Never"
 msgstr "Never"
 
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "New API key"
+msgstr "New API key"
+
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 msgid "New category"
 msgstr "New category"
@@ -2794,6 +2899,10 @@ msgstr "No chapters found"
 msgid "No chapters matching filter"
 msgstr "No chapters matching filter"
 
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "No characters listed for this series."
+msgstr "No characters listed for this series."
+
 #: src/features/downloads/screens/DownloadQueue.tsx
 msgid "No downloads"
 msgstr "No downloads"
@@ -2818,6 +2927,18 @@ msgstr "No match found"
 msgid "No pages found"
 msgstr "No pages found"
 
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "No scenes listed for {characterName}."
+msgstr "No scenes listed for {characterName}."
+
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "No scenes listed for this series."
+msgstr "No scenes listed for this series."
+
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+msgid "No series found. Try a shorter title or another spelling."
+msgstr "No series found. Try a shorter title or another spelling."
+
 #: src/features/migration/components/MigrationDestinationSourceList.tsx
 msgid "No sources available to migrate to"
 msgstr "No sources available to migrate to"
@@ -2838,6 +2959,10 @@ msgstr "No sources installed"
 #: src/features/settings/Settings.constants.ts
 msgid "None"
 msgstr "None"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Not added"
+msgstr "Not added"
 
 #: src/features/tracker/Tracker.constants.ts
 msgid "Not yet published"
@@ -2978,9 +3103,18 @@ msgstr "Open in WebView"
 msgid "Open page on exit"
 msgstr "Open page on exit"
 
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Open PornhwaDB settings"
+msgstr "Open PornhwaDB settings"
+
 #: src/features/library/components/LibraryToolbarMenu.tsx
 msgid "Open random entry"
 msgstr "Open random entry"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Open the <0>Developer page</0>. If it does not open, go to My Profile → Account preferences → Developer."
+msgstr "Open the <0>Developer page</0>. If it does not open, go to My Profile → Account preferences → Developer."
 
 #: src/features/settings/screens/WebUISettings.tsx
 msgid "Open the WebUI when starting the server"
@@ -2989,6 +3123,10 @@ msgstr "Open the WebUI when starting the server"
 #: src/features/extension/store/screens/ExtensionStores.tsx
 msgid "Open website"
 msgstr "Open website"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "opens in a new tab"
+msgstr "opens in a new tab"
 
 #: src/features/chapter/components/cards/ChapterCard.tsx
 #: src/features/manga/components/MangaOptionButton.tsx
@@ -3047,6 +3185,10 @@ msgstr "Parallel source requests"
 msgid "Password"
 msgstr "Password"
 
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Paste the key you created on PornhwaDB."
+msgstr "Paste the key you created on PornhwaDB."
+
 #: src/features/navigation-bar/NavigationBar.constants.ts
 msgid "Paused — {count} remaining"
 msgstr "Paused — {count} remaining"
@@ -3058,6 +3200,10 @@ msgstr "Pending…"
 #: src/features/settings/components/koreaderSync/KoreaderSyncSettings.tsx
 msgid "Percentage Tolerance"
 msgstr "Percentage Tolerance"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Pick a character to show only their chapters. Pick them again to show all."
+msgstr "Pick a character to show only their chapters. Pick them again to show all."
 
 #: src/features/browse/sources/components/SourceCard.tsx
 msgid "Pin source"
@@ -3072,6 +3218,37 @@ msgstr "Pinned"
 #: src/features/source/browse/screens/SourceMangas.tsx
 msgid "Popular"
 msgstr "Popular"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+#: src/features/settings/screens/Settings.tsx
+msgid "PornhwaDB"
+msgstr "PornhwaDB"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "PornhwaDB and this feature are for adults only (18+)."
+msgstr "PornhwaDB and this feature are for adults only (18+)."
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "PornhwaDB can't be reached."
+msgstr "PornhwaDB can't be reached."
+
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+msgid "PornhwaDB can't be reached. Try again later."
+msgstr "PornhwaDB can't be reached. Try again later."
+
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "PornhwaDB can't take more requests right now. Try again in a few minutes."
+msgstr "PornhwaDB can't take more requests right now. Try again in a few minutes."
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "PornhwaDB options"
+msgstr "PornhwaDB options"
+
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "PornhwaDB rejected your API key. Check it in the settings."
+msgstr "PornhwaDB rejected your API key. Check it in the settings."
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Port"
@@ -3115,6 +3292,10 @@ msgstr "Previous page"
 #: src/features/reader/viewer/components/ReaderTransitionPage.tsx
 msgid "Previous:"
 msgstr "Previous:"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Privacy"
+msgstr "Privacy"
 
 #: src/features/reader/overlay/progress-bar/settings/components/ReaderSettingProgressBarPosition.tsx
 msgid "Progress bar position"
@@ -3206,6 +3387,7 @@ msgid "Red"
 msgstr "Red"
 
 #: src/features/app-updates/components/WebUIUpdateChecker.tsx
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Refresh"
 msgstr "Refresh"
 
@@ -3223,6 +3405,7 @@ msgstr "Remind later"
 
 #: src/base/components/settings/DateSetting.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "Remove"
 msgstr "Remove"
@@ -3249,6 +3432,10 @@ msgstr "Remove from the library"
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Remove manga from categories when removing them from the library"
 msgstr "Remove manga from categories when removing them from the library"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Remove match"
+msgstr "Remove match"
 
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Remove non library manga from categories"
@@ -3304,6 +3491,7 @@ msgstr "Resume"
 #: src/features/chapter/components/buttons/ChapterDownloadRetryButton.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Retry"
 msgstr "Retry"
 
@@ -3334,6 +3522,7 @@ msgid "Rosegold"
 msgstr "Rosegold"
 
 #: src/features/manga/components/details/MangaNotes.tsx
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 #: src/features/settings/screens/ImageProcessingSetting.tsx
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Save"
@@ -3356,9 +3545,17 @@ msgstr "Save dynamic color theme"
 msgid "Save search"
 msgstr "Save search"
 
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Saved on the server"
+msgstr "Saved on the server"
+
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Saved theme changes"
 msgstr "Saved theme changes"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Saved, but PornhwaDB couldn't be reached to check it. If nothing shows up later, add the key again."
+msgstr "Saved, but PornhwaDB couldn't be reached to check it. If nothing shows up later, add the key again."
 
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Saving theme changes…"
@@ -3372,6 +3569,14 @@ msgstr "Scale type"
 #: src/features/chapter/components/ChapterExcludeSanlatorsFilter.tsx
 msgid "Scanlator"
 msgstr "Scanlator"
+
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "Scenes ({totalSceneCount})"
+msgstr "Scenes ({totalSceneCount})"
+
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "Scenes with {characterName} ({sceneCount} of {totalSceneCount})"
+msgstr "Scenes with {characterName} ({sceneCount} of {totalSceneCount})"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Schema"
@@ -3400,6 +3605,7 @@ msgstr "Scroll forward"
 
 #: src/base/components/AppbarSearch.tsx
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 msgid "Search"
 msgstr "Search"
 
@@ -3436,12 +3642,17 @@ msgid "Search parameters ({0})"
 msgstr "Search parameters ({0})"
 
 #: src/features/migration/screens/MigrationSearch.tsx
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
 msgid "Search results"
 msgstr "Search results"
 
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Search results will include manga that do not match the current filters"
 msgstr "Search results will include manga that do not match the current filters"
+
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+msgid "Searching"
+msgstr "Searching"
 
 #: src/features/migration/Migration.constants.ts
 msgid "Searching…"
@@ -3581,6 +3792,22 @@ msgstr "Share"
 msgid "Show"
 msgstr "Show"
 
+#: src/features/pornhwadb/components/PornhwaDbChapterFilterBanner.tsx
+msgid "Show all"
+msgstr "Show all"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Show all {characterCount} characters"
+msgstr "Show all {characterCount} characters"
+
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "Show all {sceneCount} scenes"
+msgstr "Show all {sceneCount} scenes"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Show all chapters"
+msgstr "Show all chapters"
+
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Show all duplicated entries in your library"
 msgstr "Show all duplicated entries in your library"
@@ -3595,6 +3822,14 @@ msgstr "Show continue reading button"
 msgid "Show entry"
 msgstr "Show entry"
 
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Show fewer characters"
+msgstr "Show fewer characters"
+
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "Show fewer scenes"
+msgstr "Show fewer scenes"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Show icon in system tray"
 msgstr "Show icon in system tray"
@@ -3604,6 +3839,7 @@ msgid "Show in sources and extensions lists"
 msgstr "Show in sources and extensions lists"
 
 #: src/base/components/feedback/EmptyView.tsx
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
 #: src/features/tracker/components/cards/TrackerMangaCard.tsx
 msgid "Show less"
 msgstr "Show less"
@@ -3612,6 +3848,7 @@ msgstr "Show less"
 #: src/base/components/texts/TextPreview.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
 #: src/features/tracker/components/cards/TrackerMangaCard.tsx
 msgid "Show more"
 msgstr "Show more"
@@ -3648,6 +3885,10 @@ msgstr "Show the category selection dialog when adding a manga to the library"
 msgid "Show transition page"
 msgstr "Show transition page"
 
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "Showing a copy from {fetchedAt}."
+msgstr "Showing a copy from {fetchedAt}."
+
 #: src/features/settings/screens/ServerSettings.tsx
 #: src/features/settings/screens/WebUISettings.tsx
 msgid "Shows a dialog in case a new version is available"
@@ -3660,6 +3901,14 @@ msgstr "Shows a dialog in case the version got updated. This dialog will be show
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Shows a dialog in case the version of the server has changed"
 msgstr "Shows a dialog in case the version of the server has changed"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Shows the characters and scenes of a series from PornhwaDB on its series page."
+msgstr "Shows the characters and scenes of a series from PornhwaDB on its series page."
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Sign in to pornhwadb.com, or create an account there."
+msgstr "Sign in to pornhwadb.com, or create an account there."
 
 #: src/features/settings/Settings.constants.ts
 msgid "Simple Login"
@@ -3930,6 +4179,10 @@ msgstr "The \"Basic Authentication\" mode is deprecated and will be removed in t
 msgid "The address of the FlareSolverr server"
 msgstr "The address of the FlareSolverr server"
 
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "The API key was removed."
+msgstr "The API key was removed."
+
 #: src/features/settings/screens/ImagesSettings.tsx
 msgid "The cache of the client (browser, electron) should get cleared alongside it, otherwise, the client cache will keep getting used"
 msgstr "The cache of the client (browser, electron) should get cleared alongside it, otherwise, the client cache will keep getting used"
@@ -3945,6 +4198,10 @@ msgstr "The following sources are not installed:"
 #: src/features/backup/component/BackupValidationDialog.tsx
 msgid "The following trackers are not logged in:"
 msgstr "The following trackers are not logged in:"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "The key stays on the server. It is never shown or sent to the browser after you save it."
+msgstr "The key stays on the server. It is never shown or sent to the browser after you save it."
 
 #: src/features/settings/Settings.constants.ts
 msgid "The login will be handled by the client."
@@ -3990,6 +4247,10 @@ msgstr "The path to the directory on the server where local source files are sav
 msgid "The path to the electron installation on the server"
 msgstr "The path to the electron installation on the server"
 
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "The PornhwaDB match was removed"
+msgstr "The PornhwaDB match was removed"
+
 #: src/features/reader/services/ReaderControls.ts
 msgid "The previous chapter has a different scanlator than the current one.\n"
 "Previous: {nextScanlator}\n"
@@ -3998,6 +4259,10 @@ msgstr "The previous chapter has a different scanlator than the current one.\n"
 "Previous: {nextScanlator}\n"
 "Current: {currentScanlator}"
 
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+msgid "The search failed: {message}"
+msgstr "The search failed: {message}"
+
 #: src/base/Base.constants.ts
 msgid "The server is taking too long to respond. Please try again."
 msgstr "The server is taking too long to respond. Please try again."
@@ -4005,6 +4270,10 @@ msgstr "The server is taking too long to respond. Please try again."
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "The theme name must be unique and has a limit of 16 characters"
 msgstr "The theme name must be unique and has a limit of 16 characters"
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "The title of every series you open is sent to pornhwadb.com to find its match."
+msgstr "The title of every series you open is sent to pornhwadb.com to find its match."
 
 #: src/features/reader/settings/general/components/ReaderSettingBackgroundColor.tsx
 #: src/features/settings/screens/Appearance.tsx
@@ -4044,9 +4313,17 @@ msgstr "This icon will be shown on the system that is running the server"
 msgid "This is the latest version"
 msgstr "This is the latest version"
 
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "This key didn't work and wasn't saved. Copy it again and check that all permissions are ticked."
+msgstr "This key didn't work and wasn't saved. Copy it again and check that all permissions are ticked."
+
 #: src/features/settings/Settings.constants.ts
 msgid "This mode is deprecated and will be removed in the future"
 msgstr "This mode is deprecated and will be removed in the future"
+
+#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+msgid "This series wasn't matched with a series on PornhwaDB."
+msgstr "This series wasn't matched with a series on PornhwaDB."
 
 #: src/features/source/browse/components/SourceOptions.tsx
 msgid "This will delete the saved search \"{savedSearch}\""
@@ -4059,6 +4336,10 @@ msgstr "This will remove the tracking locally."
 #: src/features/reader/settings/behaviour/components/ReaderSettingScrollAmount.tsx
 msgid "Tiny"
 msgstr "Tiny"
+
+#: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
+msgid "Title"
+msgstr "Title"
 
 #: src/base/utils/DateHelper.ts
 msgid "Today"
@@ -4170,6 +4451,7 @@ msgstr "Unable to load client settings"
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 #: src/features/migration/screens/MigrationSelectMangas.tsx
 #: src/features/migration/screens/MigrationSelectSource.tsx
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 #: src/features/reader/screens/Reader.tsx
 #: src/features/reader/settings/screens/GlobalReaderSettings.tsx
 #: src/features/reader/viewer/ReaderChapterViewer.tsx

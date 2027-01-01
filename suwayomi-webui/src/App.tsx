@@ -104,6 +104,11 @@ const { GlobalReaderSettings } = loadable(
 const { More } = loadable(() => import('@/features/settings/screens/More.tsx'), lazyLoadFallback);
 const { Reader } = loadable(() => import('@/features/reader/screens/Reader.tsx'), lazyLoadFallback);
 const { HistorySettings } = loadable(() => import('@/features/history/screens/HistorySettings.tsx'), lazyLoadFallback);
+// Duskreader
+const { PornhwaDbSettings } = loadable(
+    () => import('@/features/pornhwadb/screens/PornhwaDbSettings.tsx'),
+    lazyLoadFallback,
+);
 const { ExtensionStores } = loadable(
     () => import('@/features/extension/store/screens/ExtensionStores.tsx'),
     lazyLoadFallback,
@@ -289,6 +294,8 @@ const MainApp = () => {
                             <Route path={AppRoutes.settings.children.device.match} element={<DeviceSetting />} />
                             <Route path={AppRoutes.settings.children.tracking.match} element={<TrackingSettings />} />
                             <Route path={AppRoutes.settings.children.appearance.match} element={<Appearance />} />
+                            {/* Duskreader */}
+                            <Route path={AppRoutes.settings.children.pornhwaDb.match} element={<PornhwaDbSettings />} />
                         </Route>
 
                         {/* Manga Routes */}

@@ -29,12 +29,15 @@ import kotlin.time.Duration.Companion.seconds
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PornhwaDbClientTest {
     private val server = FakePornhwaDbServer()
-    private val client = PornhwaDbClient(PornhwaDbClient.newHttpClient()) { server.baseUrl }
+    private var now = 1_000_000L
+    private val rateGate = PornhwaDbRateGate { now }
+    private val client = PornhwaDbClient(PornhwaDbClient.newHttpClient(), rateGate) { server.baseUrl }
     private val key = FakePornhwaDbServer.VALID_KEY
 
     @AfterEach
     fun resetServer() {
         server.reset()
+        rateGate.clear()
     }
 
     @AfterAll
@@ -71,16 +74,76 @@ class PornhwaDbClientTest {
             assertEquals("https://images.example/1001.svg", details.characters[0].image)
             assertNull(details.characters[1].image)
             assertNull(details.characters[1].description, "a blank description is left out")
-            assertEquals(listOf(1.0, 3.0, 7.5), details.scenes.map { it.chapterStart })
+            assertEquals(listOf(1.0, 3.0, 7.5, 8.0, 10.0), details.scenes.map { it.chapterStart })
+            assertEquals(listOf(2001L, 2002L, 2003L, 2004L, 2005L), details.scenes.map { it.id })
             assertEquals(5.0, details.scenes[1].chapterEnd)
             assertEquals(emptyList(), details.scenes[1].tags)
             assertEquals(emptyList(), details.scenes[1].characterIds)
             assertEquals(listOf(1001L, 1003L), details.scenes[0].characterIds)
-
-            val request = server.requests.single()
-            assertEquals("/api/v1/pornhwa/101", request.path)
-            assertEquals("includes=characters,chapters", request.query)
         }
+
+    @Test
+    fun detailsAskForCharactersAndScenesThenReadTheRestPageByPage() =
+        runBlocking {
+            client.getDetails(key, 101)
+
+            val detailRequest = server.requests.first()
+            assertEquals("/api/v1/pornhwa/101", detailRequest.path)
+            assertEquals(
+                mapOf("includes[]" to listOf("characters", "chapters")),
+                FakePornhwaDbServer.parameters(detailRequest.query),
+            )
+            // 5 scenes in pages of 2: three pages, and no more once hasMore is false.
+            val pageRequests = server.requests.drop(1)
+            assertTrue(pageRequests.all { it.path == "/api/v1/pornhwa/101/chapters" && it.apiKey == key })
+            assertEquals(
+                listOf("1", "2", "3"),
+                pageRequests.map { FakePornhwaDbServer.parameters(it.query)["page"]!!.single() },
+            )
+            assertTrue(pageRequests.all { FakePornhwaDbServer.parameters(it.query)["limit"] == listOf("100") })
+        }
+
+    @Test
+    fun allScenesIncludedNeedNoMorePages() =
+        runBlocking {
+            client.getDetails(key, 102)
+            assertEquals(listOf("/api/v1/pornhwa/102"), server.requests.map { it.path })
+        }
+
+    @Test
+    fun scenesIncludedAndOnPagesAreNotRepeated() =
+        runBlocking {
+            // Every page repeats the same scenes, and the last page is empty.
+            server.handler = { request ->
+                if (request.path.endsWith("/chapters")) {
+                    val page = FakePornhwaDbServer.parameters(request.query)["page"]!!.single().toInt()
+                    if (page <= 2) {
+                        FakePornhwaDbServer.Reply(200, FakePornhwaDbServer.scenePage(1))
+                    } else {
+                        FakePornhwaDbServer.Reply(200, """{"data":[],"pagination":{"page":$page,"hasMore":true}}""")
+                    }
+                } else {
+                    FakePornhwaDbServer.catalogue(request)
+                }
+            }
+
+            val details = client.getDetails(key, 101)
+
+            assertEquals(listOf(2001L, 2002L, 2003L), details.scenes.map { it.id })
+            assertEquals(4, server.requests.size, "reading stops at an empty page")
+        }
+
+    @Test
+    fun aFailedPageOfScenesFailsTheDetails() {
+        server.handler = { request ->
+            if (request.path.endsWith("/chapters")) {
+                FakePornhwaDbServer.Reply(503, FakePornhwaDbServer.error("INTERNAL_ERROR"))
+            } else {
+                FakePornhwaDbServer.catalogue(request)
+            }
+        }
+        assertFailsWith<PornhwaDbException.Offline> { runBlocking { client.getDetails(key, 101) } }
+    }
 
     @Test
     fun detailsWithoutCharactersOrScenes() =
@@ -98,10 +161,10 @@ class PornhwaDbClientTest {
         }
 
     @Test
-    fun checkingAKeyAsksForTheSeriesAndTrackingLists() =
+    fun checkingAKeyAsksOnlyForTheCatalogue() =
         runBlocking {
             client.checkApiKey(key)
-            assertEquals(listOf("/api/v1/pornhwa", "/api/v1/me/tracking"), server.requests.map { it.path })
+            assertEquals(listOf("/api/v1/pornhwa"), server.requests.map { it.path })
             assertTrue(server.requests.all { it.query == "limit=1" && it.apiKey == key })
         }
 
@@ -114,6 +177,35 @@ class PornhwaDbClientTest {
     fun forbiddenCountsAsRejected() {
         server.handler = { FakePornhwaDbServer.Reply(403, "{}") }
         assertFailsWith<PornhwaDbException.KeyRejected> { runBlocking { client.search(key, "Harbor") } }
+    }
+
+    @Test
+    fun aKeyWithoutCatalogueAccessIsRejectedWithItsCode() {
+        server.handler = {
+            FakePornhwaDbServer.Reply(
+                403,
+                FakePornhwaDbServer.error("INSUFFICIENT_SCOPE", "Missing scope", ""","details":{"requiredScope":"catalogue:read"}"""),
+            )
+        }
+        val e = assertFailsWith<PornhwaDbException.KeyRejected> { runBlocking { client.checkApiKey(key) } }
+        assertEquals("INSUFFICIENT_SCOPE", e.code)
+    }
+
+    @Test
+    fun errorCodesThatDontLookLikeCodesAreDropped() {
+        server.handler = { FakePornhwaDbServer.Reply(401, FakePornhwaDbServer.error("not a code: $key")) }
+        val e = assertFailsWith<PornhwaDbException.KeyRejected> { runBlocking { client.checkApiKey(key) } }
+        assertNull(e.code)
+        assertFalse(e.message!!.contains(key))
+    }
+
+    @Test
+    fun serverErrorsNameTheCodeAndRequest() {
+        server.handler = { FakePornhwaDbServer.Reply(500, FakePornhwaDbServer.error("INTERNAL_ERROR")) }
+        val e = assertFailsWith<PornhwaDbException.Offline> { runBlocking { client.search(key, "Harbor") } }
+        assertTrue(e.message!!.contains("HTTP 500"))
+        assertTrue(e.message!!.contains("INTERNAL_ERROR"))
+        assertTrue(e.message!!.contains("00000000-0000-4000-8000-000000000000"))
     }
 
     @Test
@@ -135,6 +227,61 @@ class PornhwaDbClientTest {
     fun tooManyRequestsWithoutARetryTimeWaitsAMinute() {
         server.handler = { FakePornhwaDbServer.Reply(429, "{}") }
         val e = assertFailsWith<PornhwaDbException.RateLimited> { runBlocking { client.getDetails(key, 101) } }
+        assertEquals(1.minutes, e.retryAfter)
+    }
+
+    @Test
+    fun tooManyRequestsCanGiveTheRetryTimeInTheBody() {
+        server.handler = {
+            FakePornhwaDbServer.Reply(429, FakePornhwaDbServer.error("RATE_LIMITED", "Rate limit exceeded", ""","retryAfter":45"""))
+        }
+        val e = assertFailsWith<PornhwaDbException.RateLimited> { runBlocking { client.search(key, "Harbor") } }
+        assertEquals(45.seconds, e.retryAfter)
+    }
+
+    @Test
+    fun afterTooManyRequestsNothingIsSentUntilTheRetryTime() {
+        server.handler = { FakePornhwaDbServer.Reply(429, "{}", mapOf("Retry-After" to "30")) }
+        assertFailsWith<PornhwaDbException.RateLimited> { runBlocking { client.search(key, "Harbor") } }
+        server.handler = FakePornhwaDbServer::catalogue
+
+        now += 10_000
+        val e = assertFailsWith<PornhwaDbException.RateLimited> { runBlocking { client.search(key, "Harbor") } }
+        assertEquals(20.seconds, e.retryAfter)
+        assertEquals(1, server.requests.size, "no request is sent while waiting")
+
+        now += 20_000
+        runBlocking { client.search(key, "Harbor") }
+        assertEquals(2, server.requests.size)
+    }
+
+    @Test
+    fun whenNoRequestsAreLeftThisMinuteNothingIsSentUntilItEnds() {
+        server.handler = { request ->
+            FakePornhwaDbServer.catalogue(request).copy(
+                headers =
+                    mapOf(
+                        "X-RateLimit-Limit" to "100",
+                        "X-RateLimit-Remaining" to "0",
+                        "X-RateLimit-Reset" to ((now + 15_000) / 1000).toString(),
+                    ),
+            )
+        }
+        runBlocking { client.search(key, "Harbor") }
+        val e = assertFailsWith<PornhwaDbException.RateLimited> { runBlocking { client.search(key, "Harbor") } }
+        assertEquals(15.seconds, e.retryAfter)
+        assertEquals(1, server.requests.size)
+    }
+
+    @Test
+    fun aResetTimeFarAwayWaitsAtMostAMinute() {
+        server.handler = { request ->
+            FakePornhwaDbServer.catalogue(request).copy(
+                headers = mapOf("X-RateLimit-Remaining" to "0", "X-RateLimit-Reset" to ((now / 1000) + 3600).toString()),
+            )
+        }
+        runBlocking { client.search(key, "Harbor") }
+        val e = assertFailsWith<PornhwaDbException.RateLimited> { runBlocking { client.search(key, "Harbor") } }
         assertEquals(1.minutes, e.retryAfter)
     }
 

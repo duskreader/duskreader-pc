@@ -48,6 +48,12 @@ import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
 import { useElementSize } from '@mantine/hooks';
 import { VirtuosoUtil } from '@/lib/virtuoso/Virtuoso.util.tsx';
 import { Notifications } from '@/base/notification/Notifications.ts';
+// Duskreader
+import {
+    applyPornhwaDbCharacterFilter,
+    usePornhwaDbCharacterFilter,
+} from '@/features/pornhwadb/PornhwaDbCharacterFilter.ts';
+import { PornhwaDbChapterFilterBanner } from '@/features/pornhwadb/components/PornhwaDbChapterFilterBanner.tsx';
 
 type ChapterListHeaderProps = {
     scrollbarWidth: number;
@@ -139,7 +145,12 @@ export const ChapterList = ({
     );
     const chapters = chaptersData?.chapters.nodes ?? STABLE_EMPTY_ARRAY;
 
-    const visibleChapters = useMemo(() => filterAndSortChapters(chapters, options), [chapters, options]);
+    // Duskreader: while a PornhwaDB character is picked on the series page, only their chapters are shown
+    const pornhwaDbCharacterFilter = usePornhwaDbCharacterFilter(manga.id);
+    const visibleChapters = useMemo(
+        () => applyPornhwaDbCharacterFilter(filterAndSortChapters(chapters, options), pornhwaDbCharacterFilter),
+        [chapters, options, pornhwaDbCharacterFilter],
+    );
     const visibleChapterIds = useMemo(() => Chapters.getIds(visibleChapters), [visibleChapters]);
     const missingChapterCount = useMemo(() => Chapters.getMissingCount(visibleChapters), [visibleChapters]);
 
@@ -207,6 +218,8 @@ export const ChapterList = ({
                                 })}
                             </Typography>
                         )}
+                        {/* Duskreader */}
+                        <PornhwaDbChapterFilterBanner mangaId={manga.id} chapterCount={visibleChapters.length} />
                     </Stack>
 
                     <Stack direction="row">

@@ -46,6 +46,7 @@ class PornhwaDbGraphQLTest : GraphQLTest() {
     @AfterEach
     fun cleanUp() {
         server.reset()
+        PornhwaDbClient.sharedRateGate.clear()
         PornhwaDbApiKeyStore.remove()
         transaction { PornhwaDbMatchTable.deleteAll() }
         clearTables(MangaTable)
@@ -154,7 +155,7 @@ class PornhwaDbGraphQLTest : GraphQLTest() {
             ),
             response.dataPath("pornhwaDbSeries", "details", "characters", "0"),
         )
-        assertEquals(listOf(1.0, 3.0, 7.5), (details["scenes"] as List<*>).map { (it as Map<*, *>)["chapterStart"] })
+        assertEquals(listOf(1.0, 3.0, 7.5, 8.0, 10.0), (details["scenes"] as List<*>).map { (it as Map<*, *>)["chapterStart"] })
         assertEquals(
             mapOf(
                 "id" to "2001",

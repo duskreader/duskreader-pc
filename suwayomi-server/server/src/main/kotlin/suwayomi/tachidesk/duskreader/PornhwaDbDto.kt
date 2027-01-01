@@ -7,13 +7,38 @@
 
 package suwayomi.tachidesk.duskreader
 
-// Adapted from Duskreader for Android (mihon.data.pornhwadb.PornhwaDbDto).
+// Adapted from Duskreader for Android (mihon.data.pornhwadb.PornhwaDbDto), and checked against the shapes PornhwaDB's
+// API reference (v1.4.0) documents. Unknown fields are ignored, so new ones don't break reading.
 
 import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class PornhwaDbResponse<T>(
     val data: T,
+)
+
+/** A page of a list, such as a series' scenes. */
+@Serializable
+internal data class PornhwaDbPageResponse<T>(
+    val data: List<T>,
+    val pagination: PaginationDto? = null,
+)
+
+@Serializable
+internal data class PaginationDto(
+    val page: Int? = null,
+    val totalPages: Int? = null,
+    /** Whether another page can be asked for. It is false at the last page and at the API's page limit. */
+    val hasMore: Boolean = false,
+)
+
+/** The body of every error answer: a message, a code such as INVALID_API_KEY, and the request's id. */
+@Serializable
+internal data class ErrorDto(
+    val code: String? = null,
+    val requestId: String? = null,
+    /** Seconds to wait, on 429 answers. */
+    val retryAfter: Long? = null,
 )
 
 @Serializable
@@ -42,6 +67,14 @@ internal data class SeriesDto(
     val title: String,
     val characters: List<CharacterDto>? = null,
     val chapters: List<SceneDto>? = null,
+    /** Present when scenes were asked for. When fewer than all of them are included, the rest are read page by page. */
+    val chaptersPagination: ChaptersPaginationDto? = null,
+)
+
+@Serializable
+internal data class ChaptersPaginationDto(
+    val total: Int? = null,
+    val included: Int? = null,
 )
 
 @Serializable
@@ -49,10 +82,12 @@ internal data class CharacterDto(
     val id: Long,
     val name: String,
     val image: String? = null,
+    /** "Main", "Supporting" or null. Shown as given, so a new role needs no change here. */
     val role: String? = null,
     val description: String? = null,
 )
 
+/** The API calls these chapters. Chapter numbers are documented as whole numbers, but decimals are accepted too. */
 @Serializable
 internal data class SceneDto(
     val id: Long,
@@ -60,5 +95,6 @@ internal data class SceneDto(
     val chapterEnd: Double? = null,
     val description: String? = null,
     val tags: List<String>? = null,
+    /** Full character objects; only their ids are needed. */
     val characters: List<IdDto>? = null,
 )

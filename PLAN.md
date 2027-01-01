@@ -51,7 +51,12 @@ To keep these pulls easy, our code stays apart from theirs:
   sharing the most words with the title come first.
 - **Cache**: details (characters and scenes) are stored per series in our own table and used for
   7 days. When PornhwaDB can't be reached, the stored copy is shown with a note.
-- **Rate limit**: at most 90 requests a minute, under PornhwaDB's 100.
+- **API**: written against PornhwaDB's API reference (v1.4.0), which isn't copied into this repository. A key is
+  checked with one catalogue request, so it needs only the `catalogue:read` permission. Details are asked for with
+  `includes[]=characters&includes[]=chapters`; when `chaptersPagination` says not all scenes were included, the rest
+  are read from `/pornhwa/{id}/chapters` in pages of 100.
+- **Rate limit**: at most 90 requests a minute, under PornhwaDB's default of 100 per key. After a 429 answer, or when
+  `X-RateLimit-Remaining` reaches 0, nothing is sent until `Retry-After` or the end of the minute.
 - **Base address**: `https://pornhwadb.com`, which development and tests change with the
   `duskreader.pornhwadb.baseUrl` Java property (or `DUSKREADER_PORNHWADB_BASE_URL`) to point
   at the stand-in server.
