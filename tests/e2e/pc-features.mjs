@@ -20,6 +20,7 @@ export async function runPcFeatureChecks(t, ctx) {
   await ctx.setApiKey(STANDIN_KEY);
   await brandingChecks(t, ctx);
   await sceneReaderChecks(t, ctx);
+  await characterLineChecks(t, ctx);
 }
 
 /** The chapters of an entry as the server has them. */
@@ -163,5 +164,95 @@ async function sceneReaderChecks(t, ctx) {
       'chapter 1 of Paper Cranes has no link',
     );
     await closePage(dark);
+  });
+}
+
+// --- 3. Coloured character lines in the chapter list -------------------------------------------------------------
+
+async function characterLineChecks(t, ctx) {
+  const { check, expect, expectEqual, openPage, closePage, shot, assertNoHorizontalOverflow } = t;
+  const { ids, openSeries, chapterHeading } = ctx;
+  console.log('Character lines');
+  const moonlit = ids['Moonlit Workshop'];
+  const lines = (page) => page.getByRole('img', { name: /^Characters with scenes here:/ });
+  const linesOf = (page, label) => page.getByRole('img', { name: `Characters with scenes here: ${label}` });
+  const tall = { width: 1440, height: 2000 };
+
+  await check('the chapter list shows a line for each character with a scene in that chapter', async () => {
+    const page = await openPage({ viewport: tall });
+    await openSeries(page, moonlit);
+    await linesOf(page, 'Chapter 1: Mira Vale, Tobin Ash').waitFor();
+    await linesOf(page, 'Chapters 3–5: Mira Vale, Tobin Ash, Elda Finch').first().waitFor();
+    // chapters 3, 4 and 5 are one scene, so three rows carry its lines
+    expectEqual(await linesOf(page, 'Chapters 3–5: Mira Vale, Tobin Ash, Elda Finch').count(), 3, 'rows of chapters 3–5');
+    // chapters 2, 6… without a scene have no lines: 21 chapters, 13 of them in a scene
+    expectEqual(await lines(page).count(), 13, 'rows with lines');
+    // one bar per character in chapter 4's row
+    const bars = await linesOf(page, 'Chapters 3–5: Mira Vale, Tobin Ash, Elda Finch')
+      .nth(1)
+      .evaluate((element) => element.children.length);
+    expectEqual(bars, 3, 'bars next to chapter 4');
+    // the lines of a scene over several chapters run on through the space between the cards
+    const [top, middle] = await Promise.all(
+      [0, 1].map((n) =>
+        linesOf(page, 'Chapters 3–5: Mira Vale, Tobin Ash, Elda Finch')
+          .nth(n)
+          .evaluate((element) => {
+            const bar = element.children[0].getBoundingClientRect();
+            return { top: bar.top, bottom: bar.bottom };
+          }),
+      ),
+    );
+    expect(Math.abs(top.bottom - middle.top) <= 1, `a gap of ${middle.top - top.bottom}px between the rows of one scene`);
+    await chapterHeading(page).scrollIntoViewIfNeeded();
+    await shot(page, '44-character-lines-light-desktop');
+    await closePage(page);
+  });
+
+  await check('hovering over the lines shows the names with their colours', async () => {
+    const page = await openPage({ viewport: tall, colorScheme: 'dark' });
+    await openSeries(page, moonlit);
+    await linesOf(page, 'Chapter 10: Tobin Ash, Elda Finch, Rowan Pike').hover();
+    const tooltip = page.getByRole('tooltip');
+    await tooltip.waitFor();
+    const text = await tooltip.innerText();
+    for (const part of ['Chapter 10', 'Tobin Ash', 'Elda Finch', 'Rowan Pike']) {
+      expect(text.includes(part), `the tooltip has no "${part}": ${text}`);
+    }
+    const dots = await tooltip.locator('[aria-hidden="true"]').evaluateAll((elements) =>
+      elements.map((element) => getComputedStyle(element).backgroundColor),
+    );
+    expectEqual(new Set(dots).size, 3, 'different colours of the three characters');
+    await shot(page, '45-character-lines-hover-dark-desktop');
+    await closePage(page);
+  });
+
+  await check('keyboard: Tab reaches the lines and focus shows the names (small window)', async () => {
+    const page = await openPage({ viewport: SMALL });
+    await openSeries(page, moonlit);
+    const target = linesOf(page, 'Chapter 20: Mira Vale, Tobin Ash, Elda Finch, Rowan Pike');
+    // the list starts with chapter 20; Tab from the chapter list's heading area until its lines have the focus
+    await chapterHeading(page).scrollIntoViewIfNeeded();
+    await page.locator('body').focus();
+    let reached = false;
+    for (let i = 0; i < 80 && !reached; i += 1) {
+      await page.keyboard.press('Tab');
+      reached = await target.evaluate((element) => element === document.activeElement).catch(() => false);
+    }
+    expect(reached, 'Tab never reached the lines of chapter 20');
+    await page.getByRole('tooltip').filter({ hasText: 'Rowan Pike' }).waitFor();
+    await assertNoHorizontalOverflow(page, 'the chapter list with lines');
+    await shot(page, '46-character-lines-focus-light-small');
+    await closePage(page);
+  });
+
+  await check('series without scenes, or without a match, have no lines', async () => {
+    const page = await openPage();
+    for (const title of ['Lantern Street', 'Quiet Garden', 'Unknown Title', 'Paper Cranes']) {
+      await openSeries(page, ids[title]);
+      await page.waitForTimeout(300);
+      expectEqual(await lines(page).count(), 0, `rows with lines on ${title}`);
+    }
+    await closePage(page);
   });
 }

@@ -918,6 +918,7 @@ msgstr "Channel"
 msgid "Chapter"
 msgstr "Chapter"
 
+#: src/features/duskreader/characterlines/CharacterLinesColumn.tsx
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "Chapter {chapters}"
 msgstr "Chapter {chapters}"
@@ -950,6 +951,7 @@ msgstr "Chapter transition warning"
 msgid "Chapters"
 msgstr "Chapters"
 
+#: src/features/duskreader/characterlines/CharacterLinesColumn.tsx
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "Chapters {chapters}"
 msgstr "Chapters {chapters}"
@@ -957,6 +959,10 @@ msgstr "Chapters {chapters}"
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Characters ({characterCount})"
 msgstr "Characters ({characterCount})"
+
+#: src/features/duskreader/characterlines/CharacterLinesColumn.tsx
+msgid "Characters with scenes here: {description}"
+msgstr "Characters with scenes here: {description}"
 
 #: src/features/library/screens/LibraryDuplicates.tsx
 msgid "Check description"

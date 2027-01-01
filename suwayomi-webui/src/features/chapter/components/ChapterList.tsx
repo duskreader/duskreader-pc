@@ -54,6 +54,7 @@ import {
     usePornhwaDbCharacterFilter,
 } from '@/features/pornhwadb/PornhwaDbCharacterFilter.ts';
 import { PornhwaDbChapterFilterBanner } from '@/features/pornhwadb/components/PornhwaDbChapterFilterBanner.tsx';
+import { useCharacterLines } from '@/features/duskreader/characterlines/useCharacterLines.ts'; // Duskreader
 
 type ChapterListHeaderProps = {
     scrollbarWidth: number;
@@ -155,6 +156,13 @@ export const ChapterList = ({
     const visibleChapterIds = useMemo(() => Chapters.getIds(visibleChapters), [visibleChapters]);
     // Duskreader: chapters hidden by the character filter aren't missing, so count the gaps of the whole list
     const missingChapterCount = useMemo(() => Chapters.getMissingCount(sortedChapters), [sortedChapters]);
+    // Duskreader: the coloured lines of the characters with scenes in each chapter
+    const hasMissingChaptersGap = useCallback(
+        (index: number) =>
+            !pornhwaDbCharacterFilter && Chapters.getGapToPrevious(index, options.reverse, visibleChapters) > 0,
+        [pornhwaDbCharacterFilter, options.reverse, visibleChapters],
+    );
+    const characterLines = useCharacterLines(manga.id, visibleChapters, hasMissingChaptersGap, options.reverse);
 
     const noChaptersFound = chapters.length === 0;
     const noChaptersMatchingFilter = !noChaptersFound && visibleChapters.length === 0;
@@ -269,6 +277,7 @@ export const ChapterList = ({
                             onSelect={onSelect}
                             // Duskreader: no "missing chapters" separators between the chapters of a character
                             showMissingChaptersGap={!pornhwaDbCharacterFilter}
+                            characterLines={characterLines} // Duskreader
                         />
                     )}
                     useWindowScroll={isMobileWidth}

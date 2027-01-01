@@ -14,7 +14,8 @@ Choices made while building the first version, so they can be changed later on p
      `ChapterList.tsx`, `ChapterListCard.tsx`, `.oxlintrc.jsonc` (accept our licence header in
      our folder), and the English strings in `src/i18n/locales/en.po`
    - added on `pc-features`: server `SystemTray.kt`; web `index.html`, the icons and
-     `site.webmanifest` in `public/`, `NavbarContext.tsx`, `SplashScreen.tsx`, `About.tsx`
+     `site.webmanifest` in `public/`, `NavbarContext.tsx`, `SplashScreen.tsx`, `About.tsx`, and
+     more lines in `ChapterList.tsx` and `ChapterListCard.tsx`
 3. **Work happens on the branch `first-version`**, never on `main`.
 
 ## Server
@@ -136,3 +137,20 @@ Choices made while building the first version, so they can be changed later on p
     user stopped in that chapter.
 38. **The section reads the chapters with the chapter list's own query**, which Apollo shares, so
     no extra request is sent.
+
+### 3. Character lines
+
+39. **The layout and colours are the Android app's** (`SceneSegment`, `SceneLines`): scenes that
+    share a chapter get lanes next to each other and keep them through all their chapters, the same
+    12 colours in the order PornhwaDB lists the characters, darkened by 12 % in light mode. Lines
+    run on through the space between two cards and through a "Missing chapters" separator when the
+    scene goes on on both sides.
+40. **The lines sit left of the chapter cards**, in a column as wide as the busiest row needs (at
+    most 64 px), so all cards stay lined up. Series without matched scenes look as in Suwayomi.
+41. **The names show on hover and keyboard focus** in a tooltip with a coloured dot for each
+    character; a click toggles it, for touch screens. Each row with lines is one Tab stop, named
+    "Characters with scenes here: Chapter 3: …" for screen readers. The Android app's "tap for the
+    scene" sheet isn't copied, because the scenes are listed right next to the chapter list.
+42. **Hooked in with two small changes**: `ChapterList.tsx` works out the lines for the chapters it
+    shows (also while a character is picked), and `ChapterListCard.tsx` puts each card and
+    separator next to its lines.

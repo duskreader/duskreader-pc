@@ -13,6 +13,8 @@ import { ChapterCard } from '@/features/chapter/components/cards/ChapterCard.tsx
 import { Chapters } from '@/features/chapter/services/Chapters.ts';
 import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { MissingChaptersInfoSeparator } from '@/features/chapter/components/MissingChaptersInfoSeparator.tsx';
+import { CharacterLinesRow } from '@/features/duskreader/characterlines/CharacterLinesRow.tsx'; // Duskreader
+import type { CharacterLines } from '@/features/duskreader/characterlines/useCharacterLines.ts'; // Duskreader
 
 type ChapterCardProps = ComponentProps<typeof ChapterCard>;
 
@@ -21,6 +23,7 @@ export const ChapterListCard = ({
     isSortDesc,
     chapters,
     showMissingChaptersGap = true, // Duskreader
+    characterLines, // Duskreader
     ...chapterCardProps
 }: Omit<ChapterCardProps, 'chapter'> & {
     index: number;
@@ -28,6 +31,8 @@ export const ChapterListCard = ({
     chapters: ChapterCardProps['chapter'][];
     /** Duskreader: off while the chapter list only shows the chapters of a PornhwaDB character */
     showMissingChaptersGap?: boolean;
+    /** Duskreader: the coloured lines of the PornhwaDB characters with scenes in each chapter */
+    characterLines?: CharacterLines | null;
 }) => {
     const missingChaptersGap = useMemo(
         () => Chapters.getGapToPrevious(index, isSortDesc, chapters),
@@ -37,8 +42,19 @@ export const ChapterListCard = ({
 
     return (
         <Stack sx={applyStyles(!isSortDesc, { flexDirection: 'column-reverse' })}>
-            <ChapterCard {...chapterCardProps} chapter={chapters[index]} />
-            {areChaptersMissing && <MissingChaptersInfoSeparator missingChaptersGap={missingChaptersGap} />}
+            {/* Duskreader: CharacterLinesRow adds the character lines next to the card and the separator */}
+            <CharacterLinesRow
+                lines={characterLines}
+                segments={characterLines?.getChapterSegments(chapters[index].id)}
+                topInset={8}
+            >
+                <ChapterCard {...chapterCardProps} chapter={chapters[index]} />
+            </CharacterLinesRow>
+            {areChaptersMissing && (
+                <CharacterLinesRow lines={characterLines} segments={characterLines?.getGapSegments(chapters[index].id)}>
+                    <MissingChaptersInfoSeparator missingChaptersGap={missingChaptersGap} />
+                </CharacterLinesRow>
+            )}
         </Stack>
     );
 };
