@@ -10,6 +10,7 @@
 import { mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { runPcFeatureChecks } from './pc-features.mjs';
 import {
   addLocalMangaToLibrary,
   config,
@@ -202,16 +203,10 @@ function expectedChaptersFor(scenes, characterId) {
     .sort((a, b) => chapterNumber(b) - chapterNumber(a)); // the chapter list shows the newest first
 }
 
-// --- The test --------------------------------------------------------------------------------------------------
+// --- The first version's checks: settings, series page, matching and error states --------------------------------
 
-async function run() {
-  console.log('Starting the stand-in and the server…');
-  const env = await startEnvironment();
-  console.log(`Data folder: ${env.dataDir}`);
-  const ids = await addLocalMangaToLibrary();
+async function firstVersionChecks(ids) {
   const moonlit = ids['Moonlit Workshop'];
-
-  browser = await chromium.launch({ executablePath: config.chromePath, headless: true, args: CHROME_ARGS });
 
   console.log('No API key');
   await check('settings without a key show the guide (light, desktop)', async () => {
@@ -711,6 +706,29 @@ async function run() {
     await shot(page, '33-settings-list-light-desktop');
     await closePage(page);
   });
+
+}
+
+// --- The test --------------------------------------------------------------------------------------------------
+
+async function run() {
+  console.log('Starting the stand-in and the server…');
+  const env = await startEnvironment();
+  console.log(`Data folder: ${env.dataDir}`);
+  const ids = await addLocalMangaToLibrary();
+
+  browser = await chromium.launch({ executablePath: config.chromePath, headless: true, args: CHROME_ARGS });
+
+  const groups = new Set((process.env.DR_E2E_ONLY || 'first,pc').split(',').map((group) => group.trim()));
+  if (groups.has('first')) {
+    await firstVersionChecks(ids);
+  }
+  if (groups.has('pc')) {
+    await runPcFeatureChecks(
+      { check, expect, expectEqual, openPage, closePage, shot, scrollToTop, assertNoHorizontalOverflow, section },
+      { ids, chapterHeading, chapterCount, visibleChapterNames, openSeries, setApiKey, env },
+    );
+  }
 
   await browser.close();
   browser = undefined;

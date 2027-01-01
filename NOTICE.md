@@ -18,6 +18,12 @@ header with "Contributors to the Duskreader project".
   Android app [Duskreader](https://github.com/duskreader/duskreader) (itself a fork of
   [Mihon](https://github.com/mihonapp/mihon), Apache License 2.0): `SeriesTitles.kt`,
   `SearchSeries.kt`, `SyncSeriesDetails.kt`, `SetApiKey.kt` and `PornhwaDbServiceImpl.kt`.
+- Duskreader's icon (`suwayomi-webui/public/` icons, `suwayomi-webui/src/features/duskreader/branding/duskreader-icon.png`
+  and `suwayomi-server/server/src/main/resources/duskreader/icon.png`) is `docs/icon.png` of the Android app, under
+  the Apache License 2.0.
+- Files under `src/features/duskreader/` and `.../tachidesk/duskreader/` that are adapted from the Android app say so
+  at the top, with its copyright holders (Javier Tomás, the Mihon Open Source Project and the Duskreader contributors)
+  and its licence, the Apache License 2.0.
 - The PornhwaDB client follows PornhwaDB's public API reference (v1.4.0). The reference itself is
   not included here.
 

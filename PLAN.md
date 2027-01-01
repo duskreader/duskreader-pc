@@ -26,7 +26,7 @@ To keep these pulls easy, our code stays apart from theirs:
 
 - New code goes in new files and folders that Suwayomi doesn't have:
   - server: `suwayomi-server/server/src/main/kotlin/suwayomi/tachidesk/duskreader/`
-  - web interface: `suwayomi-webui/src/features/pornhwadb/`
+  - web interface: `suwayomi-webui/src/features/pornhwadb/` and `suwayomi-webui/src/features/duskreader/`
 - Changes to Suwayomi's own files are kept to a few lines that hook our code in, each marked
   with a `Duskreader` comment so they are easy to find after a conflict.
 - Our database table is created by our own code at start-up, not through Suwayomi's numbered

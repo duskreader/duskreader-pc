@@ -64,6 +64,7 @@ if (-not (Test-Path $revisionFile)) { Set-Content -Path $revisionFile -Value 'r0
 $tempDir = Join-Path $DataDir 'tmp'
 New-Item -ItemType Directory -Force -Path $tempDir | Out-Null
 
+$Host.UI.RawUI.WindowTitle = 'Duskreader for PC'
 Write-Host "Starting Duskreader for PC on http://localhost:$Port"
 Write-Host "Data folder: $DataDir"
 Write-Host 'Close this window to stop it.'

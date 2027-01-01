@@ -13,6 +13,8 @@ Choices made while building the first version, so they can be changed later on p
    - web: `App.tsx`, `AppRoute.constants.ts`, `Settings.tsx`, `MangaDetails.tsx`,
      `ChapterList.tsx`, `ChapterListCard.tsx`, `.oxlintrc.jsonc` (accept our licence header in
      our folder), and the English strings in `src/i18n/locales/en.po`
+   - added on `pc-features`: server `SystemTray.kt`; web `index.html`, the icons and
+     `site.webmanifest` in `public/`, `NavbarContext.tsx`, `SplashScreen.tsx`, `About.tsx`
 3. **Work happens on the branch `first-version`**, never on `main`.
 
 ## Server
@@ -92,3 +94,30 @@ Choices made while building the first version, so they can be changed later on p
     start script and the licences, uploaded as a workflow artifact (kept 30 days), not as a
     release. The start script keeps its data in `%LOCALAPPDATA%\DuskreaderPC`, uses its own temp
     folder and port 4590, so it doesn't touch a normal Suwayomi install on port 4567.
+
+## Features from the Android app (branch `pc-features`)
+
+28. **Work happens on the branch `pc-features`**, made from `first-version`, one commit per
+    feature.
+29. **New web code goes in `src/features/duskreader/<feature>/`**, which carries the Duskreader
+    licence header like `src/features/pornhwadb/` (`.oxlintrc.jsonc`).
+30. **Code adapted from the Android app says so at the top**, with the Android repository,
+    its copyright holders (Javier Tomás, the Mihon Open Source Project and the Duskreader
+    contributors) and the Apache License 2.0. The first version's adapted server files now carry
+    the same lines.
+31. **The browser test has one group per feature** in `tests/e2e/pc-features.mjs`, run after the
+    first version's checks. `DR_E2E_ONLY=pc` (or `first`) runs only one part while developing.
+
+### 1. Name and icon
+
+32. **The icon is `docs/icon.png` of the Android app** (256 × 256), scaled to the sizes the web
+    app needs. The 512 × 512 web app icon is scaled up from it, because there is no larger
+    original; the favicon SVG holds the PNG, because there is no vector version.
+33. **Only what the user sees is renamed**: the browser tab (`… - Duskreader`), the app bar before
+    a page sets its title, the web app manifest (name and colours from the icon), the start
+    screen logo, the tray menu ("Open Duskreader") and icon, and the title of the start window.
+    Suwayomi's own names in settings texts, its server name and version on About, its licences
+    and its copyright headers stay, because they describe Suwayomi's parts. Settings → About
+    gets a Duskreader block first, with the unofficial notice and the credits.
+34. **The tray icon is our own resource** (`server/src/main/resources/duskreader/icon.png`), so
+    Suwayomi's `icon/` folder stays untouched.

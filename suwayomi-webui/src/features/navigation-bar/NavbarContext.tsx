@@ -9,9 +9,10 @@
 import React, { useContext, useCallback, useMemo, useState } from 'react';
 import type { INavbarOverride, NavbarContextType } from '@/features/navigation-bar/NavigationBar.types.ts';
 import { useLocalStorage } from '@/base/hooks/useStorage.tsx';
+import { DUSKREADER_APP_NAME } from '@/features/duskreader/branding/Duskreader.constants.ts'; // Duskreader
 
 export const NavBarContext = React.createContext<NavbarContextType>({
-    title: 'Suwayomi',
+    title: DUSKREADER_APP_NAME, // Duskreader
     setTitle: (): void => {},
     hideTitle: false,
     setHideTitle: (): void => {},
@@ -38,7 +39,7 @@ interface IProps {
 }
 
 export function NavBarContextProvider({ children }: IProps) {
-    const [title, setTitle] = useState<string | React.ReactNode>('Suwayomi');
+    const [title, setTitle] = useState<string | React.ReactNode>(DUSKREADER_APP_NAME); // Duskreader
     const [hideTitle, setHideTitle] = useState(false);
     const [action, setAction] = useState<any>(<div />);
     const [appBarHeight, setAppBarHeight] = useState(0);
@@ -53,7 +54,7 @@ export function NavBarContextProvider({ children }: IProps) {
 
     const updateTitle = useCallback(
         (newTitle: string | React.ReactNode, browserTitle: string = typeof newTitle === 'string' ? newTitle : '') => {
-            document.title = `${browserTitle} - Suwayomi`;
+            document.title = `${browserTitle} - ${DUSKREADER_APP_NAME}`; // Duskreader
             setTitle(newTitle);
         },
         [setTitle],

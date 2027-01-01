@@ -57,12 +57,14 @@ could not run.
 | `DR_E2E_DATA_DIR` | a new temporary folder | The server's data folder. **Emptied before the test** |
 | `DR_E2E_KEEP_DATA` | off | `1` keeps the data folder and its logs after the test |
 | `DR_E2E_JAVA` | `java` | The Java executable |
+| `DR_E2E_ONLY` | `first,pc` | `first` runs only the first version's checks, `pc` only the checks of the features added on `pc-features` |
 
 The screenshots are named after what they show, for example `16-character-filter-light-desktop.png`. They contain
 only the made-up stand-in data and the generated test pages.
 
 ## Files
 
-- `run.mjs`: the checks
+- `run.mjs`: the first version's checks, and the test run itself
+- `pc-features.mjs`: the checks of the features added on the `pc-features` branch, one group per feature
 - `environment.mjs`: starts and stops the server and the stand-in, and makes the test library
 - `png.mjs`: draws the plain test pages, without dependencies

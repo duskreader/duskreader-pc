@@ -375,6 +375,10 @@ msgstr "{ttl, plural, one {Delete log files that are older than # day} other {De
 msgid "*: Active setting"
 msgstr "*: Active setting"
 
+#: src/features/duskreader/branding/DuskreaderAboutSection.tsx
+msgid "<0>Suwayomi</0> and its contributors made the server and web interface this is built on (Mozilla Public License 2.0). The Duskreader features follow <1>Duskreader for Android</1> (Apache License 2.0)."
+msgstr "<0>Suwayomi</0> and its contributors made the server and web interface this is built on (Mozilla Public License 2.0). The Duskreader features follow <1>Duskreader for Android</1> (Apache License 2.0)."
+
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "A key is saved. It is never shown here. Paste a new one to replace it."
 msgstr "A key is saved. It is never shown here. Paste a new one to replace it."
@@ -1402,6 +1406,10 @@ msgstr "Creating backup…"
 msgid "Creating theme…"
 msgstr "Creating theme…"
 
+#: src/features/duskreader/branding/DuskreaderAboutSection.tsx
+msgid "Credits"
+msgstr "Credits"
+
 #: src/features/theme/Themes.ts
 msgid "Crimson"
 msgstr "Crimson"
@@ -1735,6 +1743,10 @@ msgstr "Duplicate chapters"
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Duplicated entries"
 msgstr "Duplicated entries"
+
+#: src/features/duskreader/branding/DuskreaderAboutSection.tsx
+msgid "Duskreader for PC"
+msgstr "Duskreader for PC"
 
 #: src/features/settings/screens/Appearance.tsx
 msgid "Dynamic theme colors on manga page"
@@ -3989,6 +4001,10 @@ msgstr "Sort"
 msgid "Source"
 msgstr "Source"
 
+#: src/features/duskreader/branding/DuskreaderAboutSection.tsx
+msgid "Source code and licences"
+msgstr "Source code and licences"
+
 #: src/features/source/configuration/screens/SourceConfigure.tsx
 msgid "Source Configuration"
 msgstr "Source Configuration"
@@ -4513,6 +4529,10 @@ msgstr "Unknown"
 #: src/features/migration/MigrationManager.ts
 msgid "Unknown source"
 msgstr "Unknown source"
+
+#: src/features/duskreader/branding/DuskreaderAboutSection.tsx
+msgid "Unofficial and unfinished. Built on Suwayomi (server and web interface), which is not made or supported by the Duskreader project, and Duskreader isn't made or supported by Suwayomi. For adults only (18+)."
+msgstr "Unofficial and unfinished. Built on Suwayomi (server and web interface), which is not made or supported by the Duskreader project, and Duskreader isn't made or supported by Suwayomi. For adults only (18+)."
 
 #: src/features/browse/sources/components/SourceCard.tsx
 msgid "Unpin source"

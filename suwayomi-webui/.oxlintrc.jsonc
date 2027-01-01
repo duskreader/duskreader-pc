@@ -412,7 +412,7 @@
         },
         // Duskreader: the files Duskreader adds carry its own copyright line, under the same licence
         {
-            "files": ["src/features/pornhwadb/**"],
+            "files": ["src/features/pornhwadb/**", "src/features/duskreader/**"],
             "rules": {
                 "@tony.ganchev/header/header": [
                     "error",

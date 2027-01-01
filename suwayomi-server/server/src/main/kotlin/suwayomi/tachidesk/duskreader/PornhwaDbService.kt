@@ -7,8 +7,10 @@
 
 package suwayomi.tachidesk.duskreader
 
-// The matching and search follow Duskreader for Android
+// The matching and search are adapted from Duskreader for Android (https://github.com/duskreader/duskreader)
 // (mihon.domain.pornhwadb.interactor.SyncSeriesDetails, SearchSeries and SetApiKey).
+// Copyright 2015 Javier Tomás, 2024 Mihon Open Source Project, and the Duskreader contributors.
+// Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException

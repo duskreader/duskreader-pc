@@ -7,7 +7,10 @@
 
 package suwayomi.tachidesk.duskreader
 
-// Adapted from Duskreader for Android (mihon.domain.pornhwadb.model.SeriesTitles).
+// Adapted from Duskreader for Android, https://github.com/duskreader/duskreader
+// (mihon.domain.pornhwadb.model.SeriesTitles).
+// Copyright 2015 Javier Tomás, 2024 Mihon Open Source Project, and the Duskreader contributors.
+// Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
 /** Sources add notes such as "(Uncensored)" or "[Official]" to titles. */
 private val bracketedRegex = """\([^)]*\)|\[[^]]*]""".toRegex()

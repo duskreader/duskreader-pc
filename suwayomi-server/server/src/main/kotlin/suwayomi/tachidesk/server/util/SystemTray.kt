@@ -42,13 +42,13 @@ object SystemTray {
 
                 mainMenu.add(
                     MenuItem(
-                        "Open Suwayomi",
+                        "Open Duskreader", // Duskreader
                     ) {
                         openInBrowser()
                     },
                 )
 
-                val icon = ServerConfig::class.java.getResource("/icon/faviconlogo.png")
+                val icon = ServerConfig::class.java.getResource("/duskreader/icon.png") // Duskreader: Duskreader's icon
 
                 // systemTray.setTooltip("Tachidesk")
                 systemTray.setImage(icon)

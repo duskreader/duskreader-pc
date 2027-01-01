@@ -7,8 +7,11 @@
 
 package suwayomi.tachidesk.duskreader
 
-// Adapted from Duskreader for Android (mihon.data.pornhwadb.PornhwaDbServiceImpl), and checked against PornhwaDB's API
+// Adapted from Duskreader for Android, https://github.com/duskreader/duskreader
+// (mihon.data.pornhwadb.PornhwaDbServiceImpl), and checked against PornhwaDB's API
 // reference (v1.4.0).
+// Copyright 2015 Javier Tomás, 2024 Mihon Open Source Project, and the Duskreader contributors.
+// Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
 import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.network.interceptor.rateLimit

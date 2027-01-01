@@ -10,9 +10,10 @@ import { useTheme } from '@mui/material/styles';
 import type { StackProps } from '@mui/material/Stack';
 import Stack from '@mui/material/Stack';
 import type { ComponentProps, ReactNode } from 'react';
-import { SuwayomiLogo } from '@/assets/SuwayomiLogo.tsx';
+import type { SuwayomiLogo } from '@/assets/SuwayomiLogo.tsx';
 import { ServerAddressSetting } from '@/features/settings/components/ServerAddressSetting.tsx';
 import { MUIUtil } from '@/lib/mui/MUI.util.ts';
+import { DuskreaderLogo } from '@/features/duskreader/branding/DuskreaderLogo.tsx'; // Duskreader
 
 export const SplashScreen = ({
     message,
@@ -42,10 +43,8 @@ export const SplashScreen = ({
                 slots?.stackProps?.sx,
             )}
         >
-            <SuwayomiLogo
-                circleRingColor={theme.vars.palette.primary.light}
-                circleFillColor={theme.vars.palette.primary.dark}
-                {...slots?.logoProps}
+            {/* Duskreader: Duskreader's icon instead of Suwayomi's */}
+            <DuskreaderLogo
                 sx={MUIUtil.mergeSx(
                     {
                         fontSize: 250,

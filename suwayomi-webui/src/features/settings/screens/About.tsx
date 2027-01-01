@@ -24,6 +24,7 @@ import { epochToDate } from '@/base/utils/DateHelper.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
 import { DebugInformation } from '@/features/settings/components/DebugInformation.tsx';
 import Stack from '@mui/material/Stack';
+import { DuskreaderAboutSection } from '@/features/duskreader/branding/DuskreaderAboutSection.tsx'; // Duskreader
 
 export function About() {
     const { t } = useLingui();
@@ -76,6 +77,8 @@ export function About() {
 
     return (
         <List sx={{ pt: 0 }}>
+            {/* Duskreader */}
+            <DuskreaderAboutSection />
             <List
                 sx={{ padding: 0 }}
                 subheader={
