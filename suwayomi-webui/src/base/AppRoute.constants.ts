@@ -208,6 +208,10 @@ export const AppRoutes = {
         match: 'bookmarks',
         path: '/bookmarks',
     },
+    duskreaderImages: {
+        match: 'images',
+        path: '/images',
+    },
     recent: {
         match: 'recent',
         path: '/recent',

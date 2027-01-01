@@ -19,6 +19,7 @@ import {
     REMOVE_DUSKREADER_BOOKMARKS,
     SET_DUSKREADER_BOOKMARK,
     SET_DUSKREADER_CHAPTER_NOTE,
+    SET_DUSKREADER_IMAGE_EDIT,
 } from '@/features/duskreader/saved/Saved.gql.ts';
 import type {
     BookmarkTarget,
@@ -67,17 +68,20 @@ const storeTypes = (types: DuskreaderBookmarkTypes) => {
     getClient().writeQuery({ query: GET_DUSKREADER_BOOKMARK_TYPES, data: { duskreaderBookmarkTypes: types } });
 };
 
+/** The pages that list what is saved across entries, by the names of their queries. */
+const LIST_QUERIES = ['GET_DUSKREADER_SAVED_ENTRIES', 'GET_DUSKREADER_GALLERY'];
+
 /**
- * The Bookmarks page reads its entries again. While it shows, it keeps what it shows until the new answer comes, so an
- * open dialog on it stays open; otherwise it reads them the next time it shows anyway.
+ * The Bookmarks page and the gallery read their entries again. While one shows, it keeps what it shows until the new
+ * answer comes, so an open dialog on it stays open; otherwise it reads them the next time it shows anyway.
  */
 const forgetEntries = () => {
     const client = getClient();
-    const isShown = [...client.getObservableQueries('active')].some(
-        (query) => query.queryName === 'GET_DUSKREADER_SAVED_ENTRIES',
-    );
-    if (isShown) {
-        client.refetchQueries({ include: [GET_DUSKREADER_SAVED_ENTRIES] });
+    const shown = [...client.getObservableQueries('active')]
+        .map((query) => query.queryName)
+        .filter((name): name is string => !!name && LIST_QUERIES.includes(name));
+    if (shown.length) {
+        client.refetchQueries({ include: [...new Set(shown)] });
     }
 };
 
@@ -170,10 +174,19 @@ export class SavedRequests {
         forgetEntries();
     }
 
-    static async addImage(mangaId: number, chapterNumber: number, image: File): Promise<DuskreaderChapterImage> {
+    /**
+     * @param page the page it was taken from, counted from 0, for an image saved in the reader
+     * @param pageOffset how far down that page the middle of the image is, from 0 to 1
+     */
+    static async addImage(
+        mangaId: number,
+        chapterNumber: number,
+        image: File,
+        { page, pageOffset }: { page?: number | null; pageOffset?: number | null } = {},
+    ): Promise<DuskreaderChapterImage> {
         const { data } = await getClient().mutate({
             mutation: ADD_DUSKREADER_CHAPTER_IMAGE,
-            variables: { mangaId, chapterNumber, image },
+            variables: { mangaId, chapterNumber, image, page: page ?? null, pageOffset: pageOffset ?? null },
         });
         if (!data) {
             throw new Error('SavedRequests::addImage: no data');
@@ -188,6 +201,19 @@ export class SavedRequests {
         const { data } = await getClient().mutate({ mutation: DELETE_DUSKREADER_CHAPTER_IMAGE, variables: { id } });
         if (data) {
             storeSaved(data.deleteDuskreaderChapterImage.saved);
+        }
+        forgetEntries();
+    }
+
+    /** Crops and flips an image; the file itself stays as it is. */
+    static async setImageEdit(
+        id: number,
+        edit: { cropLeft: number; cropTop: number; cropRight: number; cropBottom: number; isFlipped: boolean },
+    ): Promise<void> {
+        const { data } = await getClient().mutate({ mutation: SET_DUSKREADER_IMAGE_EDIT, variables: { id, ...edit } });
+        if (data) {
+            // the images are kept by id, so the gallery shows the edit too
+            storeSaved(data.setDuskreaderImageEdit.saved);
         }
         forgetEntries();
     }

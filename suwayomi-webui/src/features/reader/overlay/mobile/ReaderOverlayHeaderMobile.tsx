@@ -36,6 +36,7 @@ import {
 } from '@/features/reader/stores/ReaderStore.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import { ShareGuard } from '@/base/components/guard/ShareGuard.tsx';
+import { DuskreaderCaptureButton } from '@/features/duskreader/capture/components/DuskreaderCaptureButton.tsx'; // Duskreader
 
 const DEFAULT_MANGA = { ...FALLBACK_MANGA, title: '' };
 
@@ -92,6 +93,8 @@ const BaseReaderOverlayHeaderMobile = ({ isVisible, ref }: MobileHeaderProps & {
                 </Stack>
                 <ReaderLibraryButton />
                 <ReaderBookmarkButton id={chapterId} isBookmarked={isBookmarked} />
+                {/* Duskreader */}
+                <DuskreaderCaptureButton variant="menu" />
                 <IconButton {...bindTrigger(popupState)} color="inherit">
                     <MoreVertIcon />
                 </IconButton>

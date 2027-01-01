@@ -43,6 +43,7 @@ import {
 } from '@/features/duskreader/saved/memory/Memory.logic.ts';
 import { CroppedImage } from '@/features/duskreader/saved/memory/CroppedImage.tsx';
 import { ImageViewer, useImageTitle } from '@/features/duskreader/saved/memory/ImageViewer.tsx';
+import { useImagePageLink } from '@/features/duskreader/capture/OpenPage.ts';
 
 const TYPING_PAUSE_MS = 400;
 
@@ -164,6 +165,8 @@ export const MemoryDialog = ({
     const saved = givenSaved ?? data?.duskreaderSaved;
     const [chapterNumber, setChapterNumber] = useState(chapterNumbers[0]);
     const [openedId, setOpenedId] = useState<number | null>(null);
+    // images saved in the reader open their page
+    const getPageLink = useImagePageLink(mangaId, { skip: openedId === null, onlyWithPage: true });
     const [uploadsLeft, setUploadsLeft] = useState(0);
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -351,7 +354,13 @@ export const MemoryDialog = ({
                     <Button onClick={onClose}>{t`Close`}</Button>
                 </DialogActions>
             </Dialog>
-            <ImageViewer images={images} openedId={openedId} onOpen={setOpenedId} onClose={() => setOpenedId(null)} />
+            <ImageViewer
+                images={images}
+                openedId={openedId}
+                onOpen={setOpenedId}
+                onClose={() => setOpenedId(null)}
+                getChapterLink={getPageLink}
+            />
         </>
     );
 };

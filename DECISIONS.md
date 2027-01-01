@@ -211,3 +211,89 @@ Choices made while building the first version, so they can be changed later on p
     next to a series now says "items", since those aren't bookmarks. Suwayomi's own series notes
     aren't searched.
 
+
+### 6. Saved panels, Images page and editor
+
+55. **The camera is in the reader's top bar.** On a PC a click saves what's on screen, and the
+    small arrow (or a right click) lists "Save what's on screen", "Crop and save" and "Save whole
+    page". In the phone header the camera opens that list. Android's floating button isn't copied;
+    its hold-to-crop is kept for touch.
+56. **A page has its own menu** on a right click, or while a finger holds it: "Crop and save" and
+    "Save to chapter images", like Android's page actions. Android's cover, share and save-to-device
+    actions aren't copied.
+57. **"Save what's on screen" is drawn from the page images**, because a browser can't take a
+    screenshot. In the continuous vertical and webtoon modes it joins the visible parts of the
+    visible pages of the current chapter, scaled to the width of the page in the middle; in the
+    other modes it is the visible part of the current page. The reader's overlays and colour filters
+    aren't in it. Plain sides are trimmed, as on Android.
+58. **A crop can run on into up to 3 loaded pages on each side**, in the continuous vertical and
+    webtoon modes only, as on Android. It uses the pages as they are in their files. The image's page
+    is the one under the crop's vertical middle, and its offset is how far down that page the middle
+    is (0 to 1), as Android stores them.
+59. **The crop screen is full screen** and works with the mouse, touch, a pen and the keyboard:
+    the arrow keys move the box, Shift and the arrow keys resize it, Alt makes 1 px steps, + and -
+    zoom, Enter saves and Escape cancels. The reader's own keys are paused while it is open.
+60. **"Save whole page" keeps the original file** (offset 0). A type the server doesn't keep, or a
+    file over 30 MB, is saved as a JPEG. Other saved images are JPEGs at quality 0.95. Very large
+    crops are scaled down to what every browser can draw (16384 px a side, 16.7 million pixels).
+61. **A saved image can be taken back** with Undo in the message that says it was saved.
+62. **The Images page lists all images from one query, `duskreaderGallery`**: the entries with
+    images, the one with the newest image first, each with its images newest first (the highest id),
+    like Android's gallery. With each entry come only the chapters that have an image, so "Open
+    chapter" can find the reader's address without another request. It is in the side bar on
+    desktop and under More on small screens, after Bookmarks, like Android's "Images" in the menu.
+63. **A series' images are a panel of their own**, `SeriesImages` in
+    `src/features/duskreader/gallery/components/`, which needs only the series' id and title, like
+    Android's Images tab. For now the series page shows it under the PornhwaDB section with one
+    row of images and "Show all", and not at all for a series without images; as a tab it is used
+    without `maxRows` and `hideWhenEmpty`. It shares the grid size and the text on images with the
+    Images page, and its viewer has "Open chapter", Edit and "Save to device" too.
+64. **"All images" or "Albums", the text on images (None, Title, Chapter, Title and chapter), the
+    grid sizes and the series sort are kept in the browser**; the series filter and the search are
+    not, as on Android. The grid sizes are Android's `ZoomSizes` (8/5/3/2/1 columns, or 12/8/5/3/2
+    from 600 px wide; albums 4/3/2/1 or 8/6/4/2), stepped with the Smaller and Larger buttons
+    instead of pinching.
+65. **The search finds titles, and chapters by number** ("7.5", "ch 7.5", "chapter 7.5"); inside an
+    album it finds chapters only. Android compares the written number, so "07.50" finding 7.5 is
+    new. Pinned series, the category filter of Android's series picker and adding images from the
+    gallery aren't copied yet; a chapter's image button adds them.
+66. **"Open chapter" opens the reader at the image's page.** It picks the first chapter with the
+    image's number and says "This chapter is no longer in the app" when there is none, as on
+    Android. The route state carries the page and offset; Suwayomi's `useReaderSetPagesState`
+    starts the first chapter at that page and then replaces the route state without them, so a
+    reload or a later chapter resumes as usual and reading progress isn't changed beforehand. In
+    the continuous modes the offset point of the page is then scrolled to the middle of the screen
+    once the page is loaded, but never so far that the top of the page comes below the top of the
+    screen (Android's `WebtoonViewer`); paged modes only open the page. A chapter's images dialog
+    offers "Open chapter" too, for images that have a page.
+67. **"Save to device" downloads the file as it is**; once edited, it downloads what the edit shows,
+    as a JPEG when the file is one and as a PNG otherwise, named "Series - chapter - id", like
+    Android.
+68. **The editor shows the whole image with a crop box**, stored as the crop and flip columns of
+    the image (the file is never changed). The pointer drags the box or its edges; the arrow keys
+    move it, and Shift with the arrow keys moves the right or bottom edge, in steps of 1 % of the
+    image, with a box of at least 2 %. Every drag and every key release is one undo step; Ctrl+Z
+    and Ctrl+Shift+Z (or Ctrl+Y) undo and redo. Edges within 1 px of the image's edge snap to it.
+    "Original" goes back to the whole, unflipped image as one undo step.
+69. **"Trim borders" is Android's `findContent`** (1 speck in 200 allowed, colours within 24), run
+    on a copy of at most 1.5 million pixels. When it would leave nothing it says "No borders to
+    trim" instead.
+70. **No new tables or server settings**: the images, pages, offsets, crops and flips use the
+    `duskreader_chapter_image` table of feature 5. `duskreaderGallery` is in our
+    `DuskreaderSavedQuery`, so the GraphQL schema file needs no change.
+71. **Suwayomi files changed for this feature** (each change marked `Duskreader`):
+    - `src/App.tsx`, `src/base/AppRoute.constants.ts`: the `/images` route.
+    - `src/features/navigation-bar/NavigationBar.constants.ts`: the "Images" menu item.
+    - `src/features/reader/screens/Reader.tsx`: mounts the crop screen, the page menu and the
+      scroll to a saved image's offset, so they live and close with the reader.
+    - `src/features/reader/overlay/navigation/desktop/components/ReaderNavBarDesktopActions.tsx`
+      and `src/features/reader/overlay/mobile/ReaderOverlayHeaderMobile.tsx`: the camera.
+    - `src/features/reader/viewer/components/ReaderPage.tsx`: tells us which image shows which
+      page, the only place that knows it in every reading mode.
+    - `src/features/reader/viewer/hooks/useReaderSetPagesState.ts`: starts at a saved image's page
+      once.
+    - `src/features/manga/components/details/MangaDetails.tsx`: one line for the series' images.
+    - `src/i18n/locales/en.po`: the new strings.
+72. **The image viewer and the editor name their dialog by their title alone.** MUI gives a dialog's
+    title the dialog's `aria-labelledby` id, so the dialog was named by the whole title bar ("2 of
+    3", Close); the title bar now has its own id.

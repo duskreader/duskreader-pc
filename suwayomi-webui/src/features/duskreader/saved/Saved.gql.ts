@@ -6,7 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-// Hand-written GraphQL documents for bookmarks, kept out of src/lib/graphql like those of src/features/pornhwadb.
+// Hand-written GraphQL documents for bookmarks, notes and images, kept out of src/lib/graphql like those of src/features/pornhwadb.
 
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client/core';
@@ -20,7 +20,8 @@ import type {
     DuskreaderSavedEntry,
 } from '@/features/duskreader/saved/Saved.types.ts';
 
-const IMAGE_FIELDS = gql`
+/** Also used by the gallery's query. */
+export const IMAGE_FIELDS = gql`
     fragment DUSKREADER_CHAPTER_IMAGE_FIELDS on DuskreaderChapterImage {
         id
         mangaId
@@ -287,6 +288,44 @@ export const DELETE_DUSKREADER_CHAPTER_IMAGE: TypedDocumentNode<
 
     mutation DELETE_DUSKREADER_CHAPTER_IMAGE($id: Int!) {
         deleteDuskreaderChapterImage(input: { id: $id }) {
+            saved {
+                ...DUSKREADER_SAVED_DATA_FIELDS
+            }
+        }
+    }
+`;
+
+export const SET_DUSKREADER_IMAGE_EDIT: TypedDocumentNode<
+    { setDuskreaderImageEdit: { saved: DuskreaderSavedData } },
+    {
+        id: number;
+        cropLeft: number;
+        cropTop: number;
+        cropRight: number;
+        cropBottom: number;
+        isFlipped: boolean;
+    }
+> = gql`
+    ${SAVED_DATA_FIELDS}
+
+    mutation SET_DUSKREADER_IMAGE_EDIT(
+        $id: Int!
+        $cropLeft: Float!
+        $cropTop: Float!
+        $cropRight: Float!
+        $cropBottom: Float!
+        $isFlipped: Boolean!
+    ) {
+        setDuskreaderImageEdit(
+            input: {
+                id: $id
+                cropLeft: $cropLeft
+                cropTop: $cropTop
+                cropRight: $cropRight
+                cropBottom: $cropBottom
+                isFlipped: $isFlipped
+            }
+        ) {
             saved {
                 ...DUSKREADER_SAVED_DATA_FIELDS
             }

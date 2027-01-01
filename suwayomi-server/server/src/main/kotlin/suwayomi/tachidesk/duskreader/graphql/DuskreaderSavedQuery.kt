@@ -10,10 +10,11 @@ package suwayomi.tachidesk.duskreader.graphql
 import com.expediagroup.graphql.generator.annotations.GraphQLDescription
 import com.expediagroup.graphql.generator.annotations.GraphQLIgnore
 import suwayomi.tachidesk.duskreader.saved.BookmarkRepository
+import suwayomi.tachidesk.duskreader.saved.GalleryRepository
 import suwayomi.tachidesk.duskreader.saved.SavedEntriesRepository
 import suwayomi.tachidesk.graphql.directives.RequireAuth
 
-/** Bookmarks, and later notes, images and collections, of the signed-in user. */
+/** Bookmarks, notes and images, and later collections, of the signed-in user. */
 class DuskreaderSavedQuery {
     @RequireAuth
     fun duskreaderBookmarkTypes(
@@ -36,4 +37,10 @@ class DuskreaderSavedQuery {
     fun duskreaderSavedEntries(
         @GraphQLIgnore userId: Int,
     ): List<DuskreaderSavedEntry> = SavedEntriesRepository.entries(userId).map { DuskreaderSavedEntry.of(it) }
+
+    @RequireAuth
+    @GraphQLDescription("The entries with images, the one with the newest image first, for the gallery")
+    fun duskreaderGallery(
+        @GraphQLIgnore userId: Int,
+    ): List<DuskreaderGallerySeries> = GalleryRepository.series(userId).map { DuskreaderGallerySeries.of(it) }
 }

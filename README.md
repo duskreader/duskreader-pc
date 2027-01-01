@@ -37,12 +37,25 @@ PornhwaDB on each series page, like the Android app
   chapters keeps images and notes for each of them. Images are kept on the server (in
   `duskreader/images` in its data folder), each user's own. The Bookmarks page shows notes, finds
   them with the search, and has a "With notes" filter.
+- **Saved panels from the reader**: the camera in the reader's bar saves what's on screen with one
+  click; its arrow (or a right click) also offers "Crop and save" and "Save whole page". Right
+  click a page, or hold a finger on it, to crop that page. In the continuous modes a crop can run
+  on into the pages above and below. The crop screen works with the mouse, touch and the keyboard
+  (arrow keys move, Shift and the arrow keys resize, + and - zoom, Enter saves). Each image
+  remembers its page.
+- **Images page**: all your images, newest first, or as albums by series, with search (titles, and
+  chapters by number), a series filter, grid sizes and text on the images. Open an image to see
+  it large, "Open chapter" to go back to the page it came from (in the continuous modes, to the
+  part of the page it shows), save a copy to your computer, or delete it. A series page shows its
+  own images too, and images saved in the reader also open their page from a chapter's images.
+- **Image editor**: crop (by mouse or keyboard), flip, "Trim borders", undo and redo, and back to
+  the original. The file itself is never changed.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
 
-Not yet: saved panels from the reader, the gallery, statistics, private categories, backup import, phone
-sync and an installer.
+Not yet: collections, similar series, ratings and reviews, statistics, private categories, backup
+import, phone sync and an installer.
 
 ## Run it on Windows
 

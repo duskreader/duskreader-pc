@@ -59,6 +59,7 @@ import { copyToClipboard } from '@/lib/HelperFunctions.ts';
 import { ClipBoardGuard } from '@/base/components/guard/ClipBoardGuard.tsx';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { PornhwaDbSection } from '@/features/pornhwadb/components/PornhwaDbSection.tsx'; // Duskreader
+import { SeriesImages } from '@/features/duskreader/gallery/components/SeriesImages.tsx'; // Duskreader
 
 const DetailsWrapper = styled('div')(({ theme }) => ({
     display: 'flex',
@@ -296,6 +297,7 @@ export const MangaDetails = ({
             <DescriptionGenre manga={manga} mode={mode} />
             {/* Duskreader */}
             <PornhwaDbSection manga={manga} />
+            <SeriesImages mangaId={manga.id} title={manga.title} maxRows={1} hideWhenEmpty />
         </DetailsWrapper>
     );
 };

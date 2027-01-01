@@ -9,9 +9,10 @@
 import { deflateSync } from 'node:zlib';
 
 import { graphql, serverUrl, STANDIN_KEY } from './environment.mjs';
+import { imagesChecks } from './pc-images.mjs';
 
-const DESKTOP = { width: 1440, height: 900 };
-const SMALL = { width: 390, height: 844 };
+export const DESKTOP = { width: 1440, height: 900 };
+export const SMALL = { width: 390, height: 844 };
 
 /**
  * @param t the test helpers of run.mjs (check, expect, openPage, shot…)
@@ -25,10 +26,12 @@ export async function runPcFeatureChecks(t, ctx) {
   await characterLineChecks(t, ctx);
   await bookmarkChecks(t, ctx);
   await memoryChecks(t, ctx);
+  // feature 6 is in its own file
+  await imagesChecks(t, ctx);
 }
 
 /** The chapters of an entry as the server has them. */
-async function chaptersOf(mangaId) {
+export async function chaptersOf(mangaId) {
   const data = await graphql(
     `query ($id: Int!) { chapters(condition: { mangaId: $id }) { nodes { id name chapterNumber sourceOrder } } }`,
     { id: mangaId },
@@ -468,7 +471,7 @@ async function bookmarkChecks(t, ctx) {
   });
 }
 
-const DESKTOP_TALL = { width: 1440, height: 1400 };
+export const DESKTOP_TALL = { width: 1440, height: 1400 };
 
 // --- 5. Notes and images on chapters ------------------------------------------------------------------------------
 
@@ -478,14 +481,14 @@ const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
   return c >>> 0;
 });
 
-function crc32(buffer) {
+export function crc32(buffer) {
   let c = 0xffffffff;
   for (const byte of buffer) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 }
 
 /** A made-up picture: a plain colour with a lighter band, so a crop or flip would show. */
-function makePng(width, height, [r, g, b]) {
+export function makePng(width, height, [r, g, b]) {
   const chunk = (type, data) => {
     const length = Buffer.alloc(4);
     length.writeUInt32BE(data.length);

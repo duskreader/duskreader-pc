@@ -22,6 +22,7 @@ import { useReaderScrollbarStore, useReaderSettingsStore } from '@/features/read
 import { ScrollDirection } from '@/base/Base.types.ts';
 import { getSafeAreaInsets } from '@/features/reader/settings/ReaderSettings.utils.tsx';
 import { useReaderAutoCrop } from '@/features/reader/services/ReaderAutoCropService.ts';
+import { setReaderPageElement } from '@/features/duskreader/capture/CaptureReader.ts'; // Duskreader
 
 const getCustomFilterString = (customFilter: ReaderCustomFilter): string =>
     Object.keys(customFilter)
@@ -106,7 +107,13 @@ const BaseReaderPage = ({
         [onLoad, pagesIndex, src, isPrimaryPage],
     );
     const handleError = useCallback(() => onError?.(pageIndex, src), [onError, pageIndex, src]);
-    const updateRef = useCallback((element: HTMLElement | null) => setRef?.(pagesIndex, element), [pagesIndex, setRef]);
+    const updateRef = useCallback(
+        (element: HTMLElement | null) => {
+            setRef?.(pagesIndex, element);
+            setReaderPageElement(src, element); // Duskreader: saved panels find the page images
+        },
+        [pagesIndex, setRef, src],
+    );
 
     if (!display && !shouldLoad) {
         return null;

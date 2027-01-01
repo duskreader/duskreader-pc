@@ -49,6 +49,7 @@ import { getPage } from '@/features/reader/overlay/progress-bar/ReaderProgressBa
 import { getOptionForDirection } from '@/features/theme/services/ThemeCreator.ts';
 import { READING_DIRECTION_TO_THEME_DIRECTION } from '@/features/reader/settings/ReaderSettings.constants.tsx';
 import { useTheme } from '@mui/material/styles';
+import { DuskreaderReaderCapture } from '@/features/duskreader/capture/components/DuskreaderReaderCapture.tsx'; // Duskreader
 
 const BaseReader = ({
     setOverride,
@@ -291,6 +292,8 @@ const BaseReader = ({
             <TapZoneLayout />
             <ReaderRGBAFilter />
             <ReaderAutoScroll />
+            {/* Duskreader: saved panels */}
+            <DuskreaderReaderCapture />
         </Box>
     );
 };

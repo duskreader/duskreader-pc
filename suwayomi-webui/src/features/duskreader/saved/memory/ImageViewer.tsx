@@ -7,8 +7,8 @@
  */
 
 // The viewer follows Duskreader for Android, https://github.com/duskreader/duskreader
-// (mihon.feature.saved.components.ScreenshotViewer): one image at a time, the others one step away, and a question
-// before an image is deleted.
+// (mihon.feature.saved.components.ScreenshotViewer and ScreenshotViewerViewModel): one image at a time, the others one
+// step away, and a question before an image is deleted; from the gallery also "Open chapter", Edit and saving a copy.
 // Copyright 2015 Javier Tomás, 2024 Mihon Open Source Project, and the Duskreader contributors.
 // Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
@@ -23,12 +23,16 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
+import CropIcon from '@mui/icons-material/Crop';
+import DownloadIcon from '@mui/icons-material/Download';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { useLingui } from '@lingui/react/macro';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import { Notifications } from '@/base/notification/Notifications.ts';
@@ -37,6 +41,10 @@ import { formatChapter } from '@/features/pornhwadb/PornhwaDb.logic.ts';
 import { SavedRequests } from '@/features/duskreader/saved/Saved.requests.ts';
 import type { DuskreaderChapterImage } from '@/features/duskreader/saved/Saved.types.ts';
 import { CroppedImage } from '@/features/duskreader/saved/memory/CroppedImage.tsx';
+import type { RouteStateReader } from '@/features/reader/Reader.types.ts';
+import { getImageTitleParts, hasChapter } from '@/features/duskreader/gallery/Gallery.logic.ts';
+import { saveImageToDevice } from '@/features/duskreader/gallery/ImageFile.ts';
+import { ImageEditorDialog } from '@/features/duskreader/gallery/components/ImageEditorDialog.tsx';
 
 export const useImageTitle = () => {
     const { t } = useLingui();
@@ -50,24 +58,58 @@ export const useImageTitle = () => {
     };
 };
 
-/** Shows the images one at a time; the arrow keys move between them. */
+/** "Series, chapter 3, page 2", as the gallery names an image, where the series isn't clear. */
+export const useSeriesImageTitle = () => {
+    const { t } = useLingui();
+    return (seriesTitle: string, image: Pick<DuskreaderChapterImage, 'chapterNumber' | 'page'>) => {
+        const { chapter, page } = getImageTitleParts(image);
+        if (chapter === null) {
+            return seriesTitle;
+        }
+        if (page === null) {
+            return t`${seriesTitle}, chapter ${chapter}`;
+        }
+        return t`${seriesTitle}, chapter ${chapter}, page ${page}`;
+    };
+};
+
+/** Where "Open chapter" takes an image: its chapter in the reader, at its page. */
+export type ImageChapterLink = { to: string; state: RouteStateReader };
+
+/**
+ * Shows the images one at a time; the arrow keys move between them.
+ *
+ * @param getSeriesTitle the series an image belongs to, for images of several series (the gallery); the title then
+ * names it, and Edit and "Save to device" are offered
+ * @param getChapterLink where "Open chapter" takes an image, or null when its entry no longer has the chapter;
+ * without it, or where it gives undefined, there is no "Open chapter"
+ */
 export const ImageViewer = ({
     images,
     openedId,
     onOpen,
     onClose,
+    getSeriesTitle,
+    getChapterLink,
 }: {
     images: DuskreaderChapterImage[];
     openedId: number | null;
     onOpen: (id: number) => void;
     onClose: () => void;
+    getSeriesTitle?: (image: DuskreaderChapterImage) => string;
+    getChapterLink?: (image: DuskreaderChapterImage) => ImageChapterLink | null | undefined;
 }) => {
     const { t } = useLingui();
     const theme = useTheme();
     const isSmall = useMediaQuery(theme.breakpoints.down('sm'));
     const getTitle = useImageTitle();
+    const getFullTitle = useSeriesImageTitle();
     const [isAskingToDelete, setIsAskingToDelete] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    // the image whose chapter is gone, so the message goes with it to the next image
+    const [missingChapterId, setMissingChapterId] = useState<number | null>(null);
 
     const index = images.findIndex((image) => image.id === openedId);
     const image = index >= 0 ? images[index] : undefined;
@@ -104,9 +146,29 @@ export const ImageViewer = ({
         }
     };
 
-    const title = image ? getTitle(image) : '';
+    const saveToDevice = async () => {
+        if (!image || !getSeriesTitle) {
+            return;
+        }
+        setIsSaving(true);
+        try {
+            await saveImageToDevice(image, getSeriesTitle(image));
+        } catch (e) {
+            Notifications.error(t`Could not save the image`, getErrorMessage(e));
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    let title = '';
+    if (image) {
+        title = getSeriesTitle ? getFullTitle(getSeriesTitle(image), image) : getTitle(image);
+    }
     const position = index + 1;
     const count = images.length;
+    const chapterLink = image && getChapterLink && hasChapter(image) ? getChapterLink(image) : undefined;
+    const hasOpenChapter = chapterLink !== undefined;
+    const canEdit = !!getSeriesTitle;
 
     return (
         <>
@@ -118,7 +180,11 @@ export const ImageViewer = ({
                 maxWidth="lg"
                 aria-labelledby="duskreader-image-viewer-title"
             >
-                <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, pr: 1 }}>
+                {/* its own id, so the dialog is named by the image's title alone, without "2 of 3" */}
+                <DialogTitle
+                    id="duskreader-image-viewer-heading"
+                    sx={{ display: 'flex', alignItems: 'center', gap: 1, pr: 1 }}
+                >
                     <Typography
                         id="duskreader-image-viewer-title"
                         component="span"
@@ -160,12 +226,46 @@ export const ImageViewer = ({
                         <ChevronRightIcon />
                     </IconButton>
                 </DialogContent>
-                <DialogActions>
+                {image && missingChapterId === image.id && (
+                    <Typography role="status" variant="body2" sx={{ px: 3, color: 'warning.main' }}>
+                        {t`This chapter is no longer in the app`}
+                    </Typography>
+                )}
+                <DialogActions sx={{ flexWrap: 'wrap', gap: 0.5, '& > :not(style) ~ :not(style)': { ml: 0 } }}>
+                    {image &&
+                        hasOpenChapter &&
+                        (chapterLink ? (
+                            <Button
+                                startIcon={<MenuBookIcon />}
+                                component={RouterLink}
+                                to={chapterLink.to}
+                                state={chapterLink.state}
+                            >
+                                {t`Open chapter`}
+                            </Button>
+                        ) : (
+                            <Button startIcon={<MenuBookIcon />} onClick={() => setMissingChapterId(image.id)}>
+                                {t`Open chapter`}
+                            </Button>
+                        ))}
+                    {canEdit && (
+                        <Button startIcon={<CropIcon />} onClick={() => setIsEditing(true)}>
+                            {t`Edit`}
+                        </Button>
+                    )}
+                    {canEdit && (
+                        <Button startIcon={<DownloadIcon />} onClick={saveToDevice} disabled={isSaving}>
+                            {t`Save to device`}
+                        </Button>
+                    )}
                     <Button color="error" startIcon={<DeleteIcon />} onClick={() => setIsAskingToDelete(true)}>
                         {t`Delete`}
                     </Button>
                 </DialogActions>
             </Dialog>
+            {isEditing && image && (
+                <ImageEditorDialog key={image.id} image={image} title={title} onClose={() => setIsEditing(false)} />
+            )}
             <Dialog
                 open={isAskingToDelete}
                 onClose={() => setIsAskingToDelete(false)}

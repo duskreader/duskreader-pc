@@ -23,6 +23,7 @@ import type { ReaderChaptersStoreSlice } from '@/features/reader/stores/ReaderCh
 import { getReaderStore } from '@/features/reader/stores/ReaderStore.ts';
 import { UrlUtil } from '@/lib/UrlUtil.ts';
 import { useNavigate } from 'react-router-dom';
+import { takeStartPage } from '@/features/duskreader/capture/OpenPage.ts'; // Duskreader
 
 export const useReaderSetPagesState = (
     isCurrentChapter: boolean,
@@ -62,7 +63,12 @@ export const useReaderSetPagesState = (
         const newPages = tmpPages.map((page) =>
             UrlUtil.addParams(page, { sourceId: getReaderStore().manga?.sourceId }),
         );
-        const initialReaderPageIndex = getInitialReaderPageIndex(resumeMode, lastPageRead ?? 0, newPages.length - 1);
+        // Duskreader: a saved image opens its chapter at its page, once
+        const { page: duskreaderPage, state: locationStateWithoutPage } = takeStartPage(locationStateWithoutResumeMode);
+        const isOpeningPage = isCurrentChapter && duskreaderPage !== undefined;
+        const initialReaderPageIndex = isOpeningPage
+            ? Math.min(duskreaderPage, newPages.length - 1)
+            : getInitialReaderPageIndex(resumeMode, lastPageRead ?? 0, newPages.length - 1);
 
         const didPagesChange = previousPageData.current !== pagesPayload?.pages;
         if (didPagesChange) {
@@ -93,8 +99,9 @@ export const useReaderSetPagesState = (
 
         setTransitionPageMode(ReaderTransitionPageMode.NONE);
 
-        if (isCurrentChapter && locationStateResumeMode === undefined) {
-            navigate({ pathname: '' }, { state: locationStateWithoutResumeMode });
+        if (isCurrentChapter && (locationStateResumeMode === undefined || isOpeningPage)) {
+            // Duskreader: without the page, in place of the entry that had it
+            navigate({ pathname: '' }, { state: locationStateWithoutPage, replace: isOpeningPage });
         }
     }, [pagesResponse.data?.fetchChapterPages?.pages, isCurrentChapter]);
 };

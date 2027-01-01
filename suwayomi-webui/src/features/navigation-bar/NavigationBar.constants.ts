@@ -21,6 +21,8 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import InfoIcon from '@mui/icons-material/Info';
 import BookmarksIcon from '@mui/icons-material/Bookmarks'; // Duskreader
 import BookmarksOutlinedIcon from '@mui/icons-material/BookmarksOutlined'; // Duskreader
+import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary'; // Duskreader
+import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined'; // Duskreader
 import { useLingui } from '@lingui/react/macro';
 import { msg, plural } from '@lingui/core/macro';
 import type { NavbarItem } from '@/features/navigation-bar/NavigationBar.types.ts';
@@ -97,6 +99,14 @@ const NAVIGATION_BAR_DESKTOP_ITEMS = [
         title: msg`Bookmarks`,
         SelectedIconComponent: BookmarksIcon,
         IconComponent: BookmarksOutlinedIcon,
+        show: 'desktop',
+        moreGroup: NavBarItemMoreGroup.GENERAL,
+    },
+    {
+        path: AppRoutes.duskreaderImages.path,
+        title: msg`Images`,
+        SelectedIconComponent: PhotoLibraryIcon,
+        IconComponent: PhotoLibraryOutlinedIcon,
         show: 'desktop',
         moreGroup: NavBarItemMoreGroup.GENERAL,
     },
