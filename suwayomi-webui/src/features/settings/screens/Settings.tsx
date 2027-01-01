@@ -24,6 +24,7 @@ import PaletteIcon from '@mui/icons-material/Palette';
 import HistoryIcon from '@mui/icons-material/History';
 import ImageIcon from '@mui/icons-material/Image';
 import RecentActorsIcon from '@mui/icons-material/RecentActors'; // Duskreader
+import PhoneAndroidIcon from '@mui/icons-material/PhoneAndroid'; // Duskreader: feature 13
 import Box from '@mui/material/Box';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
@@ -45,6 +46,12 @@ const SETTING_MENU_ITEMS = [
     // Duskreader
     { to: AppRoutes.settings.children.pornhwaDb.path, icon: <RecentActorsIcon />, label: msg`PornhwaDB` },
     { to: AppRoutes.settings.children.backup.path, icon: <BackupIcon />, label: msg`Backup` },
+    // Duskreader: feature 13
+    {
+        to: AppRoutes.settings.children.duskreaderImport.path,
+        icon: <PhoneAndroidIcon />,
+        label: msg`Import from Android`,
+    },
     { to: AppRoutes.settings.children.browse.path, icon: <ExploreOutlinedIcon />, label: msg`Browse` },
     { to: AppRoutes.settings.children.history.path, icon: <HistoryIcon />, label: msg`History` },
     { to: AppRoutes.settings.children.device.path, icon: <DevicesIcon />, label: msg`Device` },

@@ -538,3 +538,45 @@ Choices made while building the first version, so they can be changed later on p
        `PornhwaDbUploadMutation` (4 lines).
      - `src/App.tsx`, `src/base/AppRoute.constants.ts`: the `/settings/pornhwadb/upload` route.
      - `src/i18n/locales/en.po`: the new strings.
+
+### 13. Import an Android backup
+
+111. **Duskreader's own import next to Suwayomi's restore.** One mutation, `importDuskreaderBackup`, reads the same
+     `.tachibk` file with our own proto classes (`duskreader/backup/DuskreaderBackupModels.kt`) that declare only the
+     Duskreader fields (7100 and 7101 on `Backup` and `BackupManga`, with the Android field numbers checked against
+     `eu.kanade.tachiyomi.data.backup.models`), so Suwayomi's backup code stays untouched and Suwayomi's restore skips
+     them. Gzipped and plain files are read (at most 512 MB unpacked). A file that isn't a backup is refused before
+     anything changes. Series that aren't on the server are added by running Suwayomi's own restore of the same file
+     first (`ProtoBackupImport.restoreLegacy`, library, categories, chapters, tracking and history only), an option
+     ticked by default like the Android restore, which always adds entries; without it they are skipped and listed.
+112. **Only adds, like the Android restore.** Entries are found by source and url, chapters by their number rounded to
+     four decimals, bookmark types by name, images by series and file name. Bookmarks get the backup's types added to
+     the ones they have, notes are added only where there is none (another note is kept), an image only once per
+     series and file name, a PornhwaDB match only where the series has no row (a match the user removed stays
+     removed), collections are found by name or created at the end, with new items after their own. Nothing is
+     deleted or overwritten, so importing twice is safe; the server test imports twice and compares every row. Names
+     are compared ignoring case, as everywhere on the PC. Android's "has gallery" flag isn't imported.
+113. **Only bookmarked items go into collections**, so the import never bookmarks anything with the type used last, as
+     adding to a collection by hand would.
+114. **Images are used from a folder the admin chooses**, such as a copy of the Android "images" folder, instead of
+     being copied: the setting makes it the images folder, new images go there, and images in folders chosen before
+     (the last 10) and in the default folder still show. No file is moved. A file is only used when its name is one
+     the store would give (no slashes, no `..`, no drive letters), it has an image extension and image bytes, is at
+     most 30 MB and lies right in the folder; a link that leads out of the folder is refused and never served. An
+     image whose file is missing is reported and added by a later import, rather than shown broken.
+115. **The images folder is a server setting in our own preference store** (`duskreader_server` in the data folder,
+     keys `imagesFolder` and `earlierImagesFolders`; not in `server.conf` or Suwayomi's backups). Only users with
+     `MANAGE_SETTINGS` may set it; it must be an absolute path to an existing, readable folder and is never created,
+     so a typo makes no folders. An empty path goes back to the default. **No new tables.**
+116. **A menu page, not a series-page tab**: `src/features/duskreader/backupimport/screens/DuskreaderImport.tsx` at
+     `/settings/duskreader-import`, linked in the Settings menu as "Import from Android" after Backup. GraphQL: query
+     `duskreaderImagesFolder`, mutations `importDuskreaderBackup` and `setDuskreaderImagesFolder`. The browser checks
+     are in `tests/e2e/pc-import.mjs` (screenshots 111 to 114), run after the upload checks and before statistics.
+117. **Suwayomi files changed for this feature** (each change marked `Duskreader`):
+     - `server/.../graphql/server/TachideskGraphQLSchema.kt`: registers `DuskreaderImportQuery` and
+       `DuskreaderImportMutation` (4 lines).
+     - `src/App.tsx`, `src/base/AppRoute.constants.ts`: the `/settings/duskreader-import` route.
+     - `src/features/settings/screens/Settings.tsx`: the icon import and the "Import from Android" menu item.
+     - `src/i18n/locales/en.po`: the new strings.
+     Our own `duskreader/saved/ImageStore.kt` changed too (the chosen folder, the search in earlier folders, the check
+     that a file lies in its folder, and `existingImageStatus`).

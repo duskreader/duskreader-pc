@@ -362,6 +362,38 @@ msgstr "{count, plural, one {You are about to remove one bookmark} other {You ar
 msgid "{count, plural, one {You are about to remove one entry from your library} other {You are about to remove # entries from your library}}"
 msgstr "{count, plural, one {You are about to remove one entry from your library} other {You are about to remove # entries from your library}}"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "{count} added"
+msgstr "{count} added"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "{count} already there"
+msgstr "{count} already there"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "{count} found on this server"
+msgstr "{count} found on this server"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "{count} kept as they were"
+msgstr "{count} kept as they were"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "{count} missing from the images folder"
+msgstr "{count} missing from the images folder"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "{count} not imported"
+msgstr "{count} not imported"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "{count} not on this server"
+msgstr "{count} not on this server"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "{count} refused"
+msgstr "{count} refused"
+
 #: src/features/navigation-bar/NavigationBar.constants.ts
 msgid "{count} remaining"
 msgstr "{count} remaining"
@@ -667,6 +699,10 @@ msgstr "Allow deleting bookmarked chapters"
 msgid "Alpha"
 msgstr "Alpha"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Also add series that aren't on this server yet"
+msgstr "Also add series that aren't on this server yet"
+
 #. placeholder {0}: tracker.name
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "Also remove from {0}"
@@ -679,6 +715,10 @@ msgstr "An entry can not be in the Default category and other categories at the 
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "and"
 msgstr "and"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "and {more} more"
+msgstr "and {more} more"
 
 #: src/features/duskreader/upload/components/UploadReview.tsx
 msgid "and {otherCount} more from other sources"
@@ -839,6 +879,10 @@ msgstr "Backup cleanup"
 msgid "Backup data"
 msgstr "Backup data"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Backup file"
+msgstr "Backup file"
+
 #: src/features/backup/screens/Backup.tsx
 msgid "Backup interval"
 msgstr "Backup interval"
@@ -903,6 +947,7 @@ msgstr "Bookmark {label} as \"{lastTypeName}\""
 msgid "Bookmark selected"
 msgstr "Bookmark selected"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 #: src/features/duskreader/saved/components/BookmarkControl.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 msgid "Bookmark types"
@@ -921,6 +966,7 @@ msgstr "Bookmarked"
 msgid "Bookmarked in the chapter list, without a type"
 msgstr "Bookmarked in the chapter list, without a type"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 #: src/features/navigation-bar/NavigationBar.constants.ts
 msgid "Bookmarks"
@@ -950,6 +996,10 @@ msgstr "Briefly show tap zone layout preview when reader is opened or layout got
 #: src/features/theme/Themes.ts
 msgid "Bright Pink"
 msgstr "Bright Pink"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Brings in what you saved in Duskreader for Android: bookmark types, bookmarks, chapter notes, collections, PornhwaDB matches and saved images. Only what is new is added. Nothing here is deleted or overwritten, so importing the same backup twice is safe."
+msgstr "Brings in what you saved in Duskreader for Android: bookmark types, bookmarks, chapter notes, collections, PornhwaDB matches and saved images. Only what is new is added. Nothing here is deleted or overwritten, so importing the same backup twice is safe."
 
 #: src/features/browse/screens/Browse.tsx
 #: src/features/browse/screens/BrowseSettings.tsx
@@ -1185,6 +1235,10 @@ msgstr "Chapter for new images and the note"
 msgid "Chapter list"
 msgstr "Chapter list"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Chapter notes"
+msgstr "Chapter notes"
+
 #: src/features/chapter/components/ChapterOptions.tsx
 msgid "Chapter number"
 msgstr "Chapter number"
@@ -1249,6 +1303,10 @@ msgstr "Checking for authentication…"
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "Checking for update"
 msgstr "Checking for update"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Choose backup file…"
+msgstr "Choose backup file…"
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Choose Create API key and name it, for example \"{SUGGESTED_KEY_NAME}\". Only the \"Catalogue: read\" permission is needed; to rate series and mark favourites from here too, also tick \"Library: read\" and \"Library: write\"."
@@ -1324,6 +1382,7 @@ msgstr "Cloudflare bypass"
 msgid "Collection"
 msgstr "Collection"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 #: src/features/duskreader/collections/components/CollectionsMenuSection.tsx
 #: src/features/duskreader/collections/screens/Collections.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
@@ -1775,6 +1834,10 @@ msgstr "Couldn't save the image"
 msgid "Create"
 msgstr "Create"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Create a backup in Duskreader for Android with chapters included, and copy the .tachibk file to the computer you are using now."
+msgstr "Create a backup in Duskreader for Android with chapters included, and copy the .tachibk file to the computer you are using now."
+
 #: src/features/backup/screens/Backup.tsx
 msgid "Create backup"
 msgstr "Create backup"
@@ -1787,6 +1850,10 @@ msgstr "Create theme"
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Created theme"
 msgstr "Created theme"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Created with the first image"
+msgstr "Created with the first image"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Creating backup"
@@ -1931,6 +1998,10 @@ msgstr "Default (Suwayomi)"
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 msgid "Default category when adding new manga to the library"
 msgstr "Default category when adding new manga to the library"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Default folder"
+msgstr "Default folder"
 
 #: src/base/components/AppbarSearch.tsx
 #: src/base/components/settings/MutableListSetting.tsx
@@ -2274,6 +2345,10 @@ msgstr "Enabled languages"
 msgid "Enabled languages and sources"
 msgstr "Enabled languages and sources"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Enter the whole path, starting with a drive letter such as D: on Windows, or with / on macOS and Linux."
+msgstr "Enter the whole path, starting with a drive letter such as D: on Windows, or with / on macOS and Linux."
+
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "Entries in excluded categories will not be downloaded even if they are also in included categories"
 msgstr "Entries in excluded categories will not be downloaded even if they are also in included categories"
@@ -2332,6 +2407,10 @@ msgstr "Every 6 hours"
 #: src/features/settings/Settings.constants.ts
 msgid "Every hour"
 msgstr "Every hour"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Everything in this backup was here already."
+msgstr "Everything in this backup was here already."
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Example for possible values: 1 (bytes), 1KB (kilobytes), 1MB (megabytes), 1GB (gigabytes)"
@@ -2579,6 +2658,10 @@ msgstr "Flavor"
 msgid "Flip"
 msgstr "Flip"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Folder on the server's computer"
+msgstr "Folder on the server's computer"
+
 #: src/features/theme/Themes.ts
 msgid "Forest Dew"
 msgstr "Forest Dew"
@@ -2773,6 +2856,7 @@ msgstr "Image processing"
 msgid "Image serve processing"
 msgstr "Image serve processing"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 #: src/features/duskreader/gallery/screens/Gallery.tsx
 #: src/features/duskreader/saved/memory/MemoryDialog.tsx
 #: src/features/navigation-bar/NavigationBar.constants.ts
@@ -2789,6 +2873,14 @@ msgstr "Images ({count})"
 msgid "Images and notes of {title}"
 msgstr "Images and notes of {title}"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Images folder"
+msgstr "Images folder"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Images not found in the images folder (copy them in and import again)"
+msgstr "Images not found in the images folder (copy them in and import again)"
+
 #: src/features/duskreader/saved/memory/MemoryButtons.tsx
 msgid "Images of {label} ({count})"
 msgstr "Images of {label} ({count})"
@@ -2796,6 +2888,27 @@ msgstr "Images of {label} ({count})"
 #: src/features/duskreader/gallery/components/SeriesImages.tsx
 msgid "Images of {title}"
 msgstr "Images of {title}"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Import"
+msgstr "Import"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+#: src/features/settings/screens/Settings.tsx
+msgid "Import from Android"
+msgstr "Import from Android"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Imported, but some things were left out. See below."
+msgstr "Imported, but some things were left out. See below."
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Imported. Importing the same backup again adds only what is new."
+msgstr "Imported. Importing the same backup again adds only what is new."
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Importing… This can take a while for a large library."
+msgstr "Importing… This can take a while for a large library."
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Improves performance, but may cause issues for some installations where data cannot be read from the database"
@@ -2816,6 +2929,10 @@ msgstr "In library"
 #: src/features/migration/components/migration-entry/MigrationEntryThumbnail.tsx
 msgid "In Library"
 msgstr "In Library"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "In use:"
+msgstr "In use:"
 
 #: src/features/migration/components/migration-entry/MigrationEntrySearchExcludeActions.tsx
 msgid "Include"
@@ -2918,6 +3035,10 @@ msgstr "IP"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "item"
 msgstr "item"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Items in collections"
+msgstr "Items in collections"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Items per page"
@@ -3570,6 +3691,10 @@ msgstr "No downloads"
 msgid "No entry in your library has a read chapter yet."
 msgstr "No entry in your library has a read chapter yet."
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "No file chosen"
+msgstr "No file chosen"
+
 #: src/features/duskreader/gallery/components/SeriesImages.tsx
 #: src/features/duskreader/gallery/screens/Gallery.tsx
 msgid "No images match."
@@ -3784,6 +3909,10 @@ msgstr "Only series in your PornhwaDB library can be rated. Add this one as:"
 #: src/features/duskreader/upload/screens/PornhwaDbUpload.tsx
 msgid "Only someone who can change the server's settings can upload. Everything goes to the PornhwaDB account of the server's API key."
 msgstr "Only someone who can change the server's settings can upload. Everything goes to the PornhwaDB account of the server's API key."
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Only someone who may change the server settings can choose the folder."
+msgstr "Only someone who may change the server settings can choose the folder."
 
 #: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
 msgid "Only users who can change the settings can rate, because ratings go to the PornhwaDB account of the server's API key."
@@ -4029,6 +4158,10 @@ msgstr "PornhwaDB can't take more requests right now. Try again in a few minutes
 #: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 msgid "PornhwaDB didn't allow that. Your API key needs the \"Library: write\" permission, and new accounts have to wait a day before they can rate."
 msgstr "PornhwaDB didn't allow that. Your API key needs the \"Library: write\" permission, and new accounts have to wait a day before they can rate."
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "PornhwaDB matches"
+msgstr "PornhwaDB matches"
 
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "PornhwaDB options"
@@ -4344,6 +4477,10 @@ msgstr "Restoring"
 msgid "Restoring backup…"
 msgstr "Restoring backup…"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Result"
+msgstr "Result"
+
 #: src/features/manga/components/ResumeFAB.tsx
 msgid "Resume"
 msgstr "Resume"
@@ -4393,6 +4530,10 @@ msgstr "Right to left"
 #: src/features/theme/Themes.ts
 msgid "Rosegold"
 msgstr "Rosegold"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Runs Suwayomi's restore of the same file first, as Settings → Backup → Restore backup does: library, categories, chapters, reading history and tracking."
+msgstr "Runs Suwayomi's restore of the same file first, as Settings → Backup → Restore backup does: library, categories, chapters, reading history and tracking."
 
 #: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
 msgid "Same artist"
@@ -4452,6 +4593,10 @@ msgstr "Save whole page"
 #: src/features/duskreader/saved/memory/MemoryDialog.tsx
 msgid "Saved"
 msgstr "Saved"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Saved images aren't inside the backup. Copy the \"images\" folder from the Android app's storage location to the computer Duskreader PC runs on, and enter its path here. It is a folder on the server's computer, not on the phone or computer you are browsing from. Images are used from there as they are, and new images you add are saved there too."
+msgstr "Saved images aren't inside the backup. Copy the \"images\" folder from the Android app's storage location to the computer Duskreader PC runs on, and enter its path here. It is a folder on the server's computer, not on the phone or computer you are browsing from. Images are used from there as they are, and new images you add are saved there too."
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Saved on the server"
@@ -4690,9 +4835,17 @@ msgstr "Series"
 msgid "Series filter"
 msgstr "Series filter"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Series not on this server (add them to the library, or tick the restore option, and import again)"
+msgstr "Series not on this server (add them to the library, or tick the restore option, and import again)"
+
 #: src/features/reader/settings/layout/ReaderLayoutSettings.tsx
 msgid "Series settings"
 msgstr "Series settings"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Series with saved data"
+msgstr "Series with saved data"
 
 #: src/features/settings/screens/About.tsx
 #: src/features/settings/screens/ServerSettings.tsx
@@ -5110,6 +5263,10 @@ msgstr "Successfully migrated"
 msgid "Successfully migrated manga"
 msgstr "Successfully migrated manga"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Suwayomi's restore of the library didn't finish, so series that weren't on this server yet were left out. The server log says why."
+msgstr "Suwayomi's restore of the library didn't finish, so series that weren't on this server yet were left out. The server log says why."
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Sync"
 msgstr "Sync"
@@ -5215,6 +5372,10 @@ msgstr "The address of the FlareSolverr server"
 msgid "The API key was removed."
 msgstr "The API key was removed."
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "The backup couldn't be imported: {error}"
+msgstr "The backup couldn't be imported: {error}"
+
 #: src/features/settings/screens/ImagesSettings.tsx
 msgid "The cache of the client (browser, electron) should get cleared alongside it, otherwise, the client cache will keep getting used"
 msgstr "The cache of the client (browser, electron) should get cleared alongside it, otherwise, the client cache will keep getting used"
@@ -5222,6 +5383,18 @@ msgstr "The cache of the client (browser, electron) should get cleared alongside
 #: src/features/library/screens/Library.tsx
 msgid "The category is empty"
 msgstr "The category is empty"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "The default folder is used again."
+msgstr "The default folder is used again."
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "The folder couldn't be changed: {error}"
+msgstr "The folder couldn't be changed: {error}"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "The folder has to exist already."
+msgstr "The folder has to exist already."
 
 #: src/features/backup/component/BackupValidationDialog.tsx
 msgid "The following sources are not installed:"
@@ -5307,9 +5480,17 @@ msgstr "the scene in chapters {chapters}"
 msgid "The search failed: {message}"
 msgstr "The search failed: {message}"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "The server can read this folder but not save new images in it. Adding images will fail."
+msgstr "The server can read this folder but not save new images in it. Adding images will fail."
+
 #: src/base/Base.constants.ts
 msgid "The server is taking too long to respond. Please try again."
 msgstr "The server is taking too long to respond. Please try again."
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "The server isn't allowed to read this folder."
+msgstr "The server isn't allowed to read this folder."
 
 #: src/features/duskreader/upload/screens/PornhwaDbUpload.tsx
 msgid "The server log says why. Upload again to try those once more."
@@ -5357,6 +5538,10 @@ msgstr "There is no next chapter"
 msgid "There is no previous chapter"
 msgstr "There is no previous chapter"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "There is no such folder on the server's computer. Create it first."
+msgstr "There is no such folder on the server's computer. Create it first."
+
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 msgid "These options are slow and dangerous and may lead to restrictions from sources"
 msgstr "These options are slow and dangerous and may lead to restrictions from sources"
@@ -5364,6 +5549,10 @@ msgstr "These options are slow and dangerous and may lead to restrictions from s
 #: src/features/downloads/components/DeleteChaptersWhileReadingSetting.tsx
 msgid "Third to last read chapter"
 msgstr "Third to last read chapter"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "This backup has nothing from Duskreader to import. Was it made in Duskreader for Android, with chapters included?"
+msgstr "This backup has nothing from Duskreader to import. Was it made in Duskreader for Android, with chapters included?"
 
 #: src/features/duskreader/saved/memory/ImageViewer.tsx
 msgid "This chapter is no longer in the app"
@@ -5389,6 +5578,14 @@ msgstr "This collection is empty. Open the bookmark menu of a chapter or scene (
 msgid "This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app."
 msgstr "This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app."
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "This folder can't be found on the server's computer any more."
+msgstr "This folder can't be found on the server's computer any more."
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "This folder is used now."
+msgstr "This folder is used now."
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "This icon will be shown on the system that is running the server"
 msgstr "This icon will be shown on the system that is running the server"
@@ -5398,9 +5595,17 @@ msgstr "This icon will be shown on the system that is running the server"
 msgid "This image can't be shown"
 msgstr "This image can't be shown"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "This is a file, not a folder."
+msgstr "This is a file, not a folder."
+
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "This is the latest version"
 msgstr "This is the latest version"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "This isn't a backup file. Choose a file ending in .tachibk or .proto.gz."
+msgstr "This isn't a backup file. Choose a file ending in .tachibk or .proto.gz."
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "This key didn't work and wasn't saved. Copy it again and check that it has the \"Catalogue: read\" permission."
@@ -5599,6 +5804,7 @@ msgstr "Unable to load client settings"
 #: src/features/device/screens/DeviceSetting.tsx
 #: src/features/downloads/screens/DownloadQueue.tsx
 #: src/features/downloads/screens/DownloadSettings.tsx
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 #: src/features/duskreader/collections/screens/Collection.tsx
 #: src/features/duskreader/collections/screens/Collections.tsx
 #: src/features/duskreader/gallery/screens/Gallery.tsx
@@ -5821,6 +6027,10 @@ msgstr "Use at most {MAX_COLLECTION_NAME_LENGTH} characters"
 msgid "Use SOCKS proxy"
 msgstr "Use SOCKS proxy"
 
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Use the default folder"
+msgstr "Use the default folder"
+
 #: src/features/settings/Settings.constants.ts
 msgid "Use the default WebUI"
 msgstr "Use the default WebUI"
@@ -5840,6 +6050,10 @@ msgstr "Use the latest released version."
 #: src/features/settings/Settings.constants.ts
 msgid "Use the version that was delivered with the server release"
 msgstr "Use the version that was delivered with the server release"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "Use this folder"
+msgstr "Use this folder"
 
 #: src/features/backup/Backup.constants.ts
 msgid "User settings"
@@ -5938,6 +6152,10 @@ msgstr "What to send for {entryTitle}"
 #: src/features/duskreader/upload/components/UploadReview.tsx
 msgid "What to send for all entries"
 msgstr "What to send for all entries"
+
+#: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
+msgid "What was imported"
+msgstr "What was imported"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "When enabled, download and streaming links are provided directly in the chapter list. KoSync strategies are applied, but PROMPT conflicts are ignored (treating local progress as priority)"

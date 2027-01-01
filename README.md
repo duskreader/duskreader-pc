@@ -36,7 +36,8 @@ PornhwaDB on each series page, like the Android app
   Hover over the image or note button (or move to it with Tab) for a quick look. Open an image to
   see it large, move between images with the arrow keys, or delete it. A scene over several
   chapters keeps images and notes for each of them. Images are kept on the server (in
-  `duskreader/images` in its data folder), each user's own. The Bookmarks page shows notes, finds
+  `duskreader/images` in its data folder, or in the images folder chosen under Import from
+  Android), each user's own. The Bookmarks page shows notes, finds
   them with the search, and has a "With notes" filter.
 - **Saved panels from the reader**: the camera in the reader's bar saves what's on screen with one
   click; its arrow (or a right click) also offers "Crop and save" and "Save whole page". Right
@@ -90,11 +91,20 @@ PornhwaDB on each series page, like the Android app
   each chapter you finish. Nothing is changed on PornhwaDB until you upload or turn that on. It
   needs a key with the "Library: read" and "Library: write" permissions, and only users who may
   change the server settings can use it, because the changes go to the key owner's account.
+- **Import from Android** (Settings → Import from Android): bring in the bookmark types, bookmarks,
+  chapter notes, collections, PornhwaDB matches and saved images of an Android Duskreader backup
+  (`.tachibk`). Saved images aren't in the backup: copy the Android app's "images" folder to the
+  server's computer and choose it as the images folder there (only users who may change the server
+  settings can); images are used from it as they are, and new images go there too. "Also add
+  series that aren't on this server yet" (ticked by default) runs Suwayomi's own restore of the
+  same file first. The import only adds: importing the same backup twice adds nothing the second
+  time, and nothing is deleted or overwritten. The result says what was added, what was there
+  already, and which series and image files were left out.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
 
-Not yet: private categories, backup import, phone sync and an installer.
+Not yet: private categories, phone sync and an installer.
 
 ## Run it on Windows
 
