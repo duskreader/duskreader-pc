@@ -50,11 +50,20 @@ PornhwaDB on each series page, like the Android app
   own images too, and images saved in the reader also open their page from a chapter's images.
 - **Image editor**: crop (by mouse or keyboard), flip, "Trim borders", undo and redo, and back to
   the original. The file itself is never changed.
+- **Collections**: put bookmarked chapters and scenes from any series into your own lists, in your
+  own order. The bookmark menu has a checkbox for each collection, "New collection…" and "Manage
+  collections…"; adding something that isn't bookmarked yet bookmarks it with the type you used
+  last. The **Collections** page (the button next to "Types" on the Bookmarks page) creates,
+  renames, deletes and reorders them; a collection lists its items with cover, series, chapter or
+  scene and characters, opens the reader (or the images and notes when the source doesn't have the
+  chapter) and removes items. Reorder by dragging the handle, or with the Move up and Move down
+  buttons. Removing a bookmark takes it out of every collection; deleting a collection keeps the
+  bookmarks. Each user has their own collections.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
 
-Not yet: collections, similar series, ratings and reviews, statistics, private categories, backup
+Not yet: similar series, ratings and reviews, statistics, private categories, backup
 import, phone sync and an installer.
 
 ## Run it on Windows

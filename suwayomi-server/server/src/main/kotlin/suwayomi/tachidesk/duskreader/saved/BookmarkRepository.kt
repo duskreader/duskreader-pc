@@ -9,6 +9,7 @@ package suwayomi.tachidesk.duskreader.saved
 
 // Adapted from Duskreader for Android, https://github.com/duskreader/duskreader
 // (mihon.data.saved.SavedRepositoryImpl and mihon.domain.saved.interactor.SetBookmark).
+// A bookmark that loses its last type leaves every collection, as in the Android app.
 // Copyright 2015 Javier Tomás, 2024 Mihon Open Source Project, and the Duskreader contributors.
 // Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
@@ -78,7 +79,8 @@ object BookmarkRepository {
 
     /**
      * Deletes a type, except the favourite. Bookmarks that only had it go too; Suwayomi's own bookmark flag of those
-     * chapters stays, so they are still listed as bookmarked, like in the Android app.
+     * chapters stays, so they are still listed as bookmarked, like in the Android app. Scenes left without a bookmark
+     * leave their collections; chapters stay in theirs.
      */
     fun deleteType(typeId: Int): Boolean =
         transaction {
@@ -89,6 +91,7 @@ object BookmarkRepository {
             DuskreaderUserSettingTable.deleteWhere {
                 (DuskreaderUserSettingTable.key eq LAST_TYPE_KEY) and (DuskreaderUserSettingTable.value eq typeId.toString())
             }
+            CollectionRepository.removeUnbookmarkedScenes()
             true
         }
 
@@ -149,8 +152,9 @@ object BookmarkRepository {
         }
 
     /**
-     * Gives the bookmark exactly [typeIds]; none removes it. A chapter's Suwayomi bookmark flag follows, for every
-     * chapter of the entry with that number, so the rest of the app shows it as bookmarked.
+     * Gives the bookmark exactly [typeIds]; none removes it, and takes it out of all the user's collections. A chapter's
+     * Suwayomi bookmark flag follows, for every chapter of the entry with that number, so the rest of the app shows it
+     * as bookmarked.
      */
     fun setBookmark(
         userId: Int,
@@ -160,8 +164,9 @@ object BookmarkRepository {
         val normalized = target.copy(chapterNumber = normalizeChapterNumber(target.chapterNumber))
         transaction {
             val knownTypeIds = types().map { it.id }.toSet()
+            val newTypeIds = typeIds.filter { it in knownTypeIds }
             DuskreaderBookmarkTable.deleteWhere { matches(userId, normalized) }
-            typeIds.filter { it in knownTypeIds }.forEach { typeId ->
+            newTypeIds.forEach { typeId ->
                 DuskreaderBookmarkTable.insert {
                     it[user] = userId
                     it[manga] = normalized.mangaId
@@ -170,8 +175,11 @@ object BookmarkRepository {
                     it[type] = typeId
                 }
             }
+            if (newTypeIds.isEmpty()) {
+                CollectionRepository.removeFromAll(userId, normalized)
+            }
             if (normalized.isChapter) {
-                setChapterFlag(userId, normalized, isBookmarked = typeIds.any { it in knownTypeIds })
+                setChapterFlag(userId, normalized, isBookmarked = newTypeIds.isNotEmpty())
             }
         }
         return BookmarkData(normalized, typeIds.intersect(types().map { it.id }.toSet()))

@@ -8,7 +8,8 @@
 
 // The behaviour follows Duskreader for Android, https://github.com/duskreader/duskreader
 // (mihon.feature.saved.components.SavedButtons and mihon.domain.saved.interactor.SetBookmark): a click toggles the type
-// used last, and the list of types changes any of them.
+// used last, and the list of types changes any of them. The collections are listed under the types, like in the
+// Android app's bookmark types dialog.
 // Copyright 2015 Javier Tomás, 2024 Mihon Open Source Project, and the Duskreader contributors.
 // Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
@@ -36,6 +37,8 @@ import { getTypeName, toggleTypeId } from '@/features/duskreader/saved/Bookmarks
 import { SavedRequests, useBookmarkTypes } from '@/features/duskreader/saved/Saved.requests.ts';
 import type { BookmarkTarget } from '@/features/duskreader/saved/Saved.types.ts';
 import { BookmarkTypesDialog } from '@/features/duskreader/saved/components/BookmarkTypesDialog.tsx';
+import { CollectionsMenuSection } from '@/features/duskreader/collections/components/CollectionsMenuSection.tsx';
+import { NewCollectionDialog } from '@/features/duskreader/collections/components/CollectionNameDialog.tsx';
 
 /** Keeps clicks and presses from reaching a chapter card around the control, which would open the reader. */
 const stop = (event: SyntheticEvent) => {
@@ -49,7 +52,7 @@ const stopAndPrevent = (event: SyntheticEvent) => {
 
 /**
  * The bookmark button of a chapter or scene: a click toggles the type used last (the favourite at first), the arrow
- * next to it, or a right click, lists all types.
+ * next to it, or a right click, lists all types and the collections.
  *
  * @param label what the bookmark is on, for screen readers, e.g. "chapter 3"
  * @param chapterIds the chapters with the target's number, whose Suwayomi bookmark follows a chapter bookmark
@@ -78,6 +81,7 @@ export const BookmarkControl = ({
     const anchorRef = useRef<HTMLDivElement>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isTypesDialogOpen, setIsTypesDialogOpen] = useState(false);
+    const [isNewCollectionOpen, setIsNewCollectionOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
 
     const isBookmarked = typeIds.length > 0 || isFlagged;
@@ -201,8 +205,24 @@ export const BookmarkControl = ({
                     </ListItemIcon>
                     <ListItemText primary={t`Manage bookmark types…`} />
                 </MenuItem>
+                <CollectionsMenuSection
+                    target={target}
+                    chapterIds={chapterIds}
+                    onNewCollection={() => {
+                        setIsMenuOpen(false);
+                        setIsNewCollectionOpen(true);
+                    }}
+                    onNavigate={() => setIsMenuOpen(false)}
+                />
             </Menu>
             {isTypesDialogOpen && <BookmarkTypesDialog open onClose={() => setIsTypesDialogOpen(false)} />}
+            {isNewCollectionOpen && (
+                <NewCollectionDialog
+                    target={target}
+                    chapterIds={chapterIds}
+                    onClose={() => setIsNewCollectionOpen(false)}
+                />
+            )}
         </Box>
     );
 };

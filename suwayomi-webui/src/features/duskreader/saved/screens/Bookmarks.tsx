@@ -25,6 +25,7 @@ import Typography from '@mui/material/Typography';
 import SearchIcon from '@mui/icons-material/Search';
 import TuneIcon from '@mui/icons-material/Tune';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
+import CollectionsBookmarkIcon from '@mui/icons-material/CollectionsBookmark';
 import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { plural } from '@lingui/core/macro';
@@ -349,7 +350,8 @@ export const Bookmarks = () => {
                         },
                     }}
                 />
-                <Stack sx={{ flexDirection: 'row', gap: 1 }}>
+                {/* wraps in a small window, where the buttons go under the sorting */}
+                <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: 1 }}>
                     <TextField
                         select
                         label={t`Sort by`}
@@ -369,6 +371,15 @@ export const Bookmarks = () => {
                         sx={{ flexShrink: 0 }}
                     >
                         {t`Types`}
+                    </Button>
+                    <Button
+                        variant="outlined"
+                        startIcon={<CollectionsBookmarkIcon />}
+                        component={RouterLink}
+                        to={AppRoutes.duskreaderCollections.path}
+                        sx={{ flexShrink: 0 }}
+                    >
+                        {t`Collections`}
                     </Button>
                 </Stack>
             </Stack>

@@ -297,3 +297,39 @@ Choices made while building the first version, so they can be changed later on p
 72. **The image viewer and the editor name their dialog by their title alone.** MUI gives a dialog's
     title the dialog's `aria-labelledby` id, so the dialog was named by the whole title bar ("2 of
     3", Close); the title bar now has its own id.
+
+### 7. Collections
+
+73. **Stored like the Android app's `collection.sq`, but for each user**: `duskreader_collection`
+    (id, user, name, order) and `duskreader_collection_item` (collection, user, series, chapter
+    number, scene, order), created by our start-up code like the other tables and removed with
+    their collection, user or series. Names are unique for each user ignoring case and spaces
+    around them, at most 100 characters; the unique index only catches the exact same name, the
+    repository checks the rest. Two users may use the same name.
+74. **Only bookmarks can be in a collection**: adding something without a type bookmarks it with
+    the last used type, as a click on its bookmark button would, but without changing the last
+    used type. A bookmark that loses its last type leaves all the user's collections. Deleting a
+    type takes out scenes left without a bookmark, while chapters stay, because they keep
+    Suwayomi's bookmark.
+75. **A chapter whose Suwayomi bookmark was removed elsewhere** (with no type) stays in its
+    collections but isn't shown, like on Android. Reordering the shown items keeps hidden items
+    where they were, and the item counts only count what is shown.
+76. **The collections are in the bookmark menu**, under the types, rather than in the types dialog
+    as on Android, because on the PC the menu is where types are picked. The menu reads the
+    collections only when it opens, not for every chapter card. The Android double-tap and
+    multi-select editing aren't copied.
+77. **Reordering works by drag and by buttons**: a drag handle (dnd-kit, with Suwayomi's own
+    sensors, as in its category settings) and Move up / Move down buttons for the keyboard. The
+    focus stays on the button, or moves to the other one at an end of the list, and a hidden live
+    note says "… moved to place N of M". A reorder shows at once and is put back if the server
+    refuses it.
+78. **The Collections pages are under `/bookmarks/collections`**, reached from a button next to
+    "Types" on the Bookmarks page, so the side bar doesn't get another item. An item's title opens
+    the reader when the source has the chapter, otherwise its images and notes. Android's hiding
+    of private categories' series in collections comes with the private categories feature.
+79. **Suwayomi files changed for this feature** (each change marked `Duskreader`):
+    - `server/.../graphql/server/TachideskGraphQLSchema.kt`: registers `DuskreaderCollectionQuery`
+      and `DuskreaderCollectionMutation` (4 lines).
+    - `src/App.tsx`, `src/base/AppRoute.constants.ts`: the `/bookmarks/collections` and
+      `/bookmarks/collections/:id` routes.
+    - `src/i18n/locales/en.po`: the new strings.

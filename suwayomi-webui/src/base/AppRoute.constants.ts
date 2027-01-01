@@ -212,6 +212,14 @@ export const AppRoutes = {
         match: 'images',
         path: '/images',
     },
+    duskreaderCollections: {
+        match: 'bookmarks/collections',
+        path: '/bookmarks/collections',
+    },
+    duskreaderCollection: {
+        match: 'bookmarks/collections/:id',
+        path: (collectionId: number) => `/bookmarks/collections/${collectionId}`,
+    },
     recent: {
         match: 'recent',
         path: '/recent',

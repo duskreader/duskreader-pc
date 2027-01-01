@@ -149,6 +149,16 @@ msgstr "{0} is larger than {maxMegabytes} MB"
 msgid "{0} isn't a JPEG, PNG, WebP, GIF or AVIF image"
 msgstr "{0} isn't a JPEG, PNG, WebP, GIF or AVIF image"
 
+#. placeholder {0}: getTitle(shown[from].item)
+#. placeholder {0}: list[from].name
+#. placeholder {1}: to + 1
+#. placeholder {2}: list.length
+#. placeholder {2}: shown.length
+#: src/features/duskreader/collections/screens/Collection.tsx
+#: src/features/duskreader/collections/screens/Collections.tsx
+msgid "{0} moved to place {1} of {2}"
+msgstr "{0} moved to place {1} of {2}"
+
 #. placeholder {0}: updateStatus.progress
 #: src/features/app-updates/components/WebUIUpdateChecker.tsx
 msgid "{0}% | Updating…"
@@ -170,6 +180,7 @@ msgstr "{chapterCount, plural, one {Showing # chapter with {name}} other {Showin
 msgid "{count, plural, one {# image} other {# images}}"
 msgstr "{count, plural, one {# image} other {# images}}"
 
+#: src/features/duskreader/collections/screens/Collections.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# item} other {# items}}"
@@ -398,6 +409,10 @@ msgstr "{seriesTitle}, chapter {chapter}"
 msgid "{seriesTitle}, chapter {chapter}, page {page}"
 msgstr "{seriesTitle}, chapter {chapter}, page {page}"
 
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "{title} was removed from the collection"
+msgstr "{title} was removed from the collection"
+
 #: src/features/backup/Backup.utils.ts
 msgid "{ttl, plural, one {Delete backups that are older than # day} other {Delete backups that are older than # days}}"
 msgstr "{ttl, plural, one {Delete backups that are older than # day} other {Delete backups that are older than # days}}"
@@ -563,6 +578,10 @@ msgstr "All"
 #: src/features/duskreader/gallery/screens/Gallery.tsx
 msgid "All albums"
 msgstr "All albums"
+
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "All collections"
+msgstr "All collections"
 
 #: src/features/duskreader/gallery/screens/Gallery.tsx
 msgid "All images"
@@ -914,6 +933,8 @@ msgstr "Can't migrate an entry to itself"
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
 #: src/features/duskreader/capture/components/PageCropDialog.tsx
+#: src/features/duskreader/collections/components/CollectionNameDialog.tsx
+#: src/features/duskreader/collections/screens/Collections.tsx
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 #: src/features/duskreader/saved/memory/ImageViewer.tsx
@@ -1036,6 +1057,7 @@ msgstr "Chapter {chapters}"
 msgid "chapter {number}"
 msgstr "chapter {number}"
 
+#: src/features/duskreader/collections/screens/Collection.tsx
 #: src/features/duskreader/saved/components/DuskreaderChapterActions.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Chapter {number}"
@@ -1175,6 +1197,16 @@ msgstr "Close"
 msgid "Cloudflare bypass"
 msgstr "Cloudflare bypass"
 
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "Collection"
+msgstr "Collection"
+
+#: src/features/duskreader/collections/components/CollectionsMenuSection.tsx
+#: src/features/duskreader/collections/screens/Collections.tsx
+#: src/features/duskreader/saved/screens/Bookmarks.tsx
+msgid "Collections"
+msgstr "Collections"
+
 #: src/features/reader/filters/settings/components/ReaderSettingRGBA.tsx
 msgid "Color filter blend mode"
 msgstr "Color filter blend mode"
@@ -1300,6 +1332,11 @@ msgstr "Could not add manga to library!"
 msgid "Could not change the bookmark"
 msgstr "Could not change the bookmark"
 
+#: src/features/duskreader/collections/components/CollectionsMenuSection.tsx
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "Could not change the collection"
+msgstr "Could not change the collection"
+
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 msgid "Could not check for duplicated manga in your library.\n"
 "\n"
@@ -1351,6 +1388,10 @@ msgstr "Could not delete category"
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 msgid "Could not delete the bookmark type"
 msgstr "Could not delete the bookmark type"
+
+#: src/features/duskreader/collections/screens/Collections.tsx
+msgid "Could not delete the collection"
+msgstr "Could not delete the collection"
 
 #: src/features/duskreader/saved/memory/ImageViewer.tsx
 msgid "Could not delete the image"
@@ -1457,6 +1498,14 @@ msgstr "Could not remove non library manga from categories"
 msgid "Could not remove the match"
 msgstr "Could not remove the match"
 
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "Could not reorder the collection"
+msgstr "Could not reorder the collection"
+
+#: src/features/duskreader/collections/screens/Collections.tsx
+msgid "Could not reorder the collections"
+msgstr "Could not reorder the collections"
+
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Could not reset filters"
 msgstr "Could not reset filters"
@@ -1488,6 +1537,10 @@ msgstr "Could not save notes"
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Could not save the API key"
 msgstr "Could not save the API key"
+
+#: src/features/duskreader/collections/components/CollectionNameDialog.tsx
+msgid "Could not save the collection"
+msgstr "Could not save the collection"
 
 #: src/features/category/components/CategorySelect.tsx
 #: src/features/library/components/LibraryOptionsPanel.tsx
@@ -1717,6 +1770,7 @@ msgstr "Default category when adding new manga to the library"
 #: src/features/category/components/CategorySettingsCard.tsx
 #: src/features/chapter/Chapter.constants.ts
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
+#: src/features/duskreader/collections/screens/Collections.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 #: src/features/duskreader/saved/memory/ImageViewer.tsx
 #: src/features/extension/store/screens/ExtensionStores.tsx
@@ -1732,7 +1786,13 @@ msgstr "Delete"
 msgid "Delete \"{name}\"? Chapters with it stay bookmarked, but scenes that only have this type don't."
 msgstr "Delete \"{name}\"? Chapters with it stay bookmarked, but scenes that only have this type don't."
 
+#: src/features/duskreader/collections/screens/Collections.tsx
+msgid "Delete \"{name}\"? Everything in it stays bookmarked."
+msgstr "Delete \"{name}\"? Everything in it stays bookmarked."
+
+#. placeholder {0}: collection.name
 #. placeholder {0}: type.name
+#: src/features/duskreader/collections/screens/Collections.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 msgid "Delete {0}"
 msgstr "Delete {0}"
@@ -1753,6 +1813,10 @@ msgstr "Delete chapter after manually marking it as read"
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "Delete chapters"
 msgstr "Delete chapters"
+
+#: src/features/duskreader/collections/screens/Collections.tsx
+msgid "Delete collection"
+msgstr "Delete collection"
 
 #: src/features/migration/components/MigrationOptionsDialog.tsx
 msgid "Delete downloaded"
@@ -1943,6 +2007,10 @@ msgstr "Drag the edges to change the part to save. Arrow keys move it, Shift and
 #: src/features/migration/components/MigrationDestinationSourceList.tsx
 msgid "Drag to prioritize"
 msgstr "Drag to prioritize"
+
+#: src/features/duskreader/collections/components/SortableRow.tsx
+msgid "Drag to reorder"
+msgstr "Drag to reorder"
 
 #: src/features/theme/Themes.ts
 msgid "Dune"
@@ -2372,6 +2440,10 @@ msgstr "Grayscale"
 msgid "Green"
 msgstr "Green"
 
+#: src/features/duskreader/collections/screens/Collections.tsx
+msgid "Group bookmarked chapters and scenes from any series into lists. Press \"New collection\" to create your first one."
+msgstr "Group bookmarked chapters and scenes from any series into lists. Press \"New collection\" to create your first one."
+
 #: src/features/settings/components/globalUpdate/GlobalUpdateSettingsInterval.tsx
 #: src/features/settings/components/webUI/WebUIUpdateIntervalSetting.tsx
 msgid "h"
@@ -2511,6 +2583,10 @@ msgstr "Images"
 #: src/features/duskreader/gallery/components/SeriesImages.tsx
 msgid "Images ({count})"
 msgstr "Images ({count})"
+
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "Images and notes of {title}"
+msgstr "Images and notes of {title}"
 
 #: src/features/duskreader/saved/memory/MemoryButtons.tsx
 msgid "Images of {label} ({count})"
@@ -2908,6 +2984,10 @@ msgstr "Long strip"
 msgid "Manage bookmark types…"
 msgstr "Manage bookmark types…"
 
+#: src/features/duskreader/collections/components/CollectionsMenuSection.tsx
+msgid "Manage collections…"
+msgstr "Manage collections…"
+
 #: src/features/device/screens/DeviceSetting.tsx
 msgid "Manage your existing devices.\n"
 "UI specific settings that are stored on the server are per device.\n"
@@ -3137,6 +3217,14 @@ msgstr "Most images"
 msgid "Mountain Sunset"
 msgstr "Mountain Sunset"
 
+#: src/features/duskreader/collections/components/SortableRow.tsx
+msgid "Move {name} down"
+msgstr "Move {name} down"
+
+#: src/features/duskreader/collections/components/SortableRow.tsx
+msgid "Move {name} up"
+msgstr "Move {name} up"
+
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
 msgid "Move series to bottom"
 msgstr "Move series to bottom"
@@ -3162,6 +3250,7 @@ msgstr "Multi"
 msgid "Multiply"
 msgstr "Multiply"
 
+#: src/features/duskreader/collections/components/CollectionNameDialog.tsx
 #: src/features/settings/components/images/KeyValueItem.tsx
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Name"
@@ -3179,6 +3268,15 @@ msgstr "New API key"
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 msgid "New category"
 msgstr "New category"
+
+#: src/features/duskreader/collections/components/CollectionNameDialog.tsx
+#: src/features/duskreader/collections/screens/Collections.tsx
+msgid "New collection"
+msgstr "New collection"
+
+#: src/features/duskreader/collections/components/CollectionsMenuSection.tsx
+msgid "New collection…"
+msgstr "New collection…"
 
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 msgid "New type"
@@ -3435,6 +3533,11 @@ msgstr "OPDS"
 #: src/features/reader/services/ReaderControls.ts
 msgid "Open"
 msgstr "Open"
+
+#. placeholder {0}: group.title
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "Open {0}"
+msgstr "Open {0}"
 
 #: src/features/duskreader/gallery/screens/Gallery.tsx
 msgid "Open album: {title}, {count}"
@@ -3733,6 +3836,7 @@ msgstr "Random"
 msgid "Read"
 msgstr "Read"
 
+#: src/features/duskreader/collections/screens/Collection.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Read chapter {number} ({title})"
 msgstr "Read chapter {number} ({title})"
@@ -3826,6 +3930,10 @@ msgstr "Remove \"{lastTypeName}\" from {label}"
 msgid "Remove {0} tracking?"
 msgstr "Remove {0} tracking?"
 
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "Remove {name} from the collection"
+msgstr "Remove {name} from the collection"
+
 #: src/features/chapter/Chapter.constants.ts
 #: src/features/duskreader/saved/components/BookmarkControl.tsx
 msgid "Remove bookmark"
@@ -3834,6 +3942,10 @@ msgstr "Remove bookmark"
 #: src/features/chapter/Chapter.constants.ts
 msgid "Remove bookmarks from selected"
 msgstr "Remove bookmarks from selected"
+
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "Remove from collection"
+msgstr "Remove from collection"
 
 #: src/features/manga/components/MangaBadges.tsx
 #: src/features/manga/Manga.constants.ts
@@ -3860,6 +3972,19 @@ msgstr "Remove selected from the library"
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Removed non library manga from categories"
 msgstr "Removed non library manga from categories"
+
+#: src/features/duskreader/collections/screens/Collections.tsx
+msgid "Rename"
+msgstr "Rename"
+
+#. placeholder {0}: collection.name
+#: src/features/duskreader/collections/screens/Collections.tsx
+msgid "Rename {0}"
+msgstr "Rename {0}"
+
+#: src/features/duskreader/collections/screens/Collections.tsx
+msgid "Rename collection"
+msgstr "Rename collection"
 
 #: src/base/components/buttons/ResetButton.tsx
 #: src/base/components/settings/CheckboxListSetting.tsx
@@ -3934,6 +4059,7 @@ msgid "Rosegold"
 msgstr "Rosegold"
 
 #: src/features/duskreader/capture/components/PageCropDialog.tsx
+#: src/features/duskreader/collections/components/CollectionNameDialog.tsx
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
@@ -4020,10 +4146,12 @@ msgstr "Scanlator"
 msgid "Scene in chapter {chapters}"
 msgstr "Scene in chapter {chapters}"
 
+#: src/features/duskreader/collections/screens/Collection.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Scene in chapter {number}"
 msgstr "Scene in chapter {number}"
 
+#: src/features/duskreader/collections/screens/Collection.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Scene in chapter {range}"
 msgstr "Scene in chapter {range}"
@@ -4032,6 +4160,7 @@ msgstr "Scene in chapter {range}"
 msgid "Scene in chapters {chapters}"
 msgstr "Scene in chapters {chapters}"
 
+#: src/features/duskreader/collections/screens/Collection.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "Scene in chapters {range}"
 msgstr "Scene in chapters {range}"
@@ -4834,6 +4963,22 @@ msgstr "Third to last read chapter"
 msgid "This chapter is no longer in the app"
 msgstr "This chapter is no longer in the app"
 
+#: src/features/duskreader/collections/components/CollectionNameDialog.tsx
+msgid "This collection already exists"
+msgstr "This collection already exists"
+
+#: src/features/duskreader/collections/components/CollectionNameDialog.tsx
+msgid "This collection doesn't exist any more"
+msgstr "This collection doesn't exist any more"
+
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "This collection doesn't exist."
+msgstr "This collection doesn't exist."
+
+#: src/features/duskreader/collections/screens/Collection.tsx
+msgid "This collection is empty. Open the bookmark menu of a chapter or scene (the arrow next to its bookmark button) to add it."
+msgstr "This collection is empty. Open the bookmark menu of a chapter or scene (the arrow next to its bookmark button) to add it."
+
 #: src/features/browse/screens/BrowseSettings.tsx
 msgid "This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app."
 msgstr "This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app."
@@ -4868,6 +5013,7 @@ msgstr "This page can't be cropped"
 msgid "This series wasn't matched with a series on PornhwaDB."
 msgstr "This series wasn't matched with a series on PornhwaDB."
 
+#: src/features/duskreader/collections/screens/Collection.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 msgid "This source doesn't have chapter {number}."
 msgstr "This source doesn't have chapter {number}."
@@ -5019,6 +5165,8 @@ msgstr "Unable to load client settings"
 #: src/features/device/screens/DeviceSetting.tsx
 #: src/features/downloads/screens/DownloadQueue.tsx
 #: src/features/downloads/screens/DownloadSettings.tsx
+#: src/features/duskreader/collections/screens/Collection.tsx
+#: src/features/duskreader/collections/screens/Collections.tsx
 #: src/features/duskreader/gallery/screens/Gallery.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 #: src/features/extension/info/screens/ExtensionInfo.tsx
@@ -5195,6 +5343,10 @@ msgid "Use a custom WebUI.\n"
 "To use a custom WebUI replace the content of the \"webUI\" directory in the root directory on the server with the files of the custom WebUI"
 msgstr "Use a custom WebUI.\n"
 "To use a custom WebUI replace the content of the \"webUI\" directory in the root directory on the server with the files of the custom WebUI"
+
+#: src/features/duskreader/collections/components/CollectionNameDialog.tsx
+msgid "Use at most {MAX_COLLECTION_NAME_LENGTH} characters"
+msgstr "Use at most {MAX_COLLECTION_NAME_LENGTH} characters"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Use SOCKS proxy"

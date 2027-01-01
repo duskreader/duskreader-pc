@@ -16,6 +16,8 @@ import suwayomi.tachidesk.duskreader.saved.DuskreaderBookmarkTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderBookmarkTypeTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderChapterImageTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderChapterNoteTable
+import suwayomi.tachidesk.duskreader.saved.DuskreaderCollectionItemTable
+import suwayomi.tachidesk.duskreader.saved.DuskreaderCollectionTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderUserSettingTable
 import suwayomi.tachidesk.manga.model.table.MangaTable
 
@@ -52,6 +54,8 @@ object DuskreaderDatabase {
                 DuskreaderUserSettingTable,
                 DuskreaderChapterNoteTable,
                 DuskreaderChapterImageTable,
+                DuskreaderCollectionTable,
+                DuskreaderCollectionItemTable,
             )
         }
         BookmarkRepository.ensureFavoriteType()

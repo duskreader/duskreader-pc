@@ -9,6 +9,7 @@
 import { deflateSync } from 'node:zlib';
 
 import { graphql, serverUrl, STANDIN_KEY } from './environment.mjs';
+import { collectionChecks } from './pc-collections.mjs';
 import { imagesChecks } from './pc-images.mjs';
 
 export const DESKTOP = { width: 1440, height: 900 };
@@ -28,6 +29,8 @@ export async function runPcFeatureChecks(t, ctx) {
   await memoryChecks(t, ctx);
   // feature 6 is in its own file
   await imagesChecks(t, ctx);
+  // feature 7 is in its own file too
+  await collectionChecks(t, ctx);
 }
 
 /** The chapters of an entry as the server has them. */
