@@ -21,7 +21,6 @@ import suwayomi.tachidesk.manga.model.table.MangaUserTable
 import suwayomi.tachidesk.manga.model.table.SourceTable
 import suwayomi.tachidesk.server.JavalinSetup
 import suwayomi.tachidesk.server.serverConfig
-import java.net.InetAddress
 import java.net.NetworkInterface
 
 enum class SyncPairRefusal {
@@ -56,9 +55,8 @@ object SyncStatus {
         }
 
     fun isThisComputer(address: String?): Boolean {
-        if (address.isNullOrBlank() || !address.all { it.isLetterOrDigit() || it == '.' || it == ':' || it == '%' }) return false
+        val inet = DuskreaderSyncApi.parseAddress(address) ?: return false
         return try {
-            val inet = InetAddress.getByName(address.substringBefore('%'))
             inet.isLoopbackAddress || NetworkInterface.getByInetAddress(inet) != null
         } catch (e: Exception) {
             false

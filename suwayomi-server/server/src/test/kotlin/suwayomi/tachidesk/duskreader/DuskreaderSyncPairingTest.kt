@@ -16,6 +16,7 @@ import suwayomi.tachidesk.duskreader.sync.DuskreaderSyncListener
 import suwayomi.tachidesk.duskreader.sync.DuskreaderSyncPairCodeTable
 import suwayomi.tachidesk.duskreader.sync.SyncDevices
 import suwayomi.tachidesk.duskreader.sync.SyncSettings
+import suwayomi.tachidesk.duskreader.sync.SyncStatus
 import suwayomi.tachidesk.graphql.types.AuthMode
 import suwayomi.tachidesk.server.serverConfig
 import suwayomi.tachidesk.server.user.UserPermission
@@ -210,6 +211,16 @@ class DuskreaderSyncPairingTest : DuskreaderSyncTestBase() {
         listOf("8.8.8.8", "172.32.0.1", "100.128.0.1", "2001:db8::1", "example.com", "", null).forEach {
             assertFalse(DuskreaderSyncApi.isPrivateAddress(it), it.toString())
         }
+    }
+
+    @Test
+    fun aBrowserOnThePcCountsAsThePcOverIpv6Too() {
+        listOf("127.0.0.1", "::1", "[::1]", "[0:0:0:0:0:0:0:1]").forEach { assertTrue(SyncStatus.isThisComputer(it), it) }
+        listOf("192.0.2.1", "[2001:db8::1]", "localhost.example.com", "", null).forEach {
+            assertFalse(SyncStatus.isThisComputer(it), it.toString())
+        }
+        listOf("[fd12::1]", "[fe80::1%3]").forEach { assertTrue(DuskreaderSyncApi.isPrivateAddress(it), it) }
+        assertFalse(DuskreaderSyncApi.isPrivateAddress("[2001:db8::1]"))
     }
 
     @Test

@@ -108,15 +108,16 @@ object DuskreaderSyncApi {
         }
     }
 
+    /** A literal address, or null. Jetty gives IPv6 ones in brackets: a browser on Windows opens localhost as [::1]. */
+    fun parseAddress(address: String?): InetAddress? {
+        val plain = address?.removeSurrounding("[", "]")?.substringBefore('%')
+        if (plain.isNullOrBlank() || !plain.all { it.isLetterOrDigit() || it == '.' || it == ':' }) return null
+        return runCatching { InetAddress.getByName(plain) }.getOrNull()
+    }
+
     /** Home network, VPN (Tailscale's 100.64.0.0/10), link-local and this computer. */
     fun isPrivateAddress(address: String?): Boolean {
-        if (address.isNullOrBlank() || !address.all { it.isLetterOrDigit() || it == '.' || it == ':' || it == '%' }) return false
-        val inet =
-            try {
-                InetAddress.getByName(address.substringBefore('%'))
-            } catch (e: Exception) {
-                return false
-            }
+        val inet = parseAddress(address) ?: return false
         if (inet.isLoopbackAddress || inet.isSiteLocalAddress || inet.isLinkLocalAddress) return true
         val bytes = inet.address
         return when (inet) {
