@@ -671,3 +671,167 @@ Choices made while building the first version, so they can be changed later on p
 132. **Design first, waiting for approval.** The design is in `docs/SYNC.md`. Nothing of it is built, and
     the Android app isn't changed, until the owner approves it and answers its open questions.
 
+
+### 15. Phone sync (PC side)
+
+133. **Approved as proposed, and the PC side is built**: the tables, change tracking, pairing, devices, the JSON sync
+     API, the HTTPS listener and the GraphQL for the settings page, with server tests. The settings page and its
+     browser test come next; the Android side comes after that, on its own branch. The answers used: (1) HTTPS in the
+     first version, on its own port with a certificate the server makes and the fingerprint in the QR code, plain HTTP
+     only behind "Allow unencrypted sync" and only from private addresses; (2) read always wins; (3) the other version
+     of a note is kept inside it; (4) removing from the library carries over; (5) without login, pairing only from the
+     PC itself; (6) images on Wi-Fi only (the phone's choice); (7) progress only within one source; (8) bookmark types
+     and PornhwaDB matches are shared by all PC users, so a phone's new type shows for everyone; (9) the phone syncs
+     every 6 hours and after each chapter; the PC only answers.
+134. **Changes are found by comparing, then numbered.** Before every pull and push the PC reads what the user has now
+     of every kind and compares it, by a hash of each value, with what was last synced (`duskreader_sync_record`); each
+     difference gets the next change number, and a record that is gone becomes a tombstone. So changes made by any
+     path (Suwayomi's own mutations, the backup import, the REST API) are found without touching that code. The time
+     of a change comes from the data where it has one (Suwayomi's `last_modified_at` of library entries, chapters and
+     categories; an entry's for its categories), and for our own data from a note our repositories leave when they
+     change something (`SyncTouches`, one line in each repository method, kept in memory); otherwise it is the time of
+     the scan. This differs slightly from SYNC.md ("our repositories write a record row"): the repositories only note
+     the time, so no change number is given out in the middle of another transaction, and numbers are always handed
+     out one at a time, in order, under one lock, so a pull never sees a number before the ones below it. After a
+     restart the notes are gone and the scan's time is used.
+135. **Tombstones are kept a year**, then deleted; a phone whose cursor is older than the newest deleted one (or newer
+     than any change, as after restoring the PC from a backup) gets `full: true` and everything from the start, to
+     merge. Progress is never a tombstone: a chapter the source dropped keeps its record. The user's last change number
+     is kept apart too (`sync.lastChange`), so pruning the newest record doesn't look like a restored PC.
+136. **Records are told apart by a key**: SHA-256 of the kind, the entry's source and url, and the kind's id fields
+     (names in lower case, chapter numbers rounded to 4 decimals without trailing zeros, scene ids), so a pushed record
+     finds the PC's whatever the case or `7.1` versus `7.0999999`. Values are hashed as JSON with sorted keys and plain
+     numbers (`2` and `2.0` are one value). A match's stored characters and scenes travel along but only "has
+     details" counts as a change, so refreshing them adds no sync traffic. Source ids are strings on the wire (64-bit).
+137. **Pull and push.** A pull returns the records after the phone's cursor, leaving out those whose last change came
+     from that phone; the cursor it gives is the last change when nothing more is left, so the phone stores the records
+     first and only then the cursor. A push is applied in one transaction, oldest kind first (bookmark types, library,
+     categories, entries in categories, progress, bookmarks, notes, collections, collection items, images, matches), each
+     record in a savepoint, so one bad record is refused with a reason (`bad-id`, `no-entry`, `bad-crop`...) and the rest
+     go in. The answer lists what the PC merged differently, and moves the phone's cursor on only when nothing but this
+     push happened since its pull. A record pushed twice changes nothing (the test pushes a batch again and compares
+     every change number). Phone times are corrected by `serverTime - clientTime` and never lie in the future.
+138. **The rules** (`sync/SyncRules.kt`, pure, the same on both sides) follow SYNC.md's table; ties go to the PC so both
+     sides decide the same way. A removal of a bookmark, a bookmark type, an entry in a category or a collection item
+     wins only over an older add. A category deleted on one side comes back when the other side added an entry to it
+     after the deletion. A note changed on both sides since the phone's version (`base`) keeps the older text below the
+     newer under "Other version (Phone, 2 Jan 2027 21:14):" in the PC's time zone, stamped 1 ms after the newer one so
+     it wins later; a text that already holds the other one isn't merged again. A read chapter keeps Suwayomi's own last
+     page; sync only shows it as 0. The favourite type can't be deleted. `tests/sync/rule-cases.json` (36 cases, every
+     kind) is read by `DuskreaderSyncRuleCasesTest` and is meant for the Android tests too.
+139. **What is synced**: the library entries and their date added, the user's own categories (not Suwayomi's hidden
+     Default) and their order, which entries are in which, progress of the chapters of library entries that were read
+     or opened, bookmark types, bookmarks, notes, collections with their order and items, images whose file is there
+     (each gets a sync id and the SHA-256 of its file at its first sync) and the PornhwaDB matches of library entries.
+     The PC has no private categories yet; when it has, their entries must be left out in `SyncScanner`.
+140. **An entry only on the phone** is created by source, url and title, like a backup restore (not initialized, with
+     or without its source), and is in the library only if the library record says so. Bookmarks, notes, images and
+     collection items show at once. Progress for a chapter the PC doesn't list waits in `duskreader_sync_pending` and is
+     applied at the next round once the chapter is there (by url, or else to every chapter with the number); it is
+     dropped after a year. The status lists the pending count and the "Sources to install" (sources of library entries
+     that aren't installed).
+141. **Images by hash, on demand.** A pushed image whose file the user's PC copy doesn't have waits in the pending table
+     and is listed in `needFiles`; the phone PUTs the file, which must match the hash, be at most 30 MB and start with
+     image bytes (checked before it is stored), and which is refused unless an image record waits for it, so no stray
+     files are kept. Files are only found among the user's own images, so a phone can't get another user's file by
+     naming its hash; two images of one user with the same file share it.
+142. **Pairing and tokens.** Codes are 8 characters without 0, O, 1, I and L, valid 10 minutes, once, stored as a bcrypt
+     hash like Suwayomi's one-time codes; a new code stops the user's earlier unused ones, and used or expired codes say
+     so. After 10 wrong codes in a minute the server waits a minute. The device token is 32 random bytes; only its
+     SHA-256 is kept, so a lookup is one query. Unpairing sets `revoked_at`, which stops the token at once. With
+     Suwayomi's login off, only a request from the PC itself (a loopback address or one of the PC's own addresses) may
+     make a code; behind a reverse proxy on the same PC every request looks local, which the owner should keep in mind.
+     The sync paths skip Suwayomi's login (one marked line in `JavalinSetup.kt`), since phones sign in with their token
+     in every login mode.
+143. **Our own small HTTPS server**, not a second connector on Suwayomi's: a Javalin instance with one TLS connector on
+     the sync port (4591 by default) and the same address the server listens on, serving only
+     `/api/v1/duskreader/sync/*`, started at start-up and whenever sync is turned on, stopped when it is turned off. Its
+     certificate is a self-signed EC P-256 one, made with Bouncy Castle (already a dependency) the first time, valid 20
+     years, in `duskreader/sync/certificate.p12` in the data folder with a random password in our preference store; the
+     phone pins its SHA-256 fingerprint, so Jetty's SNI host check is off (phones connect by IP address). Plain HTTP goes
+     through Suwayomi's own port (`DuskreaderAPI`), and only when "Allow unencrypted sync" is on, from private addresses
+     (10/8, 172.16/12, 192.168/16, 100.64/10 for Tailscale, link-local, fc00::/7, this computer) and from phones that
+     ticked it when pairing. When the server listens on 127.0.0.1 only, no addresses are offered.
+144. **A backup before each phone's first round, and that round only adds and updates** (SYNC.md section 5). Before
+     a device's first push is applied, the server writes Suwayomi's own backup of the user (`ProtoBackupExport`, the
+     server's backup flags) and a copy of what sync reads of our tables, as sync records in JSON, to
+     `duskreader/sync-backups/` in the data folder (the last 10 of each per user); if that fails, the push is refused
+     with `backup-failed` and nothing changes. In that first push deletions are refused with the reason `first-round`
+     (the phone drops them), and a pull from cursor 0, or a full merge, carries no tombstones.
+145. **New tables**, created in `DuskreaderDatabase.createTables()`: `duskreader_sync_device`,
+     `duskreader_sync_pair_code`, `duskreader_sync_record` (the change log and tombstones, with the record's identity as
+     JSON), `duskreader_sync_image` (image, sync id, SHA-256) and `duskreader_sync_pending` (progress and images that
+     wait). **New settings**, server-wide in `duskreader_server`: `sync.enabled` (off), `sync.httpsPort` (4591),
+     `sync.allowUnencrypted` (off), `sync.keystorePassword`; only users who may manage the settings change them. Per
+     user in `duskreader_user_setting`: `sync.events` (the last 50 events), `sync.prunedThrough`, `sync.lastChange`.
+146. **GraphQL** (all per user): queries `duskreaderSyncStatus` and `duskreaderSyncDevices`; mutations
+     `createDuskreaderPairingCode`, `renameDuskreaderDevice`, `unpairDuskreaderDevice` and `setDuskreaderSyncSettings`
+     (MANAGE_SETTINGS). **JSON API** at `/api/v1/duskreader/sync/`: `pair`, `pull`, `push`, `unpair`, `images/missing`,
+     and `GET`/`PUT images/{sha256}`. Settings → Phone sync will be a menu page (`src/features/duskreader/phonesync/`),
+     not a series-page tab.
+147. **Suwayomi files changed for this feature** (each change marked `Duskreader`):
+     - `server/.../server/JavalinSetup.kt`: an import and one condition, so the sync paths skip Suwayomi's login.
+     - `server/.../server/ServerSetup.kt`: an import and `DuskreaderSyncListener.apply()` after the update check, to start
+       the HTTPS listener when sync is on. The server tests start it themselves on a free port.
+     - `server/.../graphql/server/TachideskGraphQLSchema.kt`: registers `DuskreaderSyncQuery` and `DuskreaderSyncMutation`
+       (4 lines).
+     Our own files changed too: `DuskreaderAPI.kt` (the plain HTTP routes), `PornhwaDbMatchTable.kt` (the tables),
+     and one `SyncTouches` line in each changing method of `BookmarkRepository.kt`, `MemoryRepository.kt`,
+     `CollectionRepository.kt` and `PornhwaDbMatchRepository.kt`.
+148. **Tests**: `DuskreaderSyncPairingTest` and `DuskreaderSyncDataTest` run the real HTTPS listener on a free port with
+     a made-up phone (`FakeSyncPhone`, which pins the certificate) and cover SYNC.md section 6: right, wrong, used and
+     expired codes, too many tries, revoked tokens, no-login pairing from another computer, the pinned certificate, plain
+     HTTP, pull and push of every kind, the conflict rules, clock correction, tombstones and the full merge after a
+     year, a round run again, the first round (backup first, no deletions), two phones, an unknown source with pending progress, bad images, and no user seeing
+     another's data. Not tested here: the Android client, the settings page, a real phone on a real network, Postgres
+     (the tests use H2), and a restart with the listener on (start-up is not run by the server tests).
+
+### 15. Phone sync (settings page)
+
+149. **Settings → Phone sync is a menu page** (`/settings/phone-sync`, `src/features/duskreader/phonesync/`), listed in
+     Settings right after "Import from Android", not a series-page tab. From top to bottom: what sync does and that the
+     data goes only between the user's own paired phones and this PC; the login warning when Suwayomi's login is off;
+     **Sync** (the on/off switch, whether the HTTPS listener runs or why not, and the HTTPS port); **Pair a phone**;
+     **Paired phones**; **This PC** (addresses for phones, the certificate fingerprint, and a note when the server
+     listens only on 127.0.0.1); **Unencrypted sync**; **Waiting** (pending changes and "Sources to install", only when
+     there are any); **Recent sync events** (the last 50, with Refresh). The on/off switch, the port and "Allow
+     unencrypted sync" are disabled for users who may not manage the settings, with a line saying so; any signed-in
+     user can pair, rename and unpair their own phones.
+150. **The QR code** is drawn in the browser from the server's `qrText` with `qrcode.react` (ISC, no dependencies), on
+     white in dark mode too. The page also shows the code, the addresses and the fingerprint (in 4 lines of 8 pairs, to
+     compare on a small screen) as text, for typing. A phone that scanned the code knows the fingerprint and pairs at
+     once; one that had it typed in shows the fingerprint and pairs only after the user confirms it.
+151. **Pairing on the page.** "Pair a phone" makes a code, moves the focus to it, and counts the 10 minutes down each
+     second ("Time left: 9:05", `role="timer"`, not read out every second). While a code waits, the page asks the server
+     for the status and the devices every 3 seconds; a phone that wasn't listed when the code was made means it paired,
+     and the page says so and hides the code. After the time is up the code is struck through and "Make a new code"
+     offers a new one (each new code stops the earlier ones on the server). When pairing is only possible from the PC
+     itself (no login, another computer), the button is disabled and the page says to open Duskreader on the PC or set
+     up a login. Turning sync off hides a shown code.
+152. **Asking first.** Unpair asks in a dialog whose focused button is Cancel ("Unpair <name>? It can't sync until it is
+     paired again. Nothing it synced is deleted, here or on the phone."). Turning on "Allow unencrypted sync" asks too,
+     beside a warning that is always shown above the switch (anyone on the same Wi-Fi could read the data and copy the
+     phone's key; only from private addresses, only for phones that allowed it). Turning it off doesn't ask. Rename is a
+     small dialog with the server's rules (not empty, at most 100 characters).
+153. **Browser test** `tests/e2e/pc-sync.mjs` (`syncChecks`, called last from `pc-features.mjs`, screenshots 128 to
+     136): the menu line and the defaults (off, login warning, 127.0.0.1 note); with the keyboard only, in dark mode at
+     390 px, the port is set to 4603 (`DR_E2E_SYNC_PORT`), sync turned on and a code made; a made-up phone in Node
+     (`node:https`, accepting the PC's own certificate only when its SHA-256 equals the fingerprint read from the page)
+     is refused with a wrong code, pairs with the right one typed in lower case with a space, and the page notices; the
+     code doesn't work twice; a code is shown as expired once the browser's clock is moved on 10 minutes; the phone
+     pulls, pushes a bookmark, a note and an image record for Quiet Garden chapter 2, PUTs a generated PNG that the PC
+     asked for, and doesn't get its own note back; the bookmark, note and image show on the series page; the phone's
+     last sync and the events show; Rename with the keyboard; Unpair (Cancel first, then Unpair), after which the
+     phone's pull gets 401 `unknown-token` and nothing synced is gone; the unencrypted warning and dialog (Cancel keeps
+     it off); the "only from this PC" message (the status answer is changed in the browser, since the test browser runs
+     on the PC itself); a port held by another program shows the listener's error on the page, and a free port works
+     again; and turning sync off stops the listener. At the end the group always sets sync off, unencrypted off and the
+     port back to 4591. Logic tests: `tests/webui/phonesync-logic.test.ts`.
+154. **Suwayomi files changed for the page** (each change marked `Duskreader: feature 15`):
+     - `webui/src/features/settings/screens/Settings.tsx`: an icon import and the "Phone sync" menu line.
+     - `webui/src/App.tsx`: the lazy import and the route.
+     - `webui/src/base/AppRoute.constants.ts`: the route `/settings/phone-sync`.
+     No new tables or settings beyond entry 143. Not tested: a real phone, a second computer on a real network (the
+     "only from this PC" message is checked with a changed answer), a user without the permission to manage the
+     settings (the server test covers the refusal; the page's disabled controls aren't browser-tested), and real
+     home-network or Tailscale addresses in the list (the test server listens on 127.0.0.1, so the list is empty).

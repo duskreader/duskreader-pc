@@ -19,6 +19,11 @@ import suwayomi.tachidesk.duskreader.saved.DuskreaderChapterNoteTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderCollectionItemTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderCollectionTable
 import suwayomi.tachidesk.duskreader.saved.DuskreaderUserSettingTable
+import suwayomi.tachidesk.duskreader.sync.DuskreaderSyncDeviceTable
+import suwayomi.tachidesk.duskreader.sync.DuskreaderSyncImageTable
+import suwayomi.tachidesk.duskreader.sync.DuskreaderSyncPairCodeTable
+import suwayomi.tachidesk.duskreader.sync.DuskreaderSyncPendingTable
+import suwayomi.tachidesk.duskreader.sync.DuskreaderSyncRecordTable
 import suwayomi.tachidesk.duskreader.upload.DuskreaderPornhwaDbUploadRunTable
 import suwayomi.tachidesk.duskreader.upload.PornhwaDbUploadRepository
 import suwayomi.tachidesk.manga.model.table.MangaTable
@@ -60,6 +65,12 @@ object DuskreaderDatabase {
                 DuskreaderCollectionItemTable,
                 // Feature 12
                 DuskreaderPornhwaDbUploadRunTable,
+                // Feature 15
+                DuskreaderSyncDeviceTable,
+                DuskreaderSyncPairCodeTable,
+                DuskreaderSyncRecordTable,
+                DuskreaderSyncImageTable,
+                DuskreaderSyncPendingTable,
             )
         }
         BookmarkRepository.ensureFavoriteType()

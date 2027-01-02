@@ -55,6 +55,7 @@ could not run.
 | `DR_E2E_SERVER_PORT` | `4600` | Port of the test server |
 | `DR_E2E_STANDIN_PORT` | `4601` | Port of the stand-in |
 | `DR_E2E_RELEASE_PORT` | `4602` | Port of the fake release server ([tools/fake-release](../../tools/fake-release/)), which the server asks instead of GitHub for updates |
+| `DR_E2E_SYNC_PORT` | `4603` | HTTPS port the phone sync checks ([pc-sync.mjs](pc-sync.mjs)) turn sync on with; set back to 4591 and off at the end |
 | `DR_E2E_SCREENSHOTS` | `duskreader-e2e-screenshots` in the system's temporary folder | Where the screenshots go |
 | `DR_E2E_DATA_DIR` | a new temporary folder | The server's data folder. **Emptied before the test** |
 | `DR_E2E_WEBVIEW` | downloaded each time (about 270 MB) | The `bin/kcef` folder of a server that has run before, which the gallery needs |
@@ -72,5 +73,8 @@ only the made-up stand-in data and the generated test pages.
 - `pc-images.mjs`, `pc-collections.mjs`, `pc-similar.mjs`: the groups of features 6, 7 and 8, which `pc-features.mjs` runs after the others
 - `pc-update.mjs`: the checks of "Update from inside the app" (feature 14), against the fake release server; it never
   installs
+- `pc-sync.mjs`: the checks of phone sync (feature 15): Settings → Phone sync with the keyboard, and a made-up phone in
+  Node that pairs over HTTPS (pinning the certificate fingerprint from the page), syncs a bookmark, a note and a PNG,
+  and is refused after Unpair
 - `environment.mjs`: starts and stops the server and the stand-in, and makes the test library
 - `png.mjs`: draws the plain test pages, without dependencies

@@ -22,6 +22,8 @@ import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
+import suwayomi.tachidesk.duskreader.sync.SyncKind
+import suwayomi.tachidesk.duskreader.sync.SyncTouches
 
 enum class CollectionNameResult {
     DONE,
@@ -90,6 +92,7 @@ object CollectionRepository {
     ): Pair<CollectionNameResult, Int?> {
         val trimmed = name.trim()
         if (!isValidName(trimmed)) return CollectionNameResult.INVALID to null
+        touched(userId)
         return transaction {
             if (isNameTaken(userId, trimmed)) return@transaction CollectionNameResult.EXISTS to null
             val sort =
@@ -115,6 +118,7 @@ object CollectionRepository {
     ): CollectionNameResult {
         val trimmed = name.trim()
         if (!isValidName(trimmed)) return CollectionNameResult.INVALID
+        touched(userId)
         return transaction {
             when {
                 !isOwn(userId, collectionId) -> {
@@ -141,6 +145,7 @@ object CollectionRepository {
         collectionId: Int,
     ): Boolean =
         transaction {
+            touched(userId)
             DuskreaderCollectionTable.deleteWhere {
                 (DuskreaderCollectionTable.id eq collectionId) and (DuskreaderCollectionTable.user eq userId)
             } > 0
@@ -154,6 +159,7 @@ object CollectionRepository {
         userId: Int,
         ids: List<Int>,
     ) {
+        touched(userId)
         transaction {
             val existing = collections(userId).map { it.id }
             val ordered = ids.distinct().filter { it in existing } + existing.filter { it !in ids }
@@ -177,6 +183,7 @@ object CollectionRepository {
         transaction {
             if (!isOwn(userId, collectionId)) return@transaction false
             val normalized = targets.map { it.normalized() }.distinct()
+            touched(userId, normalized)
             val bookmarks = BookmarkRepository.bookmarks(userId, normalized.map { it.mangaId }.distinct())
             val lastTypeId = BookmarkRepository.lastTypeId(userId)
             val items = itemsOf(collectionId)
@@ -206,6 +213,7 @@ object CollectionRepository {
         collectionId: Int,
         targets: List<BookmarkTarget>,
     ) {
+        touched(userId, targets)
         transaction {
             targets.map { it.normalized() }.forEach { target ->
                 DuskreaderCollectionItemTable.deleteWhere {
@@ -225,6 +233,7 @@ object CollectionRepository {
     ) {
         transaction {
             if (!isOwn(userId, collectionId)) return@transaction
+            touched(userId)
             val existing = itemsOf(collectionId).map { it.first }
             val listed = targets.map { it.normalized() }.distinct().filter { it in existing }
             (listed + existing.filter { it !in listed }).forEachIndexed { index, target ->
@@ -241,6 +250,7 @@ object CollectionRepository {
         target: BookmarkTarget,
     ) {
         val normalized = target.normalized()
+        touched(userId, listOf(normalized))
         transaction {
             DuskreaderCollectionItemTable.deleteWhere {
                 (DuskreaderCollectionItemTable.user eq userId) and matches(normalized)
@@ -295,6 +305,15 @@ object CollectionRepository {
                     it[DuskreaderCollectionItemTable.sceneId],
                 ) to it[DuskreaderCollectionItemTable.sort]
             }
+
+    /** Tells phone sync when the collections, and the items of these entries, changed. */
+    private fun touched(
+        userId: Int,
+        targets: List<BookmarkTarget> = emptyList(),
+    ) {
+        SyncTouches.touch(userId, SyncKind.COLLECTION)
+        targets.map { it.mangaId }.distinct().forEach { SyncTouches.touch(userId, SyncKind.COLLECTION_ITEM, it) }
+    }
 
     private fun BookmarkTarget.normalized() = copy(chapterNumber = normalizeChapterNumber(chapterNumber))
 

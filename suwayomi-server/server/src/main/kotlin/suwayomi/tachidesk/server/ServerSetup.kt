@@ -39,6 +39,7 @@ import org.jetbrains.exposed.v1.jdbc.update
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import suwayomi.tachidesk.duskreader.sync.DuskreaderSyncListener // Duskreader: feature 15
 import suwayomi.tachidesk.duskreader.update.DuskreaderUpdates // Duskreader: feature 14
 import suwayomi.tachidesk.global.impl.KcefWebView.Companion.toCefCookie
 import suwayomi.tachidesk.global.impl.sync.SyncManager
@@ -490,6 +491,7 @@ fun applicationSetup() {
     SyncManager.scheduleSyncTask()
 
     DuskreaderUpdates.start() // Duskreader: feature 14, checks for new versions once a day; never installs by itself
+    DuskreaderSyncListener.apply() // Duskreader: feature 15, the HTTPS listener for phone sync, only while sync is on
 
     // asynchronously initialize CEF
     GlobalScope.launch {

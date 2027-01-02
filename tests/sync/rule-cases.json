@@ -1,0 +1,267 @@
+{
+  "about": "The conflict rules of docs/SYNC.md as cases: what the PC has, what the phone has, and what both end up with. Read by the PC's server tests (DuskreaderSyncRuleCasesTest) and later by the Android tests. Times are milliseconds since the epoch, by the PC's clock; a state of null means that side has no record. Ties go to the PC. Made-up data only.",
+  "cases": [
+    {
+      "name": "library: the newer removal wins",
+      "kind": "library",
+      "pc": { "value": { "addedAt": 1000 }, "updatedAt": 2000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 3000, "deleted": true },
+      "expect": { "value": null, "updatedAt": 3000, "deleted": true }
+    },
+    {
+      "name": "library: an older removal loses",
+      "kind": "library",
+      "pc": { "value": { "addedAt": 1000 }, "updatedAt": 5000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 3000, "deleted": true },
+      "expect": { "value": { "addedAt": 1000 }, "updatedAt": 5000, "deleted": false }
+    },
+    {
+      "name": "library: in both, the date added is the earliest",
+      "kind": "library",
+      "pc": { "value": { "addedAt": 1500 }, "updatedAt": 2000, "deleted": false },
+      "phone": { "value": { "addedAt": 900 }, "updatedAt": 3000, "deleted": false },
+      "expect": { "value": { "addedAt": 900 }, "updatedAt": 3000, "deleted": false }
+    },
+    {
+      "name": "library: a tie keeps the PC's",
+      "kind": "library",
+      "pc": { "value": null, "updatedAt": 3000, "deleted": true },
+      "phone": { "value": { "addedAt": 900 }, "updatedAt": 3000, "deleted": false },
+      "expect": { "value": null, "updatedAt": 3000, "deleted": true }
+    },
+    {
+      "name": "library: only on the phone",
+      "kind": "library",
+      "pc": null,
+      "phone": { "value": { "addedAt": 900 }, "updatedAt": 3000, "deleted": false },
+      "expect": { "value": { "addedAt": 900 }, "updatedAt": 3000, "deleted": false }
+    },
+    {
+      "name": "category: the newer order wins",
+      "kind": "category",
+      "pc": { "value": { "order": 1 }, "updatedAt": 2000, "deleted": false },
+      "phone": { "value": { "order": 3 }, "updatedAt": 2500, "deleted": false },
+      "expect": { "value": { "order": 3 }, "updatedAt": 2500, "deleted": false }
+    },
+    {
+      "name": "category: a newer deletion wins",
+      "kind": "category",
+      "pc": { "value": { "order": 1 }, "updatedAt": 2000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2500, "deleted": true },
+      "context": { "pcLatestEntryAddedAt": 1500 },
+      "expect": { "value": null, "updatedAt": 2500, "deleted": true }
+    },
+    {
+      "name": "category: deleted on the phone, but the PC added an entry to it later, so it comes back",
+      "kind": "category",
+      "pc": { "value": { "order": 1 }, "updatedAt": 2000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2500, "deleted": true },
+      "context": { "pcLatestEntryAddedAt": 2600 },
+      "expect": { "value": { "order": 1 }, "updatedAt": 2000, "deleted": false }
+    },
+    {
+      "name": "category: deleted on the PC, but the phone added an entry to it later, so it comes back",
+      "kind": "category",
+      "pc": { "value": null, "updatedAt": 3000, "deleted": true },
+      "phone": { "value": { "order": 2 }, "updatedAt": 1000, "deleted": false },
+      "context": { "phoneLatestEntryAddedAt": 3500 },
+      "expect": { "value": { "order": 2 }, "updatedAt": 1000, "deleted": false }
+    },
+    {
+      "name": "category: deleted on the PC after the phone's last change stays deleted",
+      "kind": "category",
+      "pc": { "value": null, "updatedAt": 3000, "deleted": true },
+      "phone": { "value": { "order": 2 }, "updatedAt": 1000, "deleted": false },
+      "context": { "phoneLatestEntryAddedAt": 1200 },
+      "expect": { "value": null, "updatedAt": 3000, "deleted": true }
+    },
+    {
+      "name": "entry in a category: a newer removal wins",
+      "kind": "categoryEntry",
+      "pc": { "value": {}, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2000, "deleted": true },
+      "expect": { "value": null, "updatedAt": 2000, "deleted": true }
+    },
+    {
+      "name": "entry in a category: a newer add wins over a removal",
+      "kind": "categoryEntry",
+      "pc": { "value": null, "updatedAt": 1000, "deleted": true },
+      "phone": { "value": {}, "updatedAt": 2000, "deleted": false },
+      "expect": { "value": {}, "updatedAt": 2000, "deleted": false }
+    },
+    {
+      "name": "read: read on the phone wins over unread on the PC, and the last page is cleared",
+      "kind": "progress",
+      "pc": { "value": { "chapterNumber": 3, "read": false, "lastPageRead": 12, "lastReadAt": 5000 }, "updatedAt": 5000, "deleted": false },
+      "phone": { "value": { "chapterNumber": 3, "read": true, "lastPageRead": 0, "lastReadAt": 4000 }, "updatedAt": 4000, "deleted": false },
+      "expect": { "value": { "chapterNumber": 3, "read": true, "lastPageRead": 0, "lastReadAt": 5000 }, "updatedAt": 5000, "deleted": false }
+    },
+    {
+      "name": "read: marking as unread on the phone doesn't undo read on the PC (read wins)",
+      "kind": "progress",
+      "pc": { "value": { "chapterNumber": 3, "read": true, "lastPageRead": 0, "lastReadAt": 1000 }, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": { "chapterNumber": 3, "read": false, "lastPageRead": 0, "lastReadAt": 1000 }, "updatedAt": 9000, "deleted": false },
+      "expect": { "value": { "chapterNumber": 3, "read": true, "lastPageRead": 0, "lastReadAt": 1000 }, "updatedAt": 9000, "deleted": false }
+    },
+    {
+      "name": "last page: the highest, and the latest read time",
+      "kind": "progress",
+      "pc": { "value": { "chapterNumber": 7.5, "read": false, "lastPageRead": 4, "lastReadAt": 8000 }, "updatedAt": 8000, "deleted": false },
+      "phone": { "value": { "chapterNumber": 7.5, "read": false, "lastPageRead": 9, "lastReadAt": 6000 }, "updatedAt": 6000, "deleted": false },
+      "expect": { "value": { "chapterNumber": 7.5, "read": false, "lastPageRead": 9, "lastReadAt": 8000 }, "updatedAt": 8000, "deleted": false }
+    },
+    {
+      "name": "bookmark type: made on the phone only",
+      "kind": "bookmarkType",
+      "pc": null,
+      "phone": { "value": {}, "updatedAt": 1000, "deleted": false },
+      "expect": { "value": {}, "updatedAt": 1000, "deleted": false }
+    },
+    {
+      "name": "bookmark type: a deletion removes it",
+      "kind": "bookmarkType",
+      "pc": { "value": {}, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2000, "deleted": true },
+      "expect": { "value": null, "updatedAt": 2000, "deleted": true }
+    },
+    {
+      "name": "bookmark type: made again after the deletion, so it stays",
+      "kind": "bookmarkType",
+      "pc": { "value": {}, "updatedAt": 3000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2000, "deleted": true },
+      "expect": { "value": {}, "updatedAt": 3000, "deleted": false }
+    },
+    {
+      "name": "bookmark: a removal wins over an older add",
+      "kind": "bookmark",
+      "pc": { "value": {}, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2000, "deleted": true },
+      "expect": { "value": null, "updatedAt": 2000, "deleted": true }
+    },
+    {
+      "name": "bookmark: a removal loses to a newer add",
+      "kind": "bookmark",
+      "pc": { "value": {}, "updatedAt": 3000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2000, "deleted": true },
+      "expect": { "value": {}, "updatedAt": 3000, "deleted": false }
+    },
+    {
+      "name": "bookmark: at the same time, the add wins",
+      "kind": "bookmark",
+      "pc": { "value": null, "updatedAt": 2000, "deleted": true },
+      "phone": { "value": {}, "updatedAt": 2000, "deleted": false },
+      "expect": { "value": {}, "updatedAt": 2000, "deleted": false }
+    },
+    {
+      "name": "note: the newest edit wins when only one side changed it",
+      "kind": "note",
+      "pc": { "value": { "text": "Old thought" }, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": { "text": "New thought" }, "updatedAt": 2000, "deleted": false },
+      "context": { "concurrent": false },
+      "expect": { "value": { "text": "New thought" }, "updatedAt": 2000, "deleted": false }
+    },
+    {
+      "name": "note: both changed, the older text is kept below the newer",
+      "kind": "note",
+      "pc": { "value": { "text": "Written on the PC" }, "updatedAt": 1798923240000, "deleted": false },
+      "phone": { "value": { "text": "Written on the phone" }, "updatedAt": 1798920000000, "deleted": false },
+      "context": { "concurrent": true, "zone": "UTC" },
+      "expect": { "value": { "text": "Written on the PC\n\nOther version (Phone, 2 Jan 2027 20:00):\nWritten on the phone" }, "updatedAt": 1798923240001, "deleted": false }
+    },
+    {
+      "name": "note: both changed, the phone's is newer",
+      "kind": "note",
+      "pc": { "value": { "text": "First draft" }, "updatedAt": 1798920000000, "deleted": false },
+      "phone": { "value": { "text": "Second draft" }, "updatedAt": 1798923240000, "deleted": false },
+      "context": { "concurrent": true, "zone": "UTC" },
+      "expect": { "value": { "text": "Second draft\n\nOther version (PC, 2 Jan 2027 20:00):\nFirst draft" }, "updatedAt": 1798923240001, "deleted": false }
+    },
+    {
+      "name": "note: a merge that was made before isn't made again",
+      "kind": "note",
+      "pc": { "value": { "text": "Second draft\n\nOther version (PC, 2 Jan 2027 20:00):\nFirst draft" }, "updatedAt": 1798923240001, "deleted": false },
+      "phone": { "value": { "text": "Second draft" }, "updatedAt": 1798923240000, "deleted": false },
+      "context": { "concurrent": true, "zone": "UTC" },
+      "expect": { "value": { "text": "Second draft\n\nOther version (PC, 2 Jan 2027 20:00):\nFirst draft" }, "updatedAt": 1798923240001, "deleted": false }
+    },
+    {
+      "name": "note: an empty note is a deletion, and the newer one wins",
+      "kind": "note",
+      "pc": { "value": { "text": "Remember the ending" }, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2000, "deleted": true },
+      "context": { "concurrent": true },
+      "expect": { "value": null, "updatedAt": 2000, "deleted": true }
+    },
+    {
+      "name": "note: the same text on both sides changes nothing",
+      "kind": "note",
+      "pc": { "value": { "text": "Same" }, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": { "text": "Same" }, "updatedAt": 2000, "deleted": false },
+      "context": { "concurrent": true },
+      "expect": { "value": { "text": "Same" }, "updatedAt": 1000, "deleted": false }
+    },
+    {
+      "name": "collection: the newer order wins",
+      "kind": "collection",
+      "pc": { "value": { "order": 1, "items": [] }, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": { "order": 2, "items": [] }, "updatedAt": 2000, "deleted": false },
+      "expect": { "value": { "order": 2, "items": [] }, "updatedAt": 2000, "deleted": false }
+    },
+    {
+      "name": "collection: deleted on the phone, but changed later on the PC, so it stays",
+      "kind": "collection",
+      "pc": { "value": { "order": 1, "items": [] }, "updatedAt": 3000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2000, "deleted": true },
+      "expect": { "value": { "order": 1, "items": [] }, "updatedAt": 3000, "deleted": false }
+    },
+    {
+      "name": "collection item: a removal wins over an older add",
+      "kind": "collectionItem",
+      "pc": { "value": {}, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2000, "deleted": true },
+      "expect": { "value": null, "updatedAt": 2000, "deleted": true }
+    },
+    {
+      "name": "saved image: the newer crop wins",
+      "kind": "image",
+      "pc": { "value": { "crop": { "left": 0, "top": 0, "right": 1, "bottom": 1 }, "flipped": false }, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": { "crop": { "left": 0.1, "top": 0, "right": 1, "bottom": 1 }, "flipped": true }, "updatedAt": 2000, "deleted": false },
+      "expect": { "value": { "crop": { "left": 0.1, "top": 0, "right": 1, "bottom": 1 }, "flipped": true }, "updatedAt": 2000, "deleted": false }
+    },
+    {
+      "name": "saved image: a deletion wins over an edit made before it",
+      "kind": "image",
+      "pc": { "value": { "flipped": true }, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2000, "deleted": true },
+      "expect": { "value": null, "updatedAt": 2000, "deleted": true }
+    },
+    {
+      "name": "saved image: a deletion wins over an edit made at the same time",
+      "kind": "image",
+      "pc": { "value": { "flipped": true }, "updatedAt": 2000, "deleted": false },
+      "phone": { "value": null, "updatedAt": 2000, "deleted": true },
+      "expect": { "value": null, "updatedAt": 2000, "deleted": true }
+    },
+    {
+      "name": "saved image: an edit after the deletion keeps the image",
+      "kind": "image",
+      "pc": { "value": null, "updatedAt": 1000, "deleted": true },
+      "phone": { "value": { "flipped": true }, "updatedAt": 2000, "deleted": false },
+      "expect": { "value": { "flipped": true }, "updatedAt": 2000, "deleted": false }
+    },
+    {
+      "name": "PornhwaDB match: the newest wins, and \"match removed\" is a value",
+      "kind": "match",
+      "pc": { "value": { "seriesId": 4101, "hasDetails": true }, "updatedAt": 1000, "deleted": false },
+      "phone": { "value": { "seriesId": null, "hasDetails": false }, "updatedAt": 2000, "deleted": false },
+      "expect": { "value": { "seriesId": null, "hasDetails": false }, "updatedAt": 2000, "deleted": false }
+    },
+    {
+      "name": "PornhwaDB match: an older pick loses",
+      "kind": "match",
+      "pc": { "value": { "seriesId": 4101, "hasDetails": true }, "updatedAt": 3000, "deleted": false },
+      "phone": { "value": { "seriesId": 4102, "hasDetails": false }, "updatedAt": 2000, "deleted": false },
+      "expect": { "value": { "seriesId": 4101, "hasDetails": true }, "updatedAt": 3000, "deleted": false }
+    }
+  ]
+}

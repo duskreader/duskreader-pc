@@ -136,6 +136,8 @@ const { DuskreaderImport } = loadable(
     () => import('@/features/duskreader/backupimport/screens/DuskreaderImport.tsx'),
     lazyLoadFallback,
 );
+// Duskreader: feature 15
+const { PhoneSync } = loadable(() => import('@/features/duskreader/phonesync/screens/PhoneSync.tsx'), lazyLoadFallback);
 const { ExtensionStores } = loadable(
     () => import('@/features/extension/store/screens/ExtensionStores.tsx'),
     lazyLoadFallback,
@@ -332,6 +334,11 @@ const MainApp = () => {
                             <Route
                                 path={AppRoutes.settings.children.duskreaderImport.match}
                                 element={<DuskreaderImport />}
+                            />
+                            {/* Duskreader: feature 15 */}
+                            <Route
+                                path={AppRoutes.settings.children.duskreaderPhoneSync.match}
+                                element={<PhoneSync />}
                             />
                         </Route>
 

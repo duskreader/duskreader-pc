@@ -22,6 +22,8 @@ import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
+import suwayomi.tachidesk.duskreader.sync.SyncKind
+import suwayomi.tachidesk.duskreader.sync.SyncTouches
 import suwayomi.tachidesk.manga.model.table.MangaTable
 
 /** The notes and images users keep for chapters. Both are told apart by chapter number, like bookmarks. */
@@ -64,6 +66,7 @@ object MemoryRepository {
                     (DuskreaderChapterNoteTable.manga eq mangaId) and
                     (DuskreaderChapterNoteTable.chapterNumber eq number)
             }
+            SyncTouches.touch(userId, SyncKind.NOTE, mangaId)
             if (trimmed.isNotEmpty()) {
                 DuskreaderChapterNoteTable.insert {
                     it[user] = userId
@@ -124,6 +127,7 @@ object MemoryRepository {
                         it[this.pageOffset] = pageOffset
                         it[createdAt] = System.currentTimeMillis()
                     }
+                SyncTouches.touch(userId, SyncKind.IMAGE, mangaId)
                 DuskreaderChapterImageTable
                     .selectAll()
                     .where { DuskreaderChapterImageTable.id eq id }
@@ -155,7 +159,7 @@ object MemoryRepository {
                     it[cropBottom] = crop.bottom
                     it[this.isFlipped] = isFlipped
                 }
-            if (changed == 0) null else image(userId, imageId)
+            if (changed == 0) null else image(userId, imageId)?.also { SyncTouches.touch(userId, SyncKind.IMAGE, it.mangaId) }
         }
     }
 
@@ -174,6 +178,7 @@ object MemoryRepository {
                     .any()
             }
         if (!isFileUsed) ImageStore.delete(image.fileName)
+        SyncTouches.touch(userId, SyncKind.IMAGE, image.mangaId)
         return image.mangaId
     }
 

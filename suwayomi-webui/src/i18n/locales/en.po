@@ -19,6 +19,11 @@ msgstr ""
 msgid "— State: {0}"
 msgstr "— State: {0}"
 
+#. placeholder {0}: shown.name
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "\"{0}\" is paired. It syncs on its own from now on."
+msgstr "\"{0}\" is paired. It syncs on its own from now on."
+
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "\"Catalogue: read\" (needed): characters, scenes, similar series and reviews."
 msgstr "\"Catalogue: read\" (needed): characters, scenes, similar series and reviews."
@@ -436,6 +441,10 @@ msgstr "{missingChapterCount, plural, one {Missing # chapter} other {Missing # c
 msgid "{otherResultsCount, plural, one {# more match} other {# more matches}}"
 msgstr "{otherResultsCount, plural, one {# more match} other {# more matches}}"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "{pending} synced changes wait: reading progress for chapters the source hasn't listed yet, or images whose file hasn't arrived. They are applied when the chapters or files come."
+msgstr "{pending} synced changes wait: reading progress for chapters the source hasn't listed yet, or images whose file hasn't arrived. They are applied when the chapters or files come."
+
 #: src/features/duskreader/saved/memory/ImageViewer.tsx
 msgid "{position} of {count}"
 msgstr "{position} of {count}"
@@ -631,6 +640,18 @@ msgstr "Added manga to library!"
 msgid "Adding images"
 msgstr "Adding images"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Addresses for phones"
+msgstr "Addresses for phones"
+
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "Addresses for the phone"
+msgstr "Addresses for the phone"
+
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "Addresses of this PC"
+msgstr "Addresses of this PC"
+
 #: src/features/duskreader/upload/components/UploadCategoryPicker.tsx
 msgid "Adds entries you already read to your PornhwaDB library. Choose the categories to upload. The titles of their entries with read chapters that aren't matched yet are sent to pornhwadb.com to find their matches. Nothing is added to your library there until you check the list and upload it."
 msgstr "Adds entries you already read to your PornhwaDB library. Choose the categories to upload. The titles of their entries with read chapters that aren't matched yet are sent to pornhwadb.com to find their matches. Nothing is added to your library there until you check the list and upload it."
@@ -699,6 +720,14 @@ msgstr "All time"
 msgid "Allow deleting bookmarked chapters"
 msgstr "Allow deleting bookmarked chapters"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Allow unencrypted sync"
+msgstr "Allow unencrypted sync"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Allow unencrypted sync?"
+msgstr "Allow unencrypted sync?"
+
 #: src/features/reader/filters/settings/components/ReaderSettingRGBA.tsx
 msgid "Alpha"
 msgstr "Alpha"
@@ -735,6 +764,10 @@ msgstr "and {otherCount} more from other sources"
 #: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
 msgid "Anonymous"
 msgstr "Anonymous"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Anyone on the same Wi-Fi could read what a phone syncs without encryption, including your bookmarks, notes and saved images, and could copy the phone's key to sync as that phone. HTTPS keeps working for the other phones."
+msgstr "Anyone on the same Wi-Fi could read what a phone syncs without encryption, including your bookmarks, notes and saved images, and could copy the phone's key to sync as that phone. HTTPS keeps working for the other phones."
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "API key"
@@ -778,6 +811,10 @@ msgstr "Artists are those the sources name, or the authors. Select one to search
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Ascending"
 msgstr "Ascending"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "At most {MAX_DEVICE_NAME_LENGTH} characters."
+msgstr "At most {MAX_DEVICE_NAME_LENGTH} characters."
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Authentication"
@@ -1090,6 +1127,8 @@ msgstr "Can't migrate an entry to itself"
 #: src/features/duskreader/collections/components/CollectionNameDialog.tsx
 #: src/features/duskreader/collections/screens/Collections.tsx
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
 #: src/features/duskreader/saved/memory/ImageViewer.tsx
 #: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
@@ -1154,6 +1193,19 @@ msgstr "Category selection dialog"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "CBZ MIME-Type"
 msgstr "CBZ MIME-Type"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Certificate fingerprint"
+msgstr "Certificate fingerprint"
+
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Certificate fingerprint (SHA-256)"
+msgstr "Certificate fingerprint (SHA-256)"
+
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "Certificate fingerprint for the phone"
+msgstr "Certificate fingerprint for the phone"
 
 #: src/features/duskreader/gallery/components/SeriesImages.tsx
 #: src/features/duskreader/gallery/screens/Gallery.tsx
@@ -1747,6 +1799,10 @@ msgstr "Could not remove non library manga from categories"
 msgid "Could not remove the match"
 msgstr "Could not remove the match"
 
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Could not rename the phone"
+msgstr "Could not rename the phone"
+
 #: src/features/duskreader/collections/screens/Collection.tsx
 msgid "Could not reorder the collection"
 msgstr "Could not reorder the collection"
@@ -1869,6 +1925,10 @@ msgstr "Could not track manga"
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
 msgid "Could not trim the image"
 msgstr "Could not trim the image"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Could not unpair the phone"
+msgstr "Could not unpair the phone"
 
 #: src/features/tracker/components/cards/TrackerActiveCard.tsx
 msgid "Could not untrack manga"
@@ -2445,6 +2505,14 @@ msgstr "Enabled languages"
 msgid "Enabled languages and sources"
 msgstr "Enabled languages and sources"
 
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Enter a name."
+msgstr "Enter a name."
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Enter a number from 1 to 65535."
+msgstr "Enter a number from 1 to 65535."
+
 #: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 msgid "Enter the whole path, starting with a drive letter such as D: on Windows, or with / on macOS and Linux."
 msgstr "Enter the whole path, starting with a drive letter such as D: on Windows, or with / on macOS and Linux."
@@ -2905,6 +2973,10 @@ msgstr "Hikari max pool size"
 msgid "History"
 msgstr "History"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Home network addresses come first, then Tailscale. A phone away from home can reach the PC only through Tailscale."
+msgstr "Home network addresses come first, then Tailscale. A phone away from home can reach the PC only through Tailscale."
+
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 msgid "Horizontal"
 msgstr "Horizontal"
@@ -2924,6 +2996,10 @@ msgstr "How much time FlareSolverr has to handle the request"
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "How to get an API key"
 msgstr "How to get an API key"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "HTTPS port"
+msgstr "HTTPS port"
 
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 msgid "If enabled, chooses the match furthest ahead.\n"
@@ -3042,6 +3118,10 @@ msgid "In case no MIME-Type is defined, the \"default\" one will be used for the
 "Set the target mode to disabled to prevent processing for a MIME-Type"
 msgstr "In case no MIME-Type is defined, the \"default\" one will be used for the processing.\n"
 "Set the target mode to disabled to prevent processing for a MIME-Type"
+
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "In Duskreader for Android, open Settings → Data and storage → Sync with Duskreader PC. Then make a code here and scan it with the phone, or type it in there. A code works once, for 10 minutes."
+msgstr "In Duskreader for Android, open Settings → Data and storage → Sync with Duskreader PC. Then make a code here and scan it with the phone, or type it in there. A code works once, for 10 minutes."
 
 #: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
 msgid "In library"
@@ -3219,6 +3299,10 @@ msgstr "Keep screen on"
 msgid "Keeps {widthPercent}% of the width and {heightPercent}% of the height"
 msgstr "Keeps {widthPercent}% of the width and {heightPercent}% of the height"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Keeps Duskreader for Android and this PC in step: the library and categories, reading progress, bookmarks, chapter notes, collections, saved images and PornhwaDB matches. Each side keeps its own full copy and works on its own; a paired phone swaps what changed whenever it can reach this PC."
+msgstr "Keeps Duskreader for Android and this PC in step: the library and categories, reading progress, bookmarks, chapter notes, collections, saved images and PornhwaDB matches. Each side keeps its own full copy and works on its own; a paired phone swaps what changed whenever it can reach this PC."
+
 #: src/features/reader/settings/ReaderSettings.constants.tsx
 msgid "Keybinds"
 msgstr "Keybinds"
@@ -3268,6 +3352,15 @@ msgstr "Last read"
 #: src/features/downloads/components/DeleteChaptersWhileReadingSetting.tsx
 msgid "Last read chapter"
 msgstr "Last read chapter"
+
+#. placeholder {0}: device.lastAddress
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Last seen at {0}"
+msgstr "Last seen at {0}"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Last sync: {lastSync}"
+msgstr "Last sync: {lastSync}"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Last sync: {syncDate}"
@@ -3483,6 +3576,14 @@ msgstr "Logging in to {trackerName}…"
 msgid "entry-type-detection-long-strip"
 msgstr "Long strip"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Made when phone sync is turned on for the first time."
+msgstr "Made when phone sync is turned on for the first time."
+
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "Make a new code"
+msgstr "Make a new code"
+
 #: src/features/duskreader/saved/components/BookmarkControl.tsx
 msgid "Manage bookmark types…"
 msgstr "Manage bookmark types…"
@@ -3609,6 +3710,10 @@ msgstr "Maximum log file size"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Maximum size of all log files"
 msgstr "Maximum size of all log files"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "May sync unencrypted"
+msgstr "May sync unencrypted"
 
 #: src/features/reader/settings/behaviour/components/ReaderSettingScrollAmount.tsx
 msgid "Medium"
@@ -3840,6 +3945,10 @@ msgstr "No chapters matching filter"
 msgid "No characters listed for this series."
 msgstr "No characters listed for this series."
 
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "No code could be made: {error}"
+msgstr "No code could be made: {error}"
+
 #: src/features/downloads/screens/DownloadQueue.tsx
 msgid "No downloads"
 msgstr "No downloads"
@@ -3865,6 +3974,14 @@ msgstr "No images yet. Add images to a chapter with the image button on its card
 msgid "No images yet. Save panels in the reader, or add images with a chapter's image button."
 msgstr "No images yet. Save panels in the reader, or add images with a chapter's image button."
 
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "No login is set up for this server, so a phone can only be paired from a browser on this PC itself. Open Duskreader on the PC (at 127.0.0.1 or localhost) to pair, or set up a login in Settings → Server."
+msgstr "No login is set up for this server, so a phone can only be paired from a browser on this PC itself. Open Duskreader on the PC (at 127.0.0.1 or localhost) to pair, or set up a login in Settings → Server."
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "No login is set up for this server, so anyone on the same network can open your library in a browser. Set up a login in Settings → Server, or let the server listen only on its Tailscale address."
+msgstr "No login is set up for this server, so anyone on the same network can open your library in a browser. Set up a login in Settings → Server, or let the server listen only on its Tailscale address."
+
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/manga/components/MangaGrid.tsx
 #: src/features/source/browse/screens/SourceMangas.tsx
@@ -3888,6 +4005,10 @@ msgstr "No notes for this version."
 #: src/features/reader/viewer/ReaderChapterViewer.tsx
 msgid "No pages found"
 msgstr "No pages found"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "No phone is paired yet."
+msgstr "No phone is paired yet."
 
 #: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
 msgid "No reviews yet."
@@ -3932,9 +4053,17 @@ msgstr "No sources installed"
 msgid "None"
 msgstr "None"
 
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "None a phone could use: the server listens only on this computer."
+msgstr "None a phone could use: the server listens only on this computer."
+
 #: src/features/duskreader/statistics/screens/Statistics.tsx
 msgid "None of the chapters you read has a PornhwaDB scene. Open a series to match it with PornhwaDB."
 msgstr "None of the chapters you read has a PornhwaDB scene. Open a series to match it with PornhwaDB."
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "None yet."
+msgstr "None yet."
 
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 msgid "Not added"
@@ -3983,6 +4112,10 @@ msgstr "Notes"
 #: src/features/manga/components/details/MangaNotes.tsx
 msgid "Notes saved"
 msgstr "Notes saved"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Nothing has happened yet."
+msgstr "Nothing has happened yet."
 
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Notify about new chapters"
@@ -4051,6 +4184,10 @@ msgstr "Offset double spreads"
 msgid "Ok"
 msgstr "Ok"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "On. Phones can sync with this PC over HTTPS, on port {port}."
+msgstr "On. Phones can sync with this PC over HTTPS, on port {port}."
+
 #: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 msgid "Once a day. It only checks and tells admins; nothing is downloaded or installed without your click."
 msgstr "Once a day. It only checks and tells admins; nothing is downloaded or installed without your click."
@@ -4075,9 +4212,17 @@ msgstr "Only outdated matches found"
 msgid "Only series in your PornhwaDB library can be rated. Add this one as:"
 msgstr "Only series in your PornhwaDB library can be rated. Add this one as:"
 
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Only shown on this page and in the events."
+msgstr "Only shown on this page and in the events."
+
 #: src/features/duskreader/upload/screens/PornhwaDbUpload.tsx
 msgid "Only someone who can change the server's settings can upload. Everything goes to the PornhwaDB account of the server's API key."
 msgstr "Only someone who can change the server's settings can upload. Everything goes to the PornhwaDB account of the server's API key."
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Only someone who may change the server settings can change this."
+msgstr "Only someone who may change the server settings can change this."
 
 #: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 msgid "Only someone who may change the server settings can choose the folder."
@@ -4250,6 +4395,22 @@ msgstr "Page: {page}"
 msgid "Page: {page}/{0}"
 msgstr "Page: {page}/{0}"
 
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "Pair a phone"
+msgstr "Pair a phone"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Paired phones"
+msgstr "Paired phones"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Paired: {pairedAt}"
+msgstr "Paired: {pairedAt}"
+
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "Pairing code"
+msgstr "Pairing code"
+
 #: src/features/browse/screens/BrowseSettings.tsx
 msgid "Parallel source requests"
 msgstr "Parallel source requests"
@@ -4282,6 +4443,27 @@ msgstr "Percentage Tolerance"
 #: src/features/duskreader/statistics/screens/Statistics.tsx
 msgid "Period"
 msgstr "Period"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Phone name"
+msgstr "Phone name"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+#: src/features/settings/screens/Settings.tsx
+msgid "Phone sync"
+msgstr "Phone sync"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Phone sync is off. No phone can sync with this PC."
+msgstr "Phone sync is off. No phone can sync with this PC."
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Phone sync is on, but phones can't reach it: {listenerError}. Choose another port."
+msgstr "Phone sync is on, but phones can't reach it: {listenerError}. Choose another port."
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Phones connect to this port with HTTPS. The default is 4591."
+msgstr "Phones connect to this port with HTTPS. The default is 4591."
 
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Pick a character to show only their chapters. Pick them again to show all."
@@ -4431,6 +4613,10 @@ msgstr "Pure black dark mode"
 msgid "px"
 msgstr "px"
 
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "QR code to scan with the phone"
+msgstr "QR code to scan with the phone"
+
 #: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
 msgid "Queued"
 msgstr "Queued"
@@ -4508,6 +4694,10 @@ msgstr "Reading the update status…"
 msgid "Recent searches"
 msgstr "Recent searches"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Recent sync events"
+msgstr "Recent sync events"
+
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Recently added"
 msgstr "Recently added"
@@ -4534,6 +4724,7 @@ msgid "Redo"
 msgstr "Redo"
 
 #: src/features/app-updates/components/WebUIUpdateChecker.tsx
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Refresh"
 msgstr "Refresh"
@@ -4614,6 +4805,7 @@ msgid "Removed non library manga from categories"
 msgstr "Removed non library manga from categories"
 
 #: src/features/duskreader/collections/screens/Collections.tsx
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
 msgid "Rename"
 msgstr "Rename"
 
@@ -4622,9 +4814,17 @@ msgstr "Rename"
 msgid "Rename {0}"
 msgstr "Rename {0}"
 
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Rename {name}"
+msgstr "Rename {name}"
+
 #: src/features/duskreader/collections/screens/Collections.tsx
 msgid "Rename collection"
 msgstr "Rename collection"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Rename phone"
+msgstr "Rename phone"
 
 #: src/base/components/buttons/ResetButton.tsx
 #: src/base/components/settings/CheckboxListSetting.tsx
@@ -4729,6 +4929,7 @@ msgstr "Same author"
 #: src/features/duskreader/capture/components/PageCropDialog.tsx
 #: src/features/duskreader/collections/components/CollectionNameDialog.tsx
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
 #: src/features/settings/screens/ImageProcessingSetting.tsx
@@ -4752,6 +4953,10 @@ msgstr "Save current search"
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "Save dynamic color theme"
 msgstr "Save dynamic color theme"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Save port"
+msgstr "Save port"
 
 #: src/features/source/browse/components/SourceOptions.tsx
 msgid "Save search"
@@ -5026,6 +5231,10 @@ msgstr "Series"
 msgid "Series filter"
 msgstr "Series filter"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Series from a phone whose source isn't installed here. Install the source from Browse → Extensions to read them on this PC."
+msgstr "Series from a phone whose source isn't installed here. Install the source from Browse → Extensions to read them on this PC."
+
 #: src/features/duskreader/backupimport/screens/DuskreaderImport.tsx
 msgid "Series not on this server (add them to the library, or tick the restore option, and import again)"
 msgstr "Series not on this server (add them to the library, or tick the restore option, and import again)"
@@ -5210,6 +5419,10 @@ msgstr "Show transition page"
 msgid "Showing a copy from {fetchedAt}."
 msgstr "Showing a copy from {fetchedAt}."
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Shown once phone sync is on."
+msgstr "Shown once phone sync is on."
+
 #: src/features/settings/screens/ServerSettings.tsx
 #: src/features/settings/screens/WebUISettings.tsx
 msgid "Shows a dialog in case a new version is available"
@@ -5340,6 +5553,10 @@ msgstr "Sort by"
 msgid "Source"
 msgstr "Source"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Source {sourceId}: {entries} series"
+msgstr "Source {sourceId}: {entries} series"
+
 #: src/features/duskreader/branding/DuskreaderAboutSection.tsx
 msgid "Source code and licences"
 msgstr "Source code and licences"
@@ -5359,6 +5576,10 @@ msgstr "Source title"
 #: src/features/browse/screens/BrowseSettings.tsx
 msgid "Sources"
 msgstr "Sources"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Sources to install"
+msgstr "Sources to install"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Stable"
@@ -5406,6 +5627,10 @@ msgstr "Start sync"
 #: src/features/tracker/components/cards/TrackerMangaCard.tsx
 msgid "Started"
 msgstr "Started"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Starting…"
+msgstr "Starting…"
 
 #: src/features/reader/overlay/navigation/desktop/ReaderNavBarDesktop.tsx
 msgid "Static navigation"
@@ -5458,6 +5683,7 @@ msgstr "Successfully migrated manga"
 msgid "Suwayomi's restore of the library didn't finish, so series that weren't on this server yet were left out. The server log says why."
 msgstr "Suwayomi's restore of the library didn't finish, so series that weren't on this server yet were left out. The server log says why."
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Sync"
 msgstr "Sync"
@@ -5703,9 +5929,17 @@ msgstr "The server is taking too long to respond. Please try again."
 msgid "The server isn't allowed to read this folder."
 msgstr "The server isn't allowed to read this folder."
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "The server listens only on this computer ({listenAddress}), so no phone can reach it. To sync, set the IP address in Settings → Server to 0.0.0.0 (every network) or to this PC's home network or Tailscale address."
+msgstr "The server listens only on this computer ({listenAddress}), so no phone can reach it. To sync, set the IP address in Settings → Server to 0.0.0.0 (every network) or to this PC's home network or Tailscale address."
+
 #: src/features/duskreader/upload/screens/PornhwaDbUpload.tsx
 msgid "The server log says why. Upload again to try those once more."
 msgstr "The server log says why. Upload again to try those once more."
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "The setting couldn't be changed"
+msgstr "The setting couldn't be changed"
 
 #: src/features/duskreader/statistics/screens/Statistics.tsx
 msgid "The sources of the chapters you read give no genres."
@@ -5788,6 +6022,10 @@ msgstr "This backup has nothing from Duskreader to import. Was it made in Duskre
 msgid "This chapter is no longer in the app"
 msgstr "This chapter is no longer in the app"
 
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "This code has expired. Make a new code."
+msgstr "This code has expired. Make a new code."
+
 #: src/features/duskreader/collections/components/CollectionNameDialog.tsx
 msgid "This collection already exists"
 msgstr "This collection already exists"
@@ -5862,6 +6100,22 @@ msgstr "This month"
 msgid "This page can't be cropped"
 msgstr "This page can't be cropped"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "This PC"
+msgstr "This PC"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "This PC made its own certificate. A paired phone checks this fingerprint every time, so no other computer can pose as this PC."
+msgstr "This PC made its own certificate. A paired phone checks this fingerprint every time, so no other computer can pose as this PC."
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "This phone isn't paired any more."
+msgstr "This phone isn't paired any more."
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "This port can't be used: choose one from 1 to 65535 that isn't the server's own port."
+msgstr "This port can't be used: choose one from 1 to 65535 that isn't the server's own port."
+
 #: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 msgid "This release has no SHA256SUMS.txt checksum file, so its download can't be checked and isn't offered here. Open its page to download it by hand."
 msgstr "This release has no SHA256SUMS.txt checksum file, so its download can't be checked and isn't offered here. Open its page to download it by hand."
@@ -5910,6 +6164,11 @@ msgstr "This will remove the tracking locally."
 #: src/features/duskreader/statistics/screens/Statistics.tsx
 msgid "This year"
 msgstr "This year"
+
+#. placeholder {0}: formatTimeLeft(timeLeft)
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "Time left: {0}"
+msgstr "Time left: {0}"
 
 #: src/features/reader/settings/behaviour/components/ReaderSettingScrollAmount.tsx
 msgid "Tiny"
@@ -6022,6 +6281,10 @@ msgstr "Trim borders"
 msgid "Try again"
 msgstr "Try again"
 
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "Turn on phone sync first."
+msgstr "Turn on phone sync first."
+
 #: src/features/settings/screens/ServerSettings.tsx
 #: src/features/tracker/components/cards/TrackerMangaCard.tsx
 msgid "Type"
@@ -6055,6 +6318,7 @@ msgstr "Unable to load client settings"
 #: src/features/duskreader/collections/screens/Collection.tsx
 #: src/features/duskreader/collections/screens/Collections.tsx
 #: src/features/duskreader/gallery/screens/Gallery.tsx
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
 #: src/features/duskreader/saved/screens/Bookmarks.tsx
 #: src/features/duskreader/statistics/screens/Statistics.tsx
 #: src/features/duskreader/upload/screens/PornhwaDbUpload.tsx
@@ -6115,6 +6379,14 @@ msgstr "Understood"
 msgid "Undo"
 msgstr "Undo"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Unencrypted addresses"
+msgstr "Unencrypted addresses"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Unencrypted sync"
+msgstr "Unencrypted sync"
+
 #: src/features/extension/Extensions.constants.ts
 msgid "Uninstall"
 msgstr "Uninstall"
@@ -6144,6 +6416,22 @@ msgstr "Unknown title"
 #: src/features/duskreader/branding/DuskreaderAboutSection.tsx
 msgid "Unofficial and unfinished. Built on Suwayomi (server and web interface), which is not made or supported by the Duskreader project, and Duskreader isn't made or supported by Suwayomi. For adults only (18+)."
 msgstr "Unofficial and unfinished. Built on Suwayomi (server and web interface), which is not made or supported by the Duskreader project, and Duskreader isn't made or supported by Suwayomi. For adults only (18+)."
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Unpair"
+msgstr "Unpair"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Unpair \"{name}\"? It can't sync until it is paired again. Nothing it synced is deleted, here or on the phone."
+msgstr "Unpair \"{name}\"? It can't sync until it is paired again. Nothing it synced is deleted, here or on the phone."
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Unpair {name}"
+msgstr "Unpair {name}"
+
+#: src/features/duskreader/phonesync/components/PairedPhonesSection.tsx
+msgid "Unpair phone"
+msgstr "Unpair phone"
 
 #: src/features/browse/sources/components/SourceCard.tsx
 msgid "Unpin source"
@@ -6364,6 +6652,14 @@ msgstr "VUI"
 msgid "Wait for the page to load first"
 msgstr "Wait for the page to load first"
 
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Waiting"
+msgstr "Waiting"
+
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "Waiting for the phone… This page notices when it has paired."
+msgstr "Waiting for the phone… This page notices when it has paired."
+
 #: src/base/components/feedback/SnackbarWithDescription.tsx
 msgid "Warning"
 msgstr "Warning"
@@ -6445,6 +6741,10 @@ msgstr "When enabled, download and streaming links are provided directly in the 
 msgid "When you enable this, you may need to refresh this tab for the login page to appear."
 msgstr "When you enable this, you may need to refresh this tab for the login page to appear."
 
+#: src/features/duskreader/phonesync/components/PairPhoneSection.tsx
+msgid "When you type the code, the phone shows the fingerprint of the PC it reached. Pair only if it is the same as this one."
+msgstr "When you type the code, the phone shows the fingerprint of the PC it reached. Pair only if it is the same as this one."
+
 #: src/features/settings/Settings.constants.ts
 msgid "Where to start the WebUI when starting the server"
 msgstr "Where to start the WebUI when starting the server"
@@ -6464,6 +6764,10 @@ msgstr "With notes"
 #: src/features/settings/Settings.constants.ts
 msgid "With unread chapter(s)"
 msgstr "With unread chapter(s)"
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Without encryption, anyone on the same Wi-Fi could read the synced data and copy the phone's key to this PC. Allow it only if a phone can't use HTTPS. It works only from private network addresses (home network and Tailscale), and only for phones that allowed it when they paired."
+msgstr "Without encryption, anyone on the same Wi-Fi could read the synced data and copy the phone's key to this PC. Allow it only if a phone can't use HTTPS. It works only from private network addresses (home network and Tailscale), and only for phones that allowed it when they paired."
 
 #: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
 msgid "Write on the website"
@@ -6559,6 +6863,10 @@ msgstr "Your browser will prompt you to enter credentials with a dialog."
 #: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 msgid "Your data folder is inside the app folder, so installing from here could lose it. Move the data folder elsewhere (with -DataDir) or update by hand."
 msgstr "Your data folder is inside the app folder, so installing from here could lose it. Move the data folder elsewhere (with -DataDir) or update by hand."
+
+#: src/features/duskreader/phonesync/screens/PhoneSync.tsx
+msgid "Your data goes only between your own paired phones and this PC, directly over your network. No other server is involved. Nothing syncs until you pair a phone, and unpairing stops it at once."
+msgstr "Your data goes only between your own paired phones and this PC, directly over your network. No other server is involved. Nothing syncs until you pair a phone, and unpairing stops it at once."
 
 #: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
 msgid "Your data stays as it is"
