@@ -161,6 +161,15 @@ class PornhwaDbClientTest {
         }
 
     @Test
+    fun aSeriesHasAGalleryWhenTheSearchForThoseFindsIt() =
+        runBlocking {
+            assertTrue(client.hasGallery(key, 105, "Twin Rivers"))
+            assertFalse(client.hasGallery(key, 106, "Twin Rivers"), "another series with this title has one")
+            assertFalse(client.hasGallery(key, 102, "Harbor Lights"))
+            assertEquals("true", FakePornhwaDbServer.parameters(server.requests.first().query)["hasGallery"]?.single())
+        }
+
+    @Test
     fun checkingAKeyAsksOnlyForTheCatalogue() =
         runBlocking {
             client.checkApiKey(key)

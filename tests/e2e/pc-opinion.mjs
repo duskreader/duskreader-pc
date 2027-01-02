@@ -2,8 +2,7 @@
 // PornhwaDB, read its reviews). Called by pc-features.mjs (runPcFeatureChecks). Screenshots 87 to 96. Made-up data
 // only, from tools/pornhwadb-standin.
 //
-// The "Rate and reviews" button is shown below the PornhwaDB section (DuskreaderSeriesPageHookIn) until the new series
-// page layout places it; only rateButton() needs to change then.
+// The "Rate and reviews" button is shown below the characters of a matched series.
 //
 // Copyright (C) Contributors to the Duskreader project
 //
@@ -192,7 +191,7 @@ export async function opinionChecks(t, ctx) {
       await page.keyboard.press('Escape');
       // characters, scenes and similar series still show
       await section(page).getByText('Characters (5)').waitFor();
-      await page.getByRole('button', { name: 'Similar series' }).click();
+      await page.getByRole('tab', { name: 'Similar' }).click();
       await page.getByRole('region', { name: 'Similar series' }).getByRole('list', { name: 'Similar series' }).waitFor();
     } finally {
       await setApiKey(STANDIN_KEY);

@@ -148,14 +148,14 @@ const shade = (color: string, amount: number): string => {
 
 export type CharacterColor = { light: string; dark: string };
 
-/** A colour for each character, in the order PornhwaDB lists them, the same as the Android app. */
+/** The colour of the character at [index] in the order PornhwaDB lists them, the same as the Android app. */
+export const getCharacterColor = (index: number): CharacterColor => {
+    const color = CHARACTER_COLORS[index % CHARACTER_COLORS.length];
+    return { light: shade(color, LIGHT_THEME_SHADE), dark: color };
+};
+
 export const getCharacterColors = (characters: readonly CharacterLike[]): Map<string, CharacterColor> =>
-    new Map(
-        characters.map((character, index) => {
-            const color = CHARACTER_COLORS[index % CHARACTER_COLORS.length];
-            return [character.id, { light: shade(color, LIGHT_THEME_SHADE), dark: color }];
-        }),
-    );
+    new Map(characters.map((character, index) => [character.id, getCharacterColor(index)]));
 
 export type ChapterListRow<Chapter> = { key: string; chapter: Chapter } | { key: string; chapter: null };
 

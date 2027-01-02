@@ -10,8 +10,11 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormHelperText from '@mui/material/FormHelperText';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
+import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -26,6 +29,7 @@ import { Notifications } from '@/base/notification/Notifications.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { PornhwaDbRequests, usePornhwaDbSettings } from '@/features/pornhwadb/PornhwaDb.requests.ts';
+import { useGalleryAdBlocking } from '@/features/pornhwadb/hooks/useGalleryAdBlocking.ts';
 import { shortenErrorMessage } from '@/features/pornhwadb/PornhwaDb.logic.ts';
 import type { SetPornhwaDbApiKeyResult } from '@/features/pornhwadb/PornhwaDb.types.ts';
 import { PornhwaDbUploadSettingsLink } from '@/features/duskreader/upload/components/PornhwaDbUploadSettingsLink.tsx'; // Duskreader: feature 12
@@ -124,6 +128,34 @@ const Guide = () => {
                 </Typography>
             </Box>
             <Permissions />
+        </Stack>
+    );
+};
+
+const GallerySettings = () => {
+    const { t } = useLingui();
+    const headingId = useId();
+    const helpId = useId();
+    const [isBlockingAds, setIsBlockingAds] = useGalleryAdBlocking();
+
+    return (
+        <Stack component="section" aria-labelledby={headingId} sx={{ gap: 0.5 }}>
+            <Typography id={headingId} variant="h6" component="h2">
+                {t`Gallery`}
+            </Typography>
+            <FormControlLabel
+                control={
+                    <Switch
+                        checked={isBlockingAds}
+                        onChange={(e) => setIsBlockingAds(e.target.checked)}
+                        slotProps={{ input: { 'aria-describedby': helpId } }}
+                    />
+                }
+                label={t`Block ads in the gallery`}
+            />
+            <FormHelperText id={helpId}>
+                {t`Ads can look bad or open other pages, but they help pay for PornhwaDB. This is saved in this browser.`}
+            </FormHelperText>
         </Stack>
     );
 };
@@ -233,6 +265,8 @@ export const PornhwaDbSettings = () => {
 
             {/* Duskreader: feature 12 */}
             <PornhwaDbUploadSettingsLink />
+
+            <GallerySettings />
 
             <Guide />
 

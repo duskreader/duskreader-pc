@@ -7,76 +7,29 @@
  */
 
 import ButtonBase from '@mui/material/ButtonBase';
-import Stack from '@mui/material/Stack';
-import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { plural } from '@lingui/core/macro';
 import { TypographyMaxLines } from '@/base/components/texts/TypographyMaxLines.tsx';
+import { getCharacterColor } from '@/features/duskreader/characterlines/CharacterLines.logic.ts';
+import { PornhwaDbCharacterDot } from '@/features/pornhwadb/components/PornhwaDbCharacterDot.tsx';
+import { PornhwaDbCharacterPeek } from '@/features/pornhwadb/components/PornhwaDbCharacterPeek.tsx';
 import { PornhwaDbPortrait } from '@/features/pornhwadb/components/PornhwaDbPortrait.tsx';
 import type { PornhwaDbCharacter } from '@/features/pornhwadb/PornhwaDb.types.ts';
 
-const PEEK_PORTRAIT_WIDTH = 200;
-const PEEK_PORTRAIT_HEIGHT = 240;
-
-/** The enlarged portrait shown while hovering over or focusing a character (like CharacterPeek on Android). */
-const CharacterPeek = ({ character, sceneCount }: { character: PornhwaDbCharacter; sceneCount: number }) => (
-    <Stack sx={{ gap: 1, width: PEEK_PORTRAIT_WIDTH }}>
-        <PornhwaDbPortrait character={character} width={PEEK_PORTRAIT_WIDTH} height={PEEK_PORTRAIT_HEIGHT} decorative />
-        <Stack>
-            <Typography variant="subtitle1" component="p" sx={{ fontWeight: 'bold', overflowWrap: 'anywhere' }}>
-                {character.name}
-            </Typography>
-            {character.role && (
-                <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
-                    {character.role}
-                </Typography>
-            )}
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                {plural(sceneCount, { one: 'In # scene', other: 'In # scenes' })}
-            </Typography>
-        </Stack>
-        {character.description && (
-            <TypographyMaxLines lines={8} variant="body2" sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
-                {character.description}
-            </TypographyMaxLines>
-        )}
-    </Stack>
-);
-
 export const PornhwaDbCharacterButton = ({
     character,
+    index,
     sceneCount,
     selected,
     onToggle,
 }: {
     character: PornhwaDbCharacter;
+    /** Among all characters of the series, which decides the colour */
+    index: number;
     sceneCount: number;
     selected: boolean;
     onToggle: () => void;
 }) => (
-    <Tooltip
-        title={<CharacterPeek character={character} sceneCount={sceneCount} />}
-        placement="bottom-start"
-        enterDelay={250}
-        enterNextDelay={150}
-        describeChild
-        slotProps={{
-            // after a character is picked with the keyboard it keeps the focus, and so the enlarged portrait stays
-            // open; hide it while the character is scrolled out of view instead of letting it cover other content
-            popper: { sx: { '&[data-popper-reference-hidden]': { visibility: 'hidden', pointerEvents: 'none' } } },
-            tooltip: {
-                sx: {
-                    p: 1.5,
-                    maxWidth: 'none',
-                    bgcolor: 'background.paper',
-                    color: 'text.primary',
-                    boxShadow: 8,
-                    border: 1,
-                    borderColor: 'divider',
-                },
-            },
-        }}
-    >
+    <PornhwaDbCharacterPeek character={character} sceneCount={sceneCount}>
         <ButtonBase
             focusRipple
             aria-pressed={selected}
@@ -108,6 +61,7 @@ export const PornhwaDbCharacterButton = ({
                 variant="body2"
                 sx={{ width: '100%', fontWeight: selected ? 'bold' : undefined }}
             >
+                {!!sceneCount && <PornhwaDbCharacterDot color={getCharacterColor(index)} sx={{ mr: 0.5 }} />}
                 {character.name}
             </TypographyMaxLines>
             {character.role && (
@@ -116,5 +70,5 @@ export const PornhwaDbCharacterButton = ({
                 </Typography>
             )}
         </ButtonBase>
-    </Tooltip>
+    </PornhwaDbCharacterPeek>
 );

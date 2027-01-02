@@ -34,6 +34,7 @@ const PORNHWADB_SERIES_PAYLOAD_FIELDS = gql`
             slug
             title
             url
+            galleryUrl
             fetchedAt
             characters {
                 id

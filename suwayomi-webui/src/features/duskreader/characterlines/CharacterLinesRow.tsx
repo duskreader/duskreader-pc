@@ -16,12 +16,16 @@ import type { CharacterLineSegment, CharacterLines } from '@/features/duskreader
 export const CharacterLinesRow = ({
     lines,
     segments,
-    topInset,
     children,
+    ...columnProps
 }: {
     lines: CharacterLines | null | undefined;
     segments: CharacterLineSegment[] | undefined;
+    /** Above the row's card, see CharacterLinesColumn */
     topInset?: number;
+    /** The chapter of the row, or nothing for the separator between two chapters */
+    chapterNumber?: number;
+    onOpenChapter?: () => void;
     children: ReactNode;
 }) => {
     if (!lines) {
@@ -30,7 +34,7 @@ export const CharacterLinesRow = ({
 
     return (
         <Stack sx={{ flexDirection: 'row', alignItems: 'stretch' }}>
-            <CharacterLinesColumn lines={lines} segments={segments ?? []} topInset={topInset} />
+            <CharacterLinesColumn lines={lines} segments={segments ?? []} {...columnProps} />
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>{children}</Box>
         </Stack>
     );

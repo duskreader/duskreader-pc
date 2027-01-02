@@ -19,30 +19,25 @@ import MenuItem from '@mui/material/MenuItem';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
 import LinkOffIcon from '@mui/icons-material/LinkOff';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import PopupState, { bindMenu, bindTrigger } from 'material-ui-popup-state';
-import type { ReactNode } from 'react';
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { AppRoutes } from '@/base/AppRoute.constants.ts';
+import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import { TypographyMaxLines } from '@/base/components/texts/TypographyMaxLines.tsx';
 import { dateTimeFormatter } from '@/base/utils/DateHelper.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
-import type { MangaIdInfo, MangaMetaInfo, MangaTitleInfo } from '@/features/manga/Manga.types.ts';
-import { requestManager } from '@/lib/requests/RequestManager.ts';
-import { GET_CHAPTERS_MANGA } from '@/lib/graphql/chapter/ChapterQuery.ts';
-import type { GetChaptersMangaQuery, GetChaptersMangaQueryVariables } from '@/lib/graphql/generated/graphql.ts';
-import { useChapterListOptions } from '@/features/chapter/utils/ChapterList.util.tsx';
-import type { GqlMetaHolder } from '@/features/metadata/Metadata.types.ts';
+import type { MangaIdInfo, MangaTitleInfo } from '@/features/manga/Manga.types.ts';
 import {
     countCharacterScenes,
     getCharacterChapterRanges,
@@ -59,26 +54,11 @@ import {
     usePornhwaDbCharacterFilter,
 } from '@/features/pornhwadb/PornhwaDbCharacterFilter.ts';
 import { PornhwaDbCharacterButton } from '@/features/pornhwadb/components/PornhwaDbCharacterButton.tsx';
-import { PornhwaDbScenes } from '@/features/pornhwadb/components/PornhwaDbScenes.tsx';
-import type { PornhwaDbSceneChapterSource } from '@/features/pornhwadb/components/PornhwaDbScenes.tsx';
+import { PornhwaDbStatus } from '@/features/pornhwadb/components/PornhwaDbStatus.tsx';
+import { DuskreaderOpinionButton } from '@/features/duskreader/opinion/components/DuskreaderOpinionButton.tsx';
 import { PornhwaDbFindSeriesDialog } from '@/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx';
 
-const COLLAPSED_CHARACTER_COUNT = 12;
-
-const StatusMessage = ({ text, children }: { text: string; children?: ReactNode }) => (
-    <Stack role="status" sx={{ gap: 1, alignItems: 'flex-start' }}>
-        <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
-            {text}
-        </Typography>
-        {children && <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: 1 }}>{children}</Stack>}
-    </Stack>
-);
-
-const SettingsButton = ({ label }: { label: string }) => (
-    <Button component={RouterLink} to={AppRoutes.settings.children.pornhwaDb.path} variant="outlined" size="small">
-        {label}
-    </Button>
-);
+const CHARACTER_WIDTH = 88;
 
 const SelectedCharacterInfo = ({
     character,
@@ -141,24 +121,18 @@ const SelectedCharacterInfo = ({
     );
 };
 
-const Characters = ({
-    mangaId,
-    details,
-    chapterSource,
-}: {
-    mangaId: number;
-    details: PornhwaDbSeriesDetails;
-    chapterSource: PornhwaDbSceneChapterSource;
-}) => {
+const Characters = ({ mangaId, details }: { mangaId: number; details: PornhwaDbSeriesDetails }) => {
     const { t } = useLingui();
     const filter = usePornhwaDbCharacterFilter(mangaId);
-    const [isExpanded, setIsExpanded] = useState(false);
+    const listId = useId();
+
+    // like on Android: all characters next to the chapters, and one row to scroll through above them
+    const isOneColumn = MediaQuery.useIsBelowWidth('md');
+    const [isExpandedByUser, setIsExpandedByUser] = useState<boolean>();
+    const isExpanded = isExpandedByUser ?? !isOneColumn;
 
     const { characters, scenes } = details;
-    const selectedIndex = characters.findIndex((character) => character.id === filter?.characterId);
-    const selectedCharacter = selectedIndex === -1 ? undefined : characters[selectedIndex];
-    const showAll = isExpanded || selectedIndex >= COLLAPSED_CHARACTER_COUNT;
-    const shownCharacters = showAll ? characters : characters.slice(0, COLLAPSED_CHARACTER_COUNT);
+    const selectedCharacter = characters.find((character) => character.id === filter?.characterId);
     const sceneCounts = useMemo(
         () => new Map(characters.map((character) => [character.id, countCharacterScenes(scenes, character.id)])),
         [characters, scenes],
@@ -181,9 +155,22 @@ const Characters = ({
 
     return (
         <Stack sx={{ gap: 1 }}>
-            <Typography variant="subtitle1" component="h4" sx={{ fontWeight: 'bold' }}>
-                {t`Characters (${characterCount})`}
-            </Typography>
+            <Stack sx={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                <Typography variant="subtitle1" component="h4" sx={{ fontWeight: 'bold' }}>
+                    {t`Characters (${characterCount})`}
+                </Typography>
+                {!!characterCount && (
+                    <Button
+                        size="small"
+                        onClick={() => setIsExpandedByUser(!isExpanded)}
+                        aria-expanded={isExpanded}
+                        aria-controls={listId}
+                        endIcon={isExpanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                    >
+                        {isExpanded ? t`Show fewer characters` : t`Show all ${characterCount} characters`}
+                    </Button>
+                )}
+            </Stack>
             {!characterCount && (
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {t`No characters listed for this series.`}
@@ -197,19 +184,29 @@ const Characters = ({
             {!!characterCount && (
                 <Box
                     component="ul"
+                    id={listId}
                     sx={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))',
                         gap: 1,
                         p: 0,
                         m: 0,
                         listStyle: 'none',
+                        ...(isExpanded
+                            ? { gridTemplateColumns: `repeat(auto-fill, minmax(${CHARACTER_WIDTH}px, 1fr))` }
+                            : {
+                                  gridAutoFlow: 'column',
+                                  gridAutoColumns: CHARACTER_WIDTH,
+                                  overflowX: 'auto',
+                                  // leaves room for the focus outline, which is cut off otherwise
+                                  p: 0.5,
+                              }),
                     }}
                 >
-                    {shownCharacters.map((character) => (
+                    {characters.map((character, index) => (
                         <Box component="li" key={character.id} sx={{ minWidth: 0, display: 'flex' }}>
                             <PornhwaDbCharacterButton
                                 character={character}
+                                index={index}
                                 sceneCount={sceneCounts.get(character.id) ?? 0}
                                 selected={character.id === selectedCharacter?.id}
                                 onToggle={() => toggle(character)}
@@ -217,16 +214,6 @@ const Characters = ({
                         </Box>
                     ))}
                 </Box>
-            )}
-            {characterCount > COLLAPSED_CHARACTER_COUNT && selectedIndex < COLLAPSED_CHARACTER_COUNT && (
-                <Button
-                    size="small"
-                    onClick={() => setIsExpanded(!isExpanded)}
-                    aria-expanded={isExpanded}
-                    sx={{ alignSelf: 'flex-start' }}
-                >
-                    {isExpanded ? t`Show fewer characters` : t`Show all ${characterCount} characters`}
-                </Button>
             )}
             {selectedCharacter && (
                 <SelectedCharacterInfo
@@ -236,12 +223,6 @@ const Characters = ({
                     onShowAll={() => PornhwaDbCharacterFilter.clear(mangaId)}
                 />
             )}
-            <PornhwaDbScenes
-                scenes={scenes}
-                characters={characters}
-                selectedCharacter={selectedCharacter}
-                chapterSource={chapterSource}
-            />
         </Stack>
     );
 };
@@ -257,8 +238,6 @@ const LoadingSkeleton = () => {
                     <Skeleton key={key} variant="rounded" width={72} height={96} />
                 ))}
             </Stack>
-            <Skeleton variant="text" width="30%" />
-            <Skeleton variant="rounded" height={48} />
         </Stack>
     );
 };
@@ -339,22 +318,11 @@ const SectionMenu = ({
     );
 };
 
-/** The PornhwaDB characters and scenes of a series, shown on the series page below the description. */
-export const PornhwaDbSection = ({ manga }: { manga: MangaIdInfo & MangaTitleInfo & MangaMetaInfo }) => {
+/** The PornhwaDB match and characters of a series, shown on the series page above the description. */
+export const PornhwaDbSection = ({ manga }: { manga: MangaIdInfo & MangaTitleInfo }) => {
     const { t } = useLingui();
     const headingId = useId();
     const mangaId = manga.id;
-
-    // the same query as the chapter list, so the scenes can open their chapters in the reader
-    const { data: chaptersData } = requestManager.useGetMangaChapters<
-        GetChaptersMangaQuery,
-        GetChaptersMangaQueryVariables
-    >(GET_CHAPTERS_MANGA, mangaId);
-    const { excludedScanlators } = useChapterListOptions(manga as MangaIdInfo & GqlMetaHolder);
-    const chapterSource = useMemo<PornhwaDbSceneChapterSource>(
-        () => ({ mangaId, chapters: chaptersData?.chapters.nodes, excludedScanlators }),
-        [mangaId, chaptersData, excludedScanlators],
-    );
 
     const { data, loading, error, refetch } = usePornhwaDbSeries(mangaId);
     const payload = data?.pornhwaDbSeries;
@@ -416,68 +384,6 @@ export const PornhwaDbSection = ({ manga }: { manga: MangaIdInfo & MangaTitleInf
     const isWorking = isBusy || (loading && !!payload);
     const fetchedAt = details ? dateTimeFormatter.format(Number(details.fetchedAt)) : '';
 
-    let content: ReactNode = null;
-    if (!payload && !error) {
-        content = <LoadingSkeleton />;
-    } else if (!payload) {
-        const errorMessage = shortenErrorMessage(getErrorMessage(error));
-        content = (
-            <StatusMessage text={t`Could not load the PornhwaDB details: ${errorMessage}`}>
-                <Button size="small" variant="outlined" onClick={retry}>
-                    {t`Retry`}
-                </Button>
-            </StatusMessage>
-        );
-    } else {
-        switch (payload.status) {
-            case 'NO_API_KEY':
-                content = (
-                    <StatusMessage
-                        text={t`Add your PornhwaDB API key to see the characters and scenes of this series.`}
-                    >
-                        <SettingsButton label={t`Add API key`} />
-                    </StatusMessage>
-                );
-                break;
-            case 'KEY_REJECTED':
-                content = (
-                    <StatusMessage text={t`PornhwaDB rejected your API key. Check it in the settings.`}>
-                        <SettingsButton label={t`Open PornhwaDB settings`} />
-                    </StatusMessage>
-                );
-                break;
-            case 'NO_MATCH':
-                content = (
-                    <StatusMessage text={t`This series wasn't matched with a series on PornhwaDB.`}>
-                        <Button size="small" variant="outlined" onClick={() => setIsFindSeriesOpen(true)}>
-                            {t`Find series`}
-                        </Button>
-                    </StatusMessage>
-                );
-                break;
-            case 'OFFLINE':
-            case 'RATE_LIMITED':
-                content = (
-                    <StatusMessage
-                        text={
-                            payload.status === 'OFFLINE'
-                                ? t`PornhwaDB can't be reached.`
-                                : t`PornhwaDB can't take more requests right now. Try again in a few minutes.`
-                        }
-                    >
-                        <Button size="small" variant="outlined" onClick={retry} disabled={isWorking}>
-                            {t`Retry`}
-                        </Button>
-                    </StatusMessage>
-                );
-                break;
-            case 'MATCHED':
-            default:
-                // the details below are all there is to show
-                break;
-        }
-    }
-
     return (
         <Stack component="section" aria-labelledby={headingId} sx={{ gap: 1.5 }}>
             <Divider />
@@ -509,13 +415,21 @@ export const PornhwaDbSection = ({ manga }: { manga: MangaIdInfo & MangaTitleInf
                     onRemoveMatch={removeMatch}
                 />
             </Stack>
-            {content}
+            {!payload && !error && <LoadingSkeleton />}
+            <PornhwaDbStatus
+                payload={payload}
+                error={error}
+                isWorking={isWorking}
+                onRetry={retry}
+                onFindSeries={() => setIsFindSeriesOpen(true)}
+            />
             {payload?.isCached && details && (
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {t`Showing a copy from ${fetchedAt}.`}
                 </Typography>
             )}
-            {details && <Characters mangaId={mangaId} details={details} chapterSource={chapterSource} />}
+            {details && <Characters mangaId={mangaId} details={details} />}
+            <DuskreaderOpinionButton mangaId={mangaId} />
             <PornhwaDbFindSeriesDialog
                 open={isFindSeriesOpen}
                 mangaId={mangaId}

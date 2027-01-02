@@ -34,6 +34,7 @@ export const config = {
   // outside the repository by default, so screenshots aren't committed by accident
   screenshotDir: process.env.DR_E2E_SCREENSHOTS ?? join(tmpdir(), 'duskreader-e2e-screenshots'),
   dataDir: process.env.DR_E2E_DATA_DIR,
+  webViewDir: process.env.DR_E2E_WEBVIEW,
   java: process.env.DR_E2E_JAVA ?? 'java',
   keepData: process.env.DR_E2E_KEEP_DATA === '1',
 };
@@ -97,13 +98,13 @@ function startProcess(name, command, args, options, logFile) {
   return child;
 }
 
-async function waitFor(url, timeoutMs, options = {}) {
+async function waitFor(url, timeoutMs, options = {}, isReady = (response) => response.status < 500) {
   const start = Date.now();
   let lastError;
   while (Date.now() - start < timeoutMs) {
     try {
       const response = await fetch(url, options);
-      if (response.status < 500) {
+      if (isReady(response)) {
         return response;
       }
       lastError = new Error(`HTTP ${response.status}`);
@@ -151,6 +152,9 @@ export async function startEnvironment() {
   }
   mkdirSync(dataDir, { recursive: true });
   config.dataDir = dataDir;
+  if (config.webViewDir) {
+    cpSync(config.webViewDir, join(dataDir, 'bin', 'kcef'), { recursive: true });
+  }
 
   // the custom flavour serves whatever is in <data>/webUI, so this is the web interface built from this repository
   cpSync(config.webUiBuild, join(dataDir, 'webUI'), { recursive: true });
@@ -187,6 +191,7 @@ export async function startEnvironment() {
       property('debugLogsEnabled', 'true'),
       `-Dduskreader.pornhwadb.baseUrl=${standinUrl()}`,
       `-Dduskreader.update.baseUrl=http://127.0.0.1:${Number(process.env.DR_E2E_RELEASE_PORT ?? 4602)}`, // Duskreader feature 14: the fake release server, never GitHub
+      `-Dduskreader.adHosts.listUrl=${standinUrl()}/easylist.txt`,
       '-jar',
       config.serverJar,
     ],
@@ -200,6 +205,9 @@ export async function startEnvironment() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: '{ aboutServer { version } }' }),
   });
+
+  // the server answers API requests before it serves the web interface, and until then its pages are "not found"
+  await waitFor(`${serverUrl()}/settings`, 600_000, {}, (response) => response.ok);
 
   return { dataDir, standinLog, serverLog };
 }

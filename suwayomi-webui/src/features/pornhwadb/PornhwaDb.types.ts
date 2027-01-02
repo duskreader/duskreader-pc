@@ -35,6 +35,8 @@ export type PornhwaDbSeriesDetails = {
     slug: string;
     title: string;
     url: string;
+    /** The page with the series' images, null when there is none */
+    galleryUrl?: string | null;
     /** epoch milliseconds */
     fetchedAt: string;
     characters: PornhwaDbCharacter[];

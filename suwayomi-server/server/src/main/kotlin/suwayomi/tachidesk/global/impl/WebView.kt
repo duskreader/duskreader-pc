@@ -15,6 +15,7 @@ import org.cef.handler.CefDisplayHandlerAdapter
 import org.cef.handler.CefLifeSpanHandlerAdapter
 import org.cef.handler.CefLoadHandler
 import org.cef.handler.CefLoadHandlerAdapter
+import suwayomi.tachidesk.duskreader.PornhwaDbGallery // Duskreader
 import suwayomi.tachidesk.manga.impl.update.Websocket
 import xyz.nulldev.androidcompat.webkit.CefHelper
 import java.nio.ByteBuffer
@@ -31,9 +32,10 @@ object WebView : Websocket<String>() {
         val givenSessionId = ctx.queryParam("sessionId")
         if (givenSessionId == null) {
             val client = runBlocking { CefHelper.createClient() }
+            val gallery = PornhwaDbGallery.attach(ctx, client) // Duskreader
             val sessionId = Uuid.random()
             val view = KcefWebView(client, ctx, sessionId)
-            val session = Session(sessionId, client, ConcurrentHashMap(mutableMapOf(ctx to view)))
+            val session = Session(sessionId, client, ConcurrentHashMap(mutableMapOf(ctx to view)), gallery)
             synchronized(sessions) {
                 sessions.add(session)
             }
@@ -111,6 +113,7 @@ object WebView : Websocket<String>() {
         val id: Uuid,
         val kcefClient: CefClient,
         val instances: ConcurrentHashMap<WsContext, KcefWebView>,
+        val gallery: PornhwaDbGallery? = null, // Duskreader
     )
 
     @Serializable
@@ -185,7 +188,7 @@ object WebView : Websocket<String>() {
                 }
 
                 is JsEventMessage -> {
-                    dr.event(event)
+                    dr.event(session.gallery?.fixScrolling(event) ?: event) // Duskreader: fixScrolling
                 }
 
                 is JsPasteMessage -> {
@@ -288,6 +291,7 @@ object WebView : Websocket<String>() {
             httpStatusCode: Int,
         ) {
             session.instances.findCtx(browser)?.handleLoadEnd(frame, httpStatusCode)
+            session.gallery?.onLoadEnd(frame) // Duskreader
         }
 
         override fun onLoadError(

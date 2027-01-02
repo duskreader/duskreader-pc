@@ -82,6 +82,13 @@ interface PornhwaDbApi {
         apiKey: String,
         seriesId: Long,
     ): PornhwaDbDetails
+
+    /** Whether the website has images of a series, which its details don't say. */
+    suspend fun hasGallery(
+        apiKey: String,
+        seriesId: Long,
+        title: String,
+    ): Boolean
 }
 
 /**
@@ -133,6 +140,11 @@ object PornhwaDbConfig {
                 ?: System.getenv(BASE_URL_ENV)?.takeIf { it.isNotBlank() }
                 ?: DEFAULT_BASE_URL
         ).trim().trimEnd('/')
+
+    fun galleryPageUrl(
+        seriesId: Long,
+        slug: String,
+    ): String = "${seriesPageUrl(seriesId, slug)}/gallery"
 
     fun seriesPageUrl(
         seriesId: Long,
@@ -250,6 +262,22 @@ class PornhwaDbClient(
                         )
                     }.sortedWith(compareBy({ it.chapterStart }, { it.id })),
         )
+    }
+
+    override suspend fun hasGallery(
+        apiKey: String,
+        seriesId: Long,
+        title: String,
+    ): Boolean {
+        val url =
+            seriesUrl()
+                .newBuilder()
+                .addQueryParameter("search", title.take(MAX_QUERY_LENGTH))
+                .addQueryParameter("hasGallery", "true")
+                .addQueryParameter("fields", "id")
+                .addQueryParameter("limit", GALLERY_SEARCH_LIMIT.toString())
+                .build()
+        return get(url, apiKey, listSerializer<IdDto>()).any { it.id == seriesId }
     }
 
     /** Reads a series' scenes page by page, for series with more than the details include. */
@@ -410,6 +438,7 @@ class PornhwaDbClient(
         /** The longest search the API accepts. */
         private const val MAX_QUERY_LENGTH = 200
         private const val SEARCH_LIMIT = 50
+        private const val GALLERY_SEARCH_LIMIT = 100
 
         /** The largest page the API gives. */
         private const val SCENE_PAGE_SIZE = 100

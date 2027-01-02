@@ -149,6 +149,14 @@ async function openSeries(page, mangaId) {
   await page.waitForFunction(() => !document.querySelector('[aria-label="Loading PornhwaDB details"]'));
 }
 
+/** Shows the scenes, which are in a tab next to the chapters, and returns their panel. */
+async function openScenes(page) {
+  await page.getByRole('tab', { name: /^Scenes/ }).click();
+  const panel = page.getByRole('tabpanel', { name: /^Scenes/ });
+  await panel.waitFor();
+  return panel;
+}
+
 async function openSettings(page) {
   await page.goto(`${serverUrl()}/settings/pornhwadb`);
   await page.getByRole('heading', { name: 'How to get an API key' }).waitFor();
@@ -324,11 +332,16 @@ async function firstVersionChecks(ids) {
       const region = section(page);
       await region.getByRole('link', { name: /Moonlit Workshop/ }).waitFor();
       await region.getByRole('heading', { name: 'Characters (5)' }).waitFor();
-      await region.getByRole('heading', { name: `Scenes (${scenes.length})` }).waitFor();
+      await page.getByRole('tab', { name: `Scenes (${scenes.length})` }).waitFor();
       for (const name of ['Mira Vale', 'Tobin Ash', 'Elda Finch', 'Rowan Pike', 'Sable Quinn']) {
         await region.getByRole('button', { name: new RegExp(`^${name}`) }).waitFor();
       }
       await shot(page, `10-series-matched-${colorScheme}-desktop`);
+      const panel = await openScenes(page);
+      const characterBox = await region.boundingBox();
+      const panelBox = await panel.boundingBox();
+      expect(panelBox.x >= characterBox.x + characterBox.width, 'the scenes are not next to the characters');
+      await shot(page, `10-series-scenes-${colorScheme}-desktop`);
       await closePage(page);
     });
     await check(`characters and scenes fit a small window (${colorScheme})`, async () => {
@@ -337,7 +350,9 @@ async function firstVersionChecks(ids) {
       await scrollToTop(page, section(page));
       await assertNoHorizontalOverflow(page, 'the series page');
       await shot(page, `11-series-characters-${colorScheme}-small`);
-      await scrollToTop(page, section(page).getByRole('heading', { name: /^Scenes/ }));
+      await openScenes(page);
+      await scrollToTop(page, page.getByRole('tab', { name: /^Scenes/ }));
+      await assertNoHorizontalOverflow(page, 'the series page with the scenes');
       await shot(page, `12-series-scenes-${colorScheme}-small`);
       await closePage(page);
     });
@@ -355,12 +370,11 @@ async function firstVersionChecks(ids) {
   await check('every scene shows its chapters, characters and tags', async () => {
     const page = await openPage({ viewport: { width: 1440, height: 2400 } });
     await openSeries(page, moonlit);
-    const region = section(page);
-    await region.getByRole('button', { name: `Show all ${scenes.length} scenes` }).click();
+    const panel = await openScenes(page);
     for (const scene of scenes) {
       const end = Math.max(scene.chapterEnd ?? scene.chapterStart, scene.chapterStart);
       const label = end === scene.chapterStart ? `Chapter ${scene.chapterStart}` : `Chapters ${scene.chapterStart}–${end}`;
-      const item = region.getByRole('listitem').filter({ has: page.getByText(label, { exact: true }) });
+      const item = panel.getByRole('listitem').filter({ has: page.getByText(label, { exact: true }) });
       expect((await item.count()) >= 1, `no scene "${label}"`);
       const text = await item.first().innerText();
       for (const character of scene.characters) {
@@ -391,10 +405,10 @@ async function firstVersionChecks(ids) {
   await check('keyboard: Tab reaches the characters and focus shows the enlarged portrait', async () => {
     const page = await openPage({ colorScheme: 'dark' });
     await openSeries(page, moonlit);
-    await section(page).getByRole('button', { name: 'PornhwaDB options' }).focus();
+    await section(page).getByRole('button', { name: 'Show fewer characters' }).focus();
     await page.keyboard.press('Tab');
     const focused = await page.evaluate(() => document.activeElement?.textContent ?? '');
-    expect(focused.startsWith('Mira Vale'), `Tab after the options button focuses "${focused}"`);
+    expect(focused.startsWith('Mira Vale'), `Tab after the characters button focuses "${focused}"`);
     await page.getByRole('tooltip').waitFor();
     await shot(page, '15-portrait-keyboard-focus-dark-desktop');
     await closePage(page);
@@ -422,12 +436,166 @@ async function firstVersionChecks(ids) {
     await closePage(page);
   });
 
-  await check('picked character: banner, scenes of that character, screenshots', async () => {
+  await check('scenes of one character, then all again; picking a character goes back to the chapters', async () => {
+    const page = await openPage();
+    await openSeries(page, moonlit);
+    const panel = await openScenes(page);
+    const mira = characters.find(({ name }) => name === 'Mira Vale');
+    const expected = scenes.filter((scene) => scene.characters.some(({ id }) => id === mira.id)).length;
+    const face = panel.getByRole('button', { name: 'Mira Vale' });
+    const rowBox = await panel.getByRole('group', { name: 'Show only the scenes of a character' }).boundingBox();
+    expect(rowBox.height >= (await face.boundingBox()).height, 'the faces above the scenes are cut off');
+    await face.click();
+    await panel.getByText(`Scenes with Mira Vale (${expected} of ${scenes.length})`).waitFor();
+    expectEqual(await panel.getByRole('listitem').count(), expected, 'scenes with Mira Vale');
+    await face.click();
+    expectEqual(await panel.getByRole('listitem').count(), scenes.length, 'scenes after unpicking');
+    await section(page).getByRole('button', { name: /^Mira Vale/ }).click();
+    await chapterHeading(page).waitFor();
+    await closePage(page);
+  });
+
+  for (const [what, viewport, colorScheme] of [
+    ['light, desktop', DESKTOP, 'light'],
+    ['dark, small window', SMALL, 'dark'],
+  ]) {
+    await check(`coloured lines show the characters next to the chapters (${what})`, async () => {
+      const page = await openPage({ viewport: { ...viewport, height: 2400 }, colorScheme });
+      await openSeries(page, moonlit);
+      // chapters 3 to 5 are one scene with three characters, so their lines go on from card to card
+      const buttons = page.getByRole('button', { name: 'Characters with scenes here: Chapters 3–5: Mira Vale, Tobin Ash, Elda Finch' });
+      await buttons.first().waitFor();
+      expectEqual(await buttons.count(), 3, 'chapters next to the scene in chapters 3–5');
+      const lines = buttons.first().getByTestId('character-line');
+      expectEqual(await lines.count(), 3, 'lines next to chapter 5');
+      const colours = await lines.evaluateAll((all) => all.map((line) => getComputedStyle(line).backgroundColor));
+      expectEqual(new Set(colours).size, 3, 'different colours');
+      const dot = section(page).getByRole('button', { name: /^Mira Vale/ }).locator('span[aria-hidden]').first();
+      expectEqual(await dot.evaluate((e) => getComputedStyle(e).backgroundColor), colours[0], 'the dot of Mira Vale');
+      const boxes = await Promise.all([0, 1].map((i) => buttons.nth(i).boundingBox()));
+      expect(Math.abs(boxes[0].y + boxes[0].height - boxes[1].y) < 1, 'the lines are interrupted between chapters');
+      await assertNoHorizontalOverflow(page, 'the series page with lines');
+
+      await buttons.first().focus();
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Shift+Tab');
+      await page.getByRole('tooltip').getByText('Tobin Ash').waitFor();
+      await shot(page, `34-scene-lines-${colorScheme}`);
+      await page.keyboard.press('Enter');
+      const dialog = page.getByRole('dialog', { name: 'Scenes in chapter 5' });
+      await dialog.getByText('The storm over the workshop').waitFor();
+      await shot(page, `35-scene-lines-dialog-${colorScheme}`);
+      await dialog.getByRole('button', { name: 'Open chapter 5' }).click();
+      await page.waitForURL(/\/manga\/\d+\/chapter\/\d+/);
+      await closePage(page);
+    });
+  }
+
+  await check('lines stay with the chapters of a picked character, and an entry without characters has none', async () => {
+    const page = await openPage();
+    await openSeries(page, moonlit);
+    await section(page).getByRole('button', { name: /^Sable Quinn/ }).click();
+    await page.getByText(/Showing 1 chapter with Sable Quinn/).waitFor();
+    await page.getByRole('button', { name: 'Characters with scenes here: Chapter 8: Mira Vale, Sable Quinn' }).waitFor();
+    await openSeries(page, ids['Paper Cranes']);
+    expectEqual(await page.getByTestId('character-line').count(), 0, 'lines without characters');
+    await closePage(page);
+  });
+
+  await check('gallery: shows the page from its images on, without ads, and stays on the website', async () => {
+    const page = await openPage();
+    await openSeries(page, moonlit);
+    await page.getByRole('tab', { name: 'Gallery' }).click();
+    const canvas = page.getByRole('application', { name: 'Gallery page' });
+    // the first time, the server may still have to download its browser
+    await canvas.waitFor({ timeout: 300_000 });
+    const pixelAt = (y) =>
+      canvas.evaluate((element, top) => [...element.getContext('2d').getImageData(20, top, 1, 1).data.slice(0, 3)], y);
+    const isColour = async (y, [r, g, b]) => {
+      const colour = await pixelAt(y);
+      return [r, g, b].every((value, i) => Math.abs(colour[i] - value) < 25);
+    };
+    const waitForColour = async (y, colour, what) => {
+      for (let i = 0; i < 40; i += 1) {
+        if (await isColour(y, colour)) return;
+        await page.waitForTimeout(250);
+      }
+      throw new Error(`${what}: the colour at ${y} is ${await pixelAt(y)}`);
+    };
+    await waitForColour(30, [0, 0, 255], 'the page is not scrolled to its images');
+    await shot(page, '36-gallery-light-desktop');
+
+    await canvas.click({ position: { x: 100, y: 140 } });
+    await page.waitForTimeout(1500);
+    await waitForColour(140, [0, 170, 0], 'after clicking an ad');
+    const requests = await (await fetch(`${standinUrl()}/__standin/page-requests`)).json();
+    expect(requests.includes('127.0.0.1/pornhwa/101/moonlit-workshop/gallery'), 'the gallery page was not asked for');
+    expect(requests.includes('127.0.0.1/easylist.txt'), 'the list of ad hosts was not asked for');
+    expectEqual(requests.filter((r) => /^(ads|elsewhere)\./.test(r)), [], 'requests to ads and other websites');
+
+    await page.mouse.move((await canvas.boundingBox()).x + 200, (await canvas.boundingBox()).y + 300);
+    await page.mouse.wheel(0, 100);
+    await waitForColour(30, [0, 170, 0], 'after scrolling down a bit with the wheel');
+    await page.mouse.wheel(0, 600);
+    await waitForColour(30, [170, 0, 0], 'after scrolling down with the wheel');
+
+    // still there after another tab was shown
+    await page.getByRole('tab', { name: 'Chapters' }).click();
+    await chapterHeading(page).waitFor();
+    await page.getByRole('tab', { name: 'Gallery' }).click();
+    await waitForColour(30, [170, 0, 0], 'after coming back to the tab');
+    await page.getByRole('button', { name: 'Load the gallery again' }).click();
+    await waitForColour(30, [0, 0, 255], 'after loading again');
+    await closePage(page);
+  });
+
+  await check('gallery: with ad blocking off the ads load, and it still stays on the website', async () => {
+    const page = await openPage({ viewport: SMALL });
+    await openSettings(page);
+    const toggle = page.getByRole('switch', { name: 'Block ads in the gallery' });
+    expect(await toggle.isChecked(), 'ad blocking is off at first');
+    await toggle.click();
+    await openSeries(page, moonlit);
+    await page.getByRole('tab', { name: 'Gallery' }).click();
+    const canvas = page.getByRole('application', { name: 'Gallery page' });
+    await canvas.waitFor({ timeout: 60_000 });
+    const asked = async () => (await (await fetch(`${standinUrl()}/__standin/page-requests`)).json());
+    for (let i = 0; i < 40 && !(await asked()).some((r) => r.startsWith('ads.')); i += 1) {
+      await page.waitForTimeout(250);
+    }
+    expect((await asked()).some((r) => r.startsWith('ads.')), 'no ads were asked for');
+    expectEqual((await asked()).filter((r) => r.startsWith('elsewhere.')), [], 'requests to other websites');
+    await assertNoHorizontalOverflow(page, 'the gallery with ads');
+    await closePage(page);
+  });
+
+  await check('gallery: fits a small window; a series without one has no tab', async () => {
+    const page = await openPage({ viewport: SMALL, colorScheme: 'dark' });
+    await openSeries(page, moonlit);
+    await page.getByRole('tab', { name: 'Gallery' }).click();
+    await page.getByRole('application', { name: 'Gallery page' }).waitFor({ timeout: 60_000 });
+    await assertNoHorizontalOverflow(page, 'the series page with the gallery');
+    await openSeries(page, ids['Harbor Lights (Uncensored)']);
+    await section(page).getByRole('link', { name: /Harbor Lights/ }).waitFor();
+    expectEqual(await page.getByRole('tab', { name: 'Gallery' }).count(), 0, 'gallery tabs');
+    await closePage(page);
+  });
+
+  await check('keyboard: the arrow keys switch between chapters and scenes', async () => {
+    const page = await openPage();
+    await openSeries(page, moonlit);
+    await page.getByRole('tab', { name: 'Chapters' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await page.getByRole('tabpanel', { name: /^Scenes/ }).waitFor();
+    await closePage(page);
+  });
+
+  await check('picked character: banner, screenshots', async () => {
     const page = await openPage();
     await openSeries(page, moonlit);
     await section(page).getByRole('button', { name: /^Mira Vale/ }).click();
     await page.getByText(/Showing 8 chapters with Mira Vale/).waitFor();
-    await section(page).getByRole('heading', { name: /Scenes with Mira Vale \(\d+ of 10\)/ }).waitFor();
     await page.mouse.move(0, 0);
     await page.getByRole('tooltip').waitFor({ state: 'detached' }).catch(() => {});
     await shot(page, '16-character-filter-light-desktop');
@@ -439,11 +607,11 @@ async function firstVersionChecks(ids) {
   await check('keyboard: Enter picks a character and Space unpicks it (dark, small window)', async () => {
     const page = await openPage({ viewport: SMALL, colorScheme: 'dark' });
     await openSeries(page, moonlit);
-    const button = section(page).getByRole('button', { name: /^Rowan Pike/ });
+    const button = section(page).getByRole('button', { name: /^Mira Vale/ });
     await button.focus();
     await page.keyboard.press('Enter');
-    await page.getByText(/Showing 4 chapters with Rowan Pike/).waitFor();
-    expectEqual(await chapterCount(page), 4, 'chapters for Rowan Pike');
+    await page.getByText(/Showing 8 chapters with Mira Vale/).waitFor();
+    expectEqual(await chapterCount(page), 8, 'chapters for Mira Vale');
     await assertNoHorizontalOverflow(page, 'the series page with a character picked');
     await scrollToTop(page, chapterHeading(page));
     // the character keeps the focus, but its enlarged portrait hides while the character is out of view
@@ -593,11 +761,12 @@ async function firstVersionChecks(ids) {
       const page = await openPage({ colorScheme });
       await openSeries(page, ids[title]);
       await section(page).getByRole('link', { name: new RegExp(title) }).waitFor();
+      const panel = await openScenes(page);
       for (const text of shown) {
-        await section(page).getByText(text).waitFor();
+        await section(page).or(panel).getByText(text).waitFor();
       }
       for (const text of notShown) {
-        expectEqual(await section(page).getByText(text).count(), 0, `"${text}" on ${title}`);
+        expectEqual(await section(page).or(panel).getByText(text).count(), 0, `"${text}" on ${title}`);
       }
       await shot(page, `${25 + index}-${title.toLowerCase().replace(/ /g, '-')}-${colorScheme}-desktop`);
       await closePage(page);
@@ -726,7 +895,7 @@ async function run() {
   if (groups.has('pc')) {
     await runPcFeatureChecks(
       { check, expect, expectEqual, openPage, closePage, shot, scrollToTop, assertNoHorizontalOverflow, section },
-      { ids, chapterHeading, chapterCount, visibleChapterNames, openSeries, setApiKey, env },
+      { ids, chapterHeading, chapterCount, visibleChapterNames, openSeries, openScenes, setApiKey, env },
     );
   }
 

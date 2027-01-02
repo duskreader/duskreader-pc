@@ -59,9 +59,6 @@ import { copyToClipboard } from '@/lib/HelperFunctions.ts';
 import { ClipBoardGuard } from '@/base/components/guard/ClipBoardGuard.tsx';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { PornhwaDbSection } from '@/features/pornhwadb/components/PornhwaDbSection.tsx'; // Duskreader
-import { SeriesImages } from '@/features/duskreader/gallery/components/SeriesImages.tsx'; // Duskreader
-// Duskreader pc-features
-import { DuskreaderSeriesPageHookIn } from '@/features/duskreader/series-page/DuskreaderSeriesPageHookIn.tsx';
 
 const DetailsWrapper = styled('div')(({ theme }) => ({
     display: 'flex',
@@ -296,12 +293,9 @@ export const MangaDetails = ({
                     <OpenSourceButton url={manga.realUrl} />
                 </MangaButtonsContainer>
             </TopContentWrapper>
-            <DescriptionGenre manga={manga} mode={mode} />
             {/* Duskreader */}
             <PornhwaDbSection manga={manga} />
-            <SeriesImages mangaId={manga.id} title={manga.title} maxRows={1} hideWhenEmpty />
-            {/* Duskreader pc-features: similar series (future tab) */}
-            <DuskreaderSeriesPageHookIn mangaId={manga.id} />
+            <DescriptionGenre manga={manga} mode={mode} />
         </DetailsWrapper>
     );
 };

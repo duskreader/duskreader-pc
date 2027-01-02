@@ -6,24 +6,35 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
+import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
+import CircularProgress from '@mui/material/CircularProgress';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useLingui } from '@lingui/react/macro';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
+import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
+import { requestManager } from '@/lib/requests/RequestManager.ts';
+import { GET_CHAPTERS_MANGA } from '@/lib/graphql/chapter/ChapterQuery.ts';
+import type { GetChaptersMangaQuery, GetChaptersMangaQueryVariables } from '@/lib/graphql/generated/graphql.ts';
 import { Chapters } from '@/features/chapter/services/Chapters.ts';
+import { useChapterListOptions } from '@/features/chapter/utils/ChapterList.util.tsx';
 import type {
     ChapterNumberInfo,
     ChapterReadInfo,
     ChapterScanlatorInfo,
     ChapterSourceOrderInfo,
 } from '@/features/chapter/Chapter.types.ts';
+import type { MangaIdInfo, MangaTitleInfo } from '@/features/manga/Manga.types.ts';
+import type { GqlMetaHolder } from '@/features/metadata/Metadata.types.ts';
+import { getCharacterColor } from '@/features/duskreader/characterlines/CharacterLines.logic.ts';
+import { DuskreaderSceneActions } from '@/features/duskreader/saved/components/DuskreaderSceneActions.tsx';
 import {
+    countCharacterScenes,
     findSceneChapter,
     formatChapter,
     formatSceneChapters,
@@ -32,14 +43,79 @@ import {
     sceneHasCharacter,
     sortScenesByChapter,
 } from '@/features/pornhwadb/PornhwaDb.logic.ts';
-import type { PornhwaDbCharacter, PornhwaDbScene } from '@/features/pornhwadb/PornhwaDb.types.ts';
+import { PornhwaDbCharacterDot } from '@/features/pornhwadb/components/PornhwaDbCharacterDot.tsx';
+import { usePornhwaDbSeries } from '@/features/pornhwadb/PornhwaDb.requests.ts';
+import type {
+    PornhwaDbCharacter,
+    PornhwaDbScene,
+    PornhwaDbSeriesDetails,
+} from '@/features/pornhwadb/PornhwaDb.types.ts';
+import { PornhwaDbCharacterPeek } from '@/features/pornhwadb/components/PornhwaDbCharacterPeek.tsx';
+import { PornhwaDbFindSeriesDialog } from '@/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx';
 import { PornhwaDbPortrait } from '@/features/pornhwadb/components/PornhwaDbPortrait.tsx';
-import { DuskreaderSceneActions } from '@/features/duskreader/saved/components/DuskreaderSceneActions.tsx';
+import { PornhwaDbStatus } from '@/features/pornhwadb/components/PornhwaDbStatus.tsx';
 
-const COLLAPSED_SCENE_COUNT = 5;
+const MAX_FACES = 3;
+const FACE_SIZE = 36;
+const FACE_OVERLAP = 14;
+const FACES_WIDTH = MAX_FACES * FACE_SIZE - (MAX_FACES - 1) * FACE_OVERLAP;
+
+const faceSx = {
+    borderRadius: '50%',
+    border: 2,
+    borderColor: 'background.default',
+    '&:not(:first-of-type)': { ml: `-${FACE_OVERLAP}px` },
+};
+
+/** The faces of a scene, overlapping. The last one is a number when there are more than fit. */
+const SceneFaces = ({
+    characters,
+    sceneCounts,
+}: {
+    characters: PornhwaDbCharacter[];
+    sceneCounts: Map<string, number>;
+}) => {
+    const shownCharacters = characters.length > MAX_FACES ? characters.slice(0, MAX_FACES - 1) : characters;
+    const hiddenCount = characters.length - shownCharacters.length;
+
+    return (
+        <Stack aria-hidden sx={{ flexDirection: 'row', flexShrink: 0, width: FACES_WIDTH }}>
+            {shownCharacters.map((character) => (
+                <PornhwaDbCharacterPeek
+                    key={character.id}
+                    character={character}
+                    sceneCount={sceneCounts.get(character.id) ?? 0}
+                >
+                    <Box sx={faceSx}>
+                        <PornhwaDbPortrait
+                            character={character}
+                            width={FACE_SIZE - 4}
+                            decorative
+                            sx={{ borderRadius: '50%' }}
+                        />
+                    </Box>
+                </PornhwaDbCharacterPeek>
+            ))}
+            {hiddenCount > 0 && (
+                <Stack
+                    sx={{
+                        ...faceSx,
+                        width: FACE_SIZE,
+                        height: FACE_SIZE,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        bgcolor: 'background.paper',
+                    }}
+                >
+                    <Typography variant="caption">+{hiddenCount}</Typography>
+                </Stack>
+            )}
+        </Stack>
+    );
+};
 
 /** What the scene list needs of the source's chapters to open a scene in the reader. */
-export type PornhwaDbSceneChapterSource = {
+type PornhwaDbSceneChapterSource = {
     mangaId: number;
     /** The entry's chapters, or undefined while they load */
     chapters:
@@ -125,145 +201,216 @@ const SceneChapterHeading = ({
 const SceneItem = ({
     scene,
     characters,
-    selectedCharacterId,
+    sceneCounts,
     chapterSource,
 }: {
     scene: PornhwaDbScene;
     characters: PornhwaDbCharacter[];
-    selectedCharacterId: string | undefined;
+    sceneCounts: Map<string, number>;
     chapterSource: PornhwaDbSceneChapterSource;
 }) => {
     const { t } = useLingui();
     const chapters = formatSceneChapters(scene);
     const sceneCharacters = getKnownSceneCharacters(scene, characters);
     const label = isSingleChapterScene(scene) ? t`Chapter ${chapters}` : t`Chapters ${chapters}`;
+    const summary = [scene.description, scene.tags.join(', ')].filter(Boolean).join(' · ');
 
     return (
         <Stack
             component="li"
             sx={{
-                gap: 0.75,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 1.5,
+                minHeight: 76,
+                px: 2,
                 py: 1,
                 borderBottom: 1,
                 borderColor: 'divider',
-                '&:last-of-type': { borderBottom: 0 },
             }}
         >
-            <Stack sx={{ flexDirection: 'row', alignItems: 'flex-start', gap: 1, justifyContent: 'space-between' }}>
+            <SceneFaces characters={sceneCharacters} sceneCounts={sceneCounts} />
+            <Stack sx={{ flexGrow: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                 <SceneChapterHeading scene={scene} label={label} chapterSource={chapterSource} />
-                <DuskreaderSceneActions
-                    mangaId={chapterSource.mangaId}
-                    scene={scene}
-                    chapters={chapterSource.chapters}
-                />
+                {!!sceneCharacters.length && (
+                    <Typography variant="body2">
+                        {sceneCharacters.map((character, index) => (
+                            <Fragment key={character.id}>
+                                {index > 0 && ', '}
+                                <PornhwaDbCharacterDot
+                                    color={getCharacterColor(characters.indexOf(character))}
+                                    sx={{ mr: 0.5 }}
+                                />
+                                {character.name}
+                            </Fragment>
+                        ))}
+                    </Typography>
+                )}
+                {summary && (
+                    <Typography variant="body2" sx={{ color: 'text.secondary', whiteSpace: 'pre-line' }}>
+                        {summary}
+                    </Typography>
+                )}
             </Stack>
-            {scene.description && (
-                <Typography variant="body2" sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
-                    {scene.description}
-                </Typography>
-            )}
-            {!!sceneCharacters.length && (
-                <Stack component="ul" sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: 0.5, p: 0, m: 0 }}>
-                    {sceneCharacters.map((character) => (
-                        <Stack component="li" key={character.id} sx={{ listStyle: 'none', minWidth: 0 }}>
-                            <Chip
-                                size="small"
-                                label={character.name}
-                                color={character.id === selectedCharacterId ? 'primary' : 'default'}
-                                avatar={<PornhwaDbPortrait character={character} width={18} decorative />}
-                                sx={{ maxWidth: '100%' }}
-                            />
-                        </Stack>
-                    ))}
-                </Stack>
-            )}
-            {!!scene.tags.length && (
-                <Stack component="ul" sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: 0.5, p: 0, m: 0 }}>
-                    {scene.tags.map((tag) => (
-                        <Stack component="li" key={tag} sx={{ listStyle: 'none', minWidth: 0 }}>
-                            <Chip size="small" variant="outlined" label={tag} sx={{ maxWidth: '100%' }} />
-                        </Stack>
-                    ))}
-                </Stack>
-            )}
+            <DuskreaderSceneActions mangaId={chapterSource.mangaId} scene={scene} chapters={chapterSource.chapters} />
         </Stack>
     );
 };
 
-/**
- * The scenes sorted by chapter. While a character is picked, only the scenes with them are listed, the same way the
- * chapter list only shows their chapters.
- */
-export const PornhwaDbScenes = ({
-    scenes,
+/** Faces that show only the scenes of one character. Picking the same one again shows all scenes. */
+const SceneCharacterFilter = ({
     characters,
-    selectedCharacter,
+    sceneCounts,
+    selectedId,
+    onSelect,
+}: {
+    characters: PornhwaDbCharacter[];
+    sceneCounts: Map<string, number>;
+    selectedId: string | undefined;
+    onSelect: (characterId: string | undefined) => void;
+}) => {
+    const { t } = useLingui();
+
+    return (
+        <Stack
+            role="group"
+            aria-label={t`Show only the scenes of a character`}
+            sx={{ flexDirection: 'row', flexShrink: 0, overflowX: 'auto', px: 1.5, py: 0.5 }}
+        >
+            {characters.map((character) => {
+                const isSelected = character.id === selectedId;
+
+                return (
+                    <PornhwaDbCharacterPeek
+                        key={character.id}
+                        character={character}
+                        sceneCount={sceneCounts.get(character.id) ?? 0}
+                    >
+                        <ButtonBase
+                            aria-label={character.name}
+                            aria-pressed={isSelected}
+                            onClick={() => onSelect(isSelected ? undefined : character.id)}
+                            sx={{
+                                flexShrink: 0,
+                                p: '3px',
+                                borderRadius: '50%',
+                                border: 2,
+                                borderColor: isSelected ? 'text.primary' : 'transparent',
+                                '&.Mui-focusVisible': { borderColor: 'primary.main' },
+                            }}
+                        >
+                            <PornhwaDbPortrait
+                                character={character}
+                                width={38}
+                                decorative
+                                sx={{ borderRadius: '50%' }}
+                            />
+                        </ButtonBase>
+                    </PornhwaDbCharacterPeek>
+                );
+            })}
+        </Stack>
+    );
+};
+
+const SceneList = ({
+    details: { scenes, characters },
     chapterSource,
 }: {
-    scenes: PornhwaDbScene[];
-    characters: PornhwaDbCharacter[];
-    selectedCharacter: Pick<PornhwaDbCharacter, 'id' | 'name'> | undefined;
+    details: PornhwaDbSeriesDetails;
     chapterSource: PornhwaDbSceneChapterSource;
 }) => {
     const { t } = useLingui();
-    const [isExpanded, setIsExpanded] = useState(false);
+    const [selectedId, setSelectedId] = useState<string>();
 
     const sortedScenes = useMemo(() => sortScenesByChapter(scenes), [scenes]);
-    const visibleScenes = useMemo(
-        () =>
-            selectedCharacter
-                ? sortedScenes.filter((scene) => sceneHasCharacter(scene, selectedCharacter.id))
-                : sortedScenes,
-        [sortedScenes, selectedCharacter],
+    const sceneCounts = useMemo(
+        () => new Map(characters.map((character) => [character.id, countCharacterScenes(scenes, character.id)])),
+        [characters, scenes],
     );
-    const shownScenes = isExpanded ? visibleScenes : visibleScenes.slice(0, COLLAPSED_SCENE_COUNT);
-    const sceneCount = visibleScenes.length;
-    const totalSceneCount = scenes.length;
+    const charactersInScenes = characters.filter((character) => sceneCounts.get(character.id));
+    const selectedCharacter = charactersInScenes.find((character) => character.id === selectedId);
+    const shownScenes = selectedCharacter
+        ? sortedScenes.filter((scene) => sceneHasCharacter(scene, selectedCharacter.id))
+        : sortedScenes;
 
     const characterName = selectedCharacter?.name;
-    let title = t`Scenes (${totalSceneCount})`;
-    if (characterName) {
-        title = t`Scenes with ${characterName} (${sceneCount} of ${totalSceneCount})`;
-    }
+    const sceneCount = shownScenes.length;
+    const totalSceneCount = scenes.length;
 
     return (
-        <Stack sx={{ gap: 0.5 }}>
-            <Typography variant="subtitle1" component="h4" sx={{ fontWeight: 'bold' }}>
-                {title}
+        <>
+            {!!charactersInScenes.length && (
+                <SceneCharacterFilter
+                    characters={charactersInScenes}
+                    sceneCounts={sceneCounts}
+                    selectedId={selectedCharacter?.id}
+                    onSelect={setSelectedId}
+                />
+            )}
+            <Typography role="status" variant="body2" sx={{ px: 2, py: 0.5, color: 'text.secondary' }}>
+                {characterName && t`Scenes with ${characterName} (${sceneCount} of ${totalSceneCount})`}
             </Typography>
-            {!totalSceneCount && (
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                    {t`No scenes listed for this series.`}
-                </Typography>
-            )}
-            {!!totalSceneCount && !sceneCount && (
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                    {t`No scenes listed for ${characterName}.`}
-                </Typography>
-            )}
-            {!!shownScenes.length && (
-                <Stack component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
-                    {shownScenes.map((scene) => (
-                        <SceneItem
-                            key={scene.id}
-                            scene={scene}
-                            characters={characters}
-                            selectedCharacterId={selectedCharacter?.id}
-                            chapterSource={chapterSource}
+            <Stack component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
+                {shownScenes.map((scene) => (
+                    <SceneItem
+                        key={scene.id}
+                        scene={scene}
+                        characters={characters}
+                        sceneCounts={sceneCounts}
+                        chapterSource={chapterSource}
+                    />
+                ))}
+            </Stack>
+        </>
+    );
+};
+
+/** The scenes of a series sorted by chapter, shown in place of the chapter list. */
+export const PornhwaDbScenes = ({ manga }: { manga: MangaIdInfo & MangaTitleInfo & GqlMetaHolder }) => {
+    const { t } = useLingui();
+    const { data, loading, error, refetch } = usePornhwaDbSeries(manga.id);
+    const [isFindSeriesOpen, setIsFindSeriesOpen] = useState(false);
+
+    const payload = data?.pornhwaDbSeries;
+    const details = payload?.details;
+
+    // the same query as the chapter list, so the scenes can open their chapters in the reader
+    const { data: chaptersData } = requestManager.useGetMangaChapters<
+        GetChaptersMangaQuery,
+        GetChaptersMangaQueryVariables
+    >(GET_CHAPTERS_MANGA, manga.id);
+    const { excludedScanlators } = useChapterListOptions(manga);
+    const chapterSource = { mangaId: manga.id, chapters: chaptersData?.chapters.nodes, excludedScanlators };
+
+    return (
+        <>
+            {details?.scenes.length ? (
+                <SceneList key={details.seriesId} details={details} chapterSource={chapterSource} />
+            ) : (
+                <Stack sx={{ alignItems: 'center', px: 3, py: 6 }}>
+                    {!payload && !error && <CircularProgress aria-label={t`Loading`} />}
+                    {details ? (
+                        <Typography sx={{ color: 'text.secondary' }}>{t`No scenes listed for this series.`}</Typography>
+                    ) : (
+                        <PornhwaDbStatus
+                            payload={payload}
+                            error={error}
+                            isWorking={loading}
+                            onRetry={() => {
+                                refetch().catch(defaultPromiseErrorHandler('PornhwaDbScenes::refetch'));
+                            }}
+                            onFindSeries={() => setIsFindSeriesOpen(true)}
                         />
-                    ))}
+                    )}
                 </Stack>
             )}
-            {sceneCount > COLLAPSED_SCENE_COUNT && (
-                <Button
-                    size="small"
-                    onClick={() => setIsExpanded(!isExpanded)}
-                    aria-expanded={isExpanded}
-                    sx={{ alignSelf: 'flex-start' }}
-                >
-                    {isExpanded ? t`Show fewer scenes` : t`Show all ${sceneCount} scenes`}
-                </Button>
-            )}
-        </Stack>
+            <PornhwaDbFindSeriesDialog
+                open={isFindSeriesOpen}
+                mangaId={manga.id}
+                mangaTitle={manga.title}
+                onClose={() => setIsFindSeriesOpen(false)}
+            />
+        </>
     );
 };

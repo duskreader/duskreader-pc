@@ -45,6 +45,7 @@ class PornhwaDbServiceTest : ApplicationTest() {
     private class FakeApi : PornhwaDbApi {
         val calls = mutableListOf<String>()
         var failure: PornhwaDbException? = null
+        var galleryFailure: PornhwaDbException? = null
         val acceptedKey = "good-key"
 
         private val series =
@@ -98,6 +99,16 @@ class PornhwaDbServiceTest : ApplicationTest() {
                 scenes = listOf(PornhwaDbSceneData(2001, 1.0, null, "A quiet talk in the library", listOf("drama"), listOf(1001))),
             )
         }
+
+        override suspend fun hasGallery(
+            apiKey: String,
+            seriesId: Long,
+            title: String,
+        ): Boolean {
+            call("gallery:$seriesId")
+            galleryFailure?.let { throw it }
+            return seriesId == 101L
+        }
     }
 
     private val api = FakeApi()
@@ -140,7 +151,7 @@ class PornhwaDbServiceTest : ApplicationTest() {
         assertEquals(102L, state.details?.seriesId)
         assertFalse(state.isCached)
         assertEquals(now, state.fetchedAt)
-        assertEquals(listOf("search:Harbor Lights", "details:102"), api.calls)
+        assertEquals(listOf("search:Harbor Lights", "details:102", "gallery:102"), api.calls)
         assertEquals(102L, PornhwaDbMatchRepository.get(manga)?.seriesId)
     }
 
@@ -158,7 +169,22 @@ class PornhwaDbServiceTest : ApplicationTest() {
 
         now += 2.days.inWholeMilliseconds
         assertEquals(PornhwaDbSeriesStatus.MATCHED, series(manga).status)
-        assertEquals(listOf("details:101"), api.calls, "old details are fetched again, without matching again")
+        assertEquals(listOf("details:101", "gallery:101"), api.calls, "old details are fetched again, without matching again")
+    }
+
+    @Test
+    fun theGalleryIsAskedForAgainOnlyWhileItIsUnknown() {
+        val manga = createLibraryManga("Moonlit Workshop")
+        api.galleryFailure = PornhwaDbException.Offline("down")
+        val withoutAnswer = series(manga)
+        assertEquals(PornhwaDbSeriesStatus.MATCHED, withoutAnswer.status)
+        assertNull(withoutAnswer.details?.hasGallery)
+
+        api.galleryFailure = null
+        api.calls.clear()
+        assertEquals(true, series(manga).details?.hasGallery)
+        assertEquals(true, series(manga).details?.hasGallery)
+        assertEquals(listOf("gallery:101"), api.calls)
     }
 
     @Test
@@ -168,7 +194,7 @@ class PornhwaDbServiceTest : ApplicationTest() {
         api.calls.clear()
 
         assertEquals(PornhwaDbSeriesStatus.MATCHED, series(manga, refresh = true).status)
-        assertEquals(listOf("details:101"), api.calls)
+        assertEquals(listOf("details:101", "gallery:101"), api.calls)
     }
 
     @Test

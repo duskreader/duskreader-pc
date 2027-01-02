@@ -16,14 +16,18 @@ PornhwaDB on each series page, like the Android app
   written to logs.
 - **Matching**: each series is matched with PornhwaDB by its title. "Find series" lets you pick the
   right one by hand.
-- **Series page**: characters (portrait, name, role, description) and scenes (chapters,
-  characters, tags). Click a character to see only their chapters, and click again to see all.
+- **Series page**: characters (portrait, name, role, description) next to tabs for the chapters,
+  scenes (chapters, characters, tags), gallery, similar series and your images. Click a character to see only their chapters, and click again to see all.
   Hover over a portrait to see it larger.
 - **Scenes open the reader**: click a scene (or press Enter on it) to read its first chapter. When
   the source doesn't have that chapter, the scene says so: it opens the first chapter of the scene
   the source does have, or, with none of them, it isn't a link.
 - **Character lines** in the chapter list: a coloured line for each character with a scene in
-  that chapter. Hover over the lines, or move to them with Tab, to see the names.
+  that chapter. Hover over the lines, or move to them with Tab, to see the names, and click them
+  to see the scenes of that chapter.
+- **Gallery**: the series' gallery page of the PornhwaDB website, without ads. You can turn ad
+  blocking off in Settings → PornhwaDB. The first start downloads the browser this needs (about
+  270 MB).
 - **Bookmarks** on chapters and scenes, with your own bookmark types (Favorite is always there).
   Click the bookmark button to use the type you picked last, or open its menu (the small arrow, or
   a right click) to pick types, remove the bookmark or manage types. The **Bookmarks** page lists
@@ -48,8 +52,8 @@ PornhwaDB on each series page, like the Android app
 - **Images page**: all your images, newest first, or as albums by series, with search (titles, and
   chapters by number), a series filter, grid sizes and text on the images. Open an image to see
   it large, "Open chapter" to go back to the page it came from (in the continuous modes, to the
-  part of the page it shows), save a copy to your computer, or delete it. A series page shows its
-  own images too, and images saved in the reader also open their page from a chapter's images.
+  part of the page it shows), save a copy to your computer, or delete it. A series page has its own Images
+  tab too, and images saved in the reader also open their page from a chapter's images.
 - **Image editor**: crop (by mouse or keyboard), flip, "Trim borders", undo and redo, and back to
   the original. The file itself is never changed.
 - **Collections**: put bookmarked chapters and scenes from any series into your own lists, in your
@@ -61,13 +65,12 @@ PornhwaDB on each series page, like the Android app
   chapter) and removes items. Reorder by dragging the handle, or with the Move up and Move down
   buttons. Removing a bookmark takes it out of every collection; deleting a collection keeps the
   bookmarks. Each user has their own collections.
-- **Similar series**: a matched series page has a "Similar series" button below the PornhwaDB
-  section. It lists the series PornhwaDB suggests, the one with the most in common first, each with
+- **Similar series**: a matched series page has a Similar tab. It lists the series PornhwaDB suggests, the one with the most in common first, each with
   its cover, creators and what it has in common (the same author or artist, and how many tags they
   share). A series already in your library says "In library" and opens its entry; any other one
   opens a search of your sources for its title, so you can add it. Offline, too many requests and
   a rejected key are explained, with Retry.
-- **Ratings and reviews**: "Rate and reviews", next to "Similar series" on a matched series page,
+- **Ratings and reviews**: "Rate and reviews", below the characters of a matched series,
   shows your PornhwaDB rating (half stars, by mouse or with the arrow keys), your favourite and the
   series' reviews, the newest first, 20 at a time. A series has to be in your PornhwaDB library to
   be rated, so one that isn't offers "Reading", "Completed" or "Plan to read" first and is added
@@ -213,6 +216,11 @@ The title of each series you open is sent to pornhwadb.com to find its match.
   - web logic tests, from the root: `node --test "tests/webui/*.test.ts"`
   - server, in `suwayomi-server/`: `./gradlew ktlintCheck :server:test`
   - browser test: see `tests/e2e/README.md`
+
+## Support Duskreader
+
+You can help with development and testing by [leaving a tip on Ko-fi](https://ko-fi.com/duskreaderdev). Tips
+don't unlock any features.
 
 ## Licence
 

@@ -33,6 +33,9 @@ export type CharacterLines = {
 
 const NO_SEGMENTS: CharacterLineSegment[] = [];
 
+/** The lines are a button, so a single one still has to be easy to hit. */
+const MIN_BUTTON_WIDTH = 28;
+
 /**
  * Lays out the lines of the PornhwaDB scenes next to the chapters the list shows, or null when the series has no
  * matched scenes with characters (then the list looks as in Suwayomi).
@@ -64,7 +67,7 @@ export const useCharacterLines = <Chapter extends { id: number; chapterNumber: n
         }
 
         return {
-            width: getLinesWidth(laneCount),
+            width: Math.max(MIN_BUTTON_WIDTH, getLinesWidth(laneCount)),
             laneWidth: getLaneWidth(laneCount),
             colors: getCharacterColors(details.characters),
             getChapterSegments: (chapterId) => byKey.get(`chapter-${chapterId}`) ?? NO_SEGMENTS,

@@ -17,6 +17,8 @@ data class PornhwaDbDetails(
     val title: String,
     val characters: List<PornhwaDbCharacterData>,
     val scenes: List<PornhwaDbSceneData>,
+    /** Null when it isn't known, such as in details stored before this was asked for. */
+    val hasGallery: Boolean? = null,
 )
 
 @Serializable

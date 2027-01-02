@@ -57,6 +57,7 @@ could not run.
 | `DR_E2E_RELEASE_PORT` | `4602` | Port of the fake release server ([tools/fake-release](../../tools/fake-release/)), which the server asks instead of GitHub for updates |
 | `DR_E2E_SCREENSHOTS` | `duskreader-e2e-screenshots` in the system's temporary folder | Where the screenshots go |
 | `DR_E2E_DATA_DIR` | a new temporary folder | The server's data folder. **Emptied before the test** |
+| `DR_E2E_WEBVIEW` | downloaded each time (about 270 MB) | The `bin/kcef` folder of a server that has run before, which the gallery needs |
 | `DR_E2E_KEEP_DATA` | off | `1` keeps the data folder and its logs after the test |
 | `DR_E2E_JAVA` | `java` | The Java executable |
 | `DR_E2E_ONLY` | `first,pc` | `first` runs only the first version's checks, `pc` only the checks of the features added on `pc-features` |

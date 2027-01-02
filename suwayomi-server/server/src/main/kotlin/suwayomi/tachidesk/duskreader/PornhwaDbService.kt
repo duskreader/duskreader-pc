@@ -92,7 +92,8 @@ class PornhwaDbService(
 
         if (stored != null && stored.seriesId == null) return PornhwaDbSeriesState(PornhwaDbSeriesStatus.NO_MATCH)
         if (stored?.details != null && !refresh && now() - stored.fetchedAt < MAX_AGE_MS) {
-            return PornhwaDbSeriesState(PornhwaDbSeriesStatus.MATCHED, stored.details, stored.fetchedAt)
+            val details = addGallery(apiKey, mangaId, stored.details, stored.fetchedAt)
+            return PornhwaDbSeriesState(PornhwaDbSeriesStatus.MATCHED, details, stored.fetchedAt)
         }
 
         val seriesId =
@@ -184,7 +185,25 @@ class PornhwaDbService(
             }
         val fetchedAt = now()
         repository.saveDetails(mangaId, details, fetchedAt)
-        return PornhwaDbSeriesState(PornhwaDbSeriesStatus.MATCHED, details, fetchedAt)
+        return PornhwaDbSeriesState(PornhwaDbSeriesStatus.MATCHED, addGallery(apiKey, mangaId, details, fetchedAt), fetchedAt)
+    }
+
+    /** Asks whether there is a gallery unless that is known. The details are still good when that fails. */
+    private suspend fun addGallery(
+        apiKey: String,
+        mangaId: Int,
+        details: PornhwaDbDetails,
+        fetchedAt: Long,
+    ): PornhwaDbDetails {
+        if (details.hasGallery != null) return details
+        val hasGallery =
+            try {
+                api.hasGallery(apiKey, details.seriesId, details.title)
+            } catch (e: PornhwaDbException) {
+                logger.info { "PornhwaDB didn't say whether a series has a gallery: ${e.message}" }
+                return details
+            }
+        return details.copy(hasGallery = hasGallery).also { repository.saveDetails(mangaId, it, fetchedAt) }
     }
 
     /** Shows the stored details, if there are any, when PornhwaDB is offline or limiting requests. */

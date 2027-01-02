@@ -117,9 +117,12 @@ const ChapterListFAB = ({
 export const ChapterList = ({
     manga,
     isRefreshing,
+    tabsHeight = 0, // Duskreader
 }: {
     manga: Pick<MangaScreenFieldsFragment, 'id' | 'firstUnreadChapter' | 'chapters' | 'unreadCount' | 'downloadCount'>;
     isRefreshing: boolean;
+    /** Duskreader: of the tabs above the list */
+    tabsHeight?: number;
 }) => {
     const { t } = useLingui();
     const { appBarHeight } = useNavBarContext();
@@ -259,7 +262,7 @@ export const ChapterList = ({
                 <StyledVirtuoso
                     scrollerRef={setVirtuosoScrollElement}
                     persistKey={`manga-${manga.id}-chapter-list`}
-                    topOffset={appBarHeight + chapterListHeaderHeight}
+                    topOffset={appBarHeight + tabsHeight + chapterListHeaderHeight} // Duskreader: tabsHeight
                     style={{
                         // override Virtuoso default values and set them with class
                         height: 'undefined',

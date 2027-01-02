@@ -583,15 +583,10 @@ export async function readerCaptureChecks(t, ctx) {
   await check("the series page lists the series' images and opens them (dark, small window)", async () => {
     const page = await openPage({ viewport: SMALL, colorScheme: 'dark' });
     await ctx.openSeries(page, garden);
+    await page.getByRole('tab', { name: 'Images' }).click();
     const panel = page.getByRole('region', { name: 'Images (3)', exact: true });
     const grid = panel.getByRole('list', { name: 'Images of Quiet Garden', exact: true });
     await grid.getByRole('button').first().waitFor();
-    // one row at first, then all of them
-    const shown = await grid.getByRole('button').count();
-    expect(shown >= 1 && shown <= 3, `${shown} tiles in the first row`);
-    if (shown < 3) {
-      await panel.getByRole('button', { name: 'Show all 3 images', exact: true }).click();
-    }
     await page.waitForFunction(() =>
       [...document.querySelectorAll('ul[aria-label="Images of Quiet Garden"] img')].every(
         (img) => img.complete && img.naturalWidth > 0,
@@ -612,10 +607,12 @@ export async function readerCaptureChecks(t, ctx) {
     await viewer.getByRole('link', { name: 'Open chapter', exact: true }).waitFor();
     await viewer.getByRole('button', { name: 'Edit', exact: true }).waitFor();
     await closePage(page);
-    // a series without images shows no such part
+    // a series without images says so
     const other = await openPage({ viewport: DESKTOP });
     await ctx.openSeries(other, ids['Paper Cranes']);
-    expectEqual(await other.getByRole('region', { name: /^Images \(/ }).count(), 0, 'images of Paper Cranes');
+    await other.getByRole('tab', { name: 'Images' }).click();
+    await other.getByRole('region', { name: 'Images (0)' }).waitFor();
+    expectEqual(await other.getByRole('list', { name: 'Images of Paper Cranes' }).count(), 0, 'images of Paper Cranes');
     await closePage(other);
   });
 

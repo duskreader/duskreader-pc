@@ -29,6 +29,7 @@ import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { STABLE_EMPTY_OBJECT } from '@/base/Base.constants.ts';
 import { useAppTitleAndAction } from '@/features/navigation-bar/hooks/useAppTitleAndAction.ts';
 import type { MangaLocationState } from '@/features/manga/Manga.types.ts';
+import { PornhwaDbTabs } from '@/features/pornhwadb/components/PornhwaDbTabs.tsx'; // Duskreader
 
 export const Manga: React.FC = () => {
     const { t } = useLingui();
@@ -104,7 +105,12 @@ export const Manga: React.FC = () => {
             {isLoading && <LoadingPlaceholder />}
 
             {manga && <MangaDetails manga={manga} mode={mode} />}
-            {manga && <ChapterList manga={manga} isRefreshing={refreshing} />}
+            {/* Duskreader: PornhwaDbTabs */}
+            {manga && (
+                <PornhwaDbTabs manga={manga}>
+                    {(tabsHeight) => <ChapterList manga={manga} isRefreshing={refreshing} tabsHeight={tabsHeight} />}
+                </PornhwaDbTabs>
+            )}
         </Box>
     );
 };

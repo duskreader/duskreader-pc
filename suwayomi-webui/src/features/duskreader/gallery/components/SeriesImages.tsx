@@ -11,11 +11,9 @@
 // Copyright 2015 Javier Tomás, 2024 Mihon Open Source Project, and the Duskreader contributors.
 // Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
-// The images of one series, newest first, as a panel that needs only the series: shown on the series page for now,
-// and meant to become its Images tab next to Chapters and Scenes.
+// The images of one series, newest first: the Images tab of the series page.
 
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -46,23 +44,7 @@ import { useImagePageLink } from '@/features/duskreader/capture/OpenPage.ts';
 
 const NO_IMAGES: DuskreaderChapterImage[] = [];
 
-/**
- * The images of a series.
- *
- * @param maxRows how many rows of images show before "Show all"; all of them without it (a tab)
- * @param hideWhenEmpty shows nothing for a series without images, rather than saying so
- */
-export const SeriesImages = ({
-    mangaId,
-    title,
-    maxRows,
-    hideWhenEmpty = false,
-}: {
-    mangaId: number;
-    title: string;
-    maxRows?: number;
-    hideWhenEmpty?: boolean;
-}) => {
+export const SeriesImages = ({ mangaId, title }: { mangaId: number; title: string }) => {
     const { t } = useLingui();
     const getFullTitle = useSeriesImageTitle();
     const { data } = useSavedData(mangaId);
@@ -70,7 +52,6 @@ export const SeriesImages = ({
     const [storedText] = useLocalStorage<ImageText>('Duskreader::images-text', DEFAULT_IMAGE_TEXT);
     const [size, setSize] = useLocalStorage<number>('Duskreader::images-size', DEFAULT_GRID_SIZE);
     const [query, setQuery] = useState('');
-    const [isShowingAll, setIsShowingAll] = useState(false);
     const [openedId, setOpenedId] = useState<number | null>(null);
     const [gridWidth, setGridWidth] = useState(0);
     const [gridElement, setGridElement] = useState<HTMLDivElement | null>(null);
@@ -89,7 +70,7 @@ export const SeriesImages = ({
     const images = useMemo(() => [...allImages].sort((a, b) => b.id - a.id), [allImages]);
     const shownImages = useMemo(() => filterAlbumImages(images, query), [images, query]);
 
-    if (!data || (hideWhenEmpty && !images.length)) {
+    if (!data) {
         return null;
     }
 
@@ -99,8 +80,6 @@ export const SeriesImages = ({
     const ratio = getTileRatio(sizes, size);
     const tileWidth = ((gridWidth || 600) - GAP * (columns - 1)) / columns;
     const hasText = hasRoomForText(tileWidth);
-    const limit = maxRows !== undefined && !isShowingAll && !query ? maxRows * columns : Infinity;
-    const tiles = shownImages.slice(0, limit);
     const count = images.length;
     const getSeriesTitle = () => title;
 
@@ -142,9 +121,9 @@ export const SeriesImages = ({
                 </Typography>
             )}
             <Box ref={setGridElement}>
-                {!!tiles.length && (
+                {!!shownImages.length && (
                     <Grid label={t`Images of ${title}`} columns={columns}>
-                        {tiles.map((image) => {
+                        {shownImages.map((image) => {
                             // the series is clear here, so the tiles don't name it
                             const { chapter } = getTileLines(text, image, null);
                             const name = getFullTitle(title, image);
@@ -164,11 +143,6 @@ export const SeriesImages = ({
                     </Grid>
                 )}
             </Box>
-            {tiles.length < shownImages.length && (
-                <Button sx={{ alignSelf: 'flex-start' }} onClick={() => setIsShowingAll(true)}>
-                    {t`Show all ${count} images`}
-                </Button>
-            )}
             <ImageViewer
                 images={shownImages}
                 openedId={openedId}

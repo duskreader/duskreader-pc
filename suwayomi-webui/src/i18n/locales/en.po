@@ -444,7 +444,7 @@ msgstr "{position} of {count}"
 msgid "{progress}% | Updating…"
 msgstr "{progress}% | Updating…"
 
-#: src/features/pornhwadb/components/PornhwaDbCharacterButton.tsx
+#: src/features/pornhwadb/components/PornhwaDbCharacterPeek.tsx
 msgid "{sceneCount, plural, one {In # scene} other {In # scenes}}"
 msgstr "{sceneCount, plural, one {In # scene} other {In # scenes}}"
 
@@ -571,7 +571,7 @@ msgstr "Add"
 msgid "Add a private note about this manga"
 msgstr "Add a private note about this manga"
 
-#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+#: src/features/pornhwadb/components/PornhwaDbStatus.tsx
 msgid "Add API key"
 msgstr "Add API key"
 
@@ -619,7 +619,7 @@ msgstr "Add tracking"
 msgid "Add your PornhwaDB API key in the settings first."
 msgstr "Add your PornhwaDB API key in the settings first."
 
-#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+#: src/features/pornhwadb/components/PornhwaDbStatus.tsx
 msgid "Add your PornhwaDB API key to see the characters and scenes of this series."
 msgstr "Add your PornhwaDB API key to see the characters and scenes of this series."
 
@@ -634,6 +634,10 @@ msgstr "Adding images"
 #: src/features/duskreader/upload/components/UploadCategoryPicker.tsx
 msgid "Adds entries you already read to your PornhwaDB library. Choose the categories to upload. The titles of their entries with read chapters that aren't matched yet are sent to pornhwadb.com to find their matches. Nothing is added to your library there until you check the list and upload it."
 msgstr "Adds entries you already read to your PornhwaDB library. Choose the categories to upload. The titles of their entries with read chapters that aren't matched yet are sent to pornhwadb.com to find their matches. Nothing is added to your library there until you check the list and upload it."
+
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Ads can look bad or open other pages, but they help pay for PornhwaDB. This is saved in this browser."
+msgstr "Ads can look bad or open other pages, but they help pay for PornhwaDB. This is saved in this browser."
 
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Advanced"
@@ -939,6 +943,10 @@ msgstr "Binary file size"
 msgid "Black"
 msgstr "Black"
 
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Block ads in the gallery"
+msgstr "Block ads in the gallery"
+
 #: src/features/reader/filters/settings/components/ReaderSettingRGBA.tsx
 msgid "Blue"
 msgstr "Blue"
@@ -1206,7 +1214,7 @@ msgstr "Chapter {chapter}"
 msgid "Chapter {chapter}, page {page}"
 msgstr "Chapter {chapter}, page {page}"
 
-#: src/features/duskreader/characterlines/CharacterLinesColumn.tsx
+#: src/features/duskreader/characterlines/useSceneLabel.ts
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "Chapter {chapters}"
 msgstr "Chapter {chapters}"
@@ -1258,10 +1266,11 @@ msgid "Chapter transition warning"
 msgstr "Chapter transition warning"
 
 #: src/features/backup/Backup.constants.ts
+#: src/features/pornhwadb/components/PornhwaDbTabs.tsx
 msgid "Chapters"
 msgstr "Chapters"
 
-#: src/features/duskreader/characterlines/CharacterLinesColumn.tsx
+#: src/features/duskreader/characterlines/useSceneLabel.ts
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "Chapters {chapters}"
 msgstr "Chapters {chapters}"
@@ -1387,6 +1396,7 @@ msgstr "Client data"
 #: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
 #: src/base/components/texts/TextPreview.tsx
 #: src/features/app-updates/components/VersionUpdateInfoDialog.tsx
+#: src/features/duskreader/characterlines/CharacterLinesDialog.tsx
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
 #: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
 #: src/features/duskreader/saved/components/BookmarkTypesDialog.tsx
@@ -1671,7 +1681,7 @@ msgstr "Could not load manga"
 msgid "Could not load similar series: {errorMessage}"
 msgstr "Could not load similar series: {errorMessage}"
 
-#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+#: src/features/pornhwadb/components/PornhwaDbStatus.tsx
 msgid "Could not load the PornhwaDB details: {errorMessage}"
 msgstr "Could not load the PornhwaDB details: {errorMessage}"
 
@@ -2664,6 +2674,7 @@ msgstr "Find matches ({includedCount})"
 
 #: src/features/duskreader/upload/components/UploadReview.tsx
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
+#: src/features/pornhwadb/components/PornhwaDbStatus.tsx
 msgid "Find series"
 msgstr "Find series"
 
@@ -2764,6 +2775,10 @@ msgstr "Forget manga categories"
 msgid "Fourth to last read chapter"
 msgstr "Fourth to last read chapter"
 
+#: src/features/pornhwadb/components/PornhwaDbGallery.tsx
+msgid "From pornhwadb.com"
+msgstr "From pornhwadb.com"
+
 #: src/features/reader/settings/general/ReaderGeneralSettings.tsx
 msgid "Fullscreen"
 msgstr "Fullscreen"
@@ -2771,6 +2786,15 @@ msgstr "Fullscreen"
 #: src/features/library/screens/LibrarySettings.tsx
 msgid "Fuzzy search"
 msgstr "Fuzzy search"
+
+#: src/features/pornhwadb/components/PornhwaDbTabs.tsx
+#: src/features/pornhwadb/screens/PornhwaDbSettings.tsx
+msgid "Gallery"
+msgstr "Gallery"
+
+#: src/features/pornhwadb/components/PornhwaDbGallery.tsx
+msgid "Gallery page"
+msgstr "Gallery page"
 
 #: src/features/library/screens/LibrarySettings.tsx
 #: src/features/reader/settings/ReaderSettings.constants.tsx
@@ -2958,6 +2982,7 @@ msgstr "Image serve processing"
 #: src/features/duskreader/gallery/screens/Gallery.tsx
 #: src/features/duskreader/saved/memory/MemoryDialog.tsx
 #: src/features/navigation-bar/NavigationBar.constants.ts
+#: src/features/pornhwadb/components/PornhwaDbTabs.tsx
 #: src/features/settings/screens/ImagesSettings.tsx
 #: src/features/settings/screens/Settings.tsx
 msgid "Images"
@@ -3353,6 +3378,11 @@ msgstr "List"
 msgid "Lists"
 msgstr "Lists"
 
+#: src/features/pornhwadb/components/PornhwaDbGallery.tsx
+msgid "Load the gallery again"
+msgstr "Load the gallery again"
+
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Loading"
 msgstr "Loading"
@@ -3376,6 +3406,10 @@ msgstr "Loading server settings…"
 #: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
 msgid "Loading similar series"
 msgstr "Loading similar series"
+
+#: src/features/pornhwadb/components/PornhwaDbGallery.tsx
+msgid "Loading the gallery"
+msgstr "Loading the gallery"
 
 #: src/features/duskreader/gallery/components/ImageEditorDialog.tsx
 msgid "Loading the image"
@@ -3860,10 +3894,6 @@ msgid "No reviews yet."
 msgstr "No reviews yet."
 
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
-msgid "No scenes listed for {characterName}."
-msgstr "No scenes listed for {characterName}."
-
-#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "No scenes listed for this series."
 msgstr "No scenes listed for this series."
 
@@ -4090,6 +4120,10 @@ msgstr "Open album: {title}, {count}"
 msgid "Open chapter"
 msgstr "Open chapter"
 
+#: src/features/duskreader/characterlines/CharacterLinesDialog.tsx
+msgid "Open chapter {chapter}"
+msgstr "Open chapter {chapter}"
+
 #: src/features/extension/store/screens/ExtensionStores.tsx
 msgid "Open discord"
 msgstr "Open discord"
@@ -4129,7 +4163,7 @@ msgstr "Open page on exit"
 
 #: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
-#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+#: src/features/pornhwadb/components/PornhwaDbStatus.tsx
 msgid "Open PornhwaDB settings"
 msgstr "Open PornhwaDB settings"
 
@@ -4158,6 +4192,7 @@ msgid "Opening the page"
 msgstr "Opening the page"
 
 #: src/features/duskreader/opinion/components/PornhwaDbOpinionDialog.tsx
+#: src/features/pornhwadb/components/PornhwaDbGallery.tsx
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "opens in a new tab"
 msgstr "opens in a new tab"
@@ -4283,7 +4318,7 @@ msgstr "PornhwaDB"
 msgid "PornhwaDB and this feature are for adults only (18+)."
 msgstr "PornhwaDB and this feature are for adults only (18+)."
 
-#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+#: src/features/pornhwadb/components/PornhwaDbStatus.tsx
 msgid "PornhwaDB can't be reached."
 msgstr "PornhwaDB can't be reached."
 
@@ -4294,7 +4329,7 @@ msgstr "PornhwaDB can't be reached. Try again later."
 
 #: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
-#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+#: src/features/pornhwadb/components/PornhwaDbStatus.tsx
 msgid "PornhwaDB can't take more requests right now. Try again in a few minutes."
 msgstr "PornhwaDB can't take more requests right now. Try again in a few minutes."
 
@@ -4312,7 +4347,7 @@ msgstr "PornhwaDB options"
 
 #: src/features/duskreader/pornhwadb-status/PornhwaDbRequestStatusMessage.tsx
 #: src/features/pornhwadb/components/PornhwaDbFindSeriesDialog.tsx
-#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+#: src/features/pornhwadb/components/PornhwaDbStatus.tsx
 msgid "PornhwaDB rejected your API key. Check it in the settings."
 msgstr "PornhwaDB rejected your API key. Check it in the settings."
 
@@ -4640,7 +4675,8 @@ msgstr "Resume"
 #: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
-#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+#: src/features/pornhwadb/components/PornhwaDbGallery.tsx
+#: src/features/pornhwadb/components/PornhwaDbStatus.tsx
 msgid "Retry"
 msgstr "Retry"
 
@@ -4805,9 +4841,17 @@ msgstr "Scene in chapters {chapters}"
 msgid "Scene in chapters {range}"
 msgstr "Scene in chapters {range}"
 
-#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
-msgid "Scenes ({totalSceneCount})"
-msgstr "Scenes ({totalSceneCount})"
+#: src/features/pornhwadb/components/PornhwaDbTabs.tsx
+msgid "Scenes"
+msgstr "Scenes"
+
+#: src/features/pornhwadb/components/PornhwaDbTabs.tsx
+msgid "Scenes ({sceneCount})"
+msgstr "Scenes ({sceneCount})"
+
+#: src/features/duskreader/characterlines/CharacterLinesDialog.tsx
+msgid "Scenes in chapter {chapter}"
+msgstr "Scenes in chapter {chapter}"
 
 #: src/features/pornhwadb/components/PornhwaDbScenes.tsx
 msgid "Scenes with {characterName} ({sceneCount} of {totalSceneCount})"
@@ -5077,14 +5121,6 @@ msgstr "Show all"
 msgid "Show all {characterCount} characters"
 msgstr "Show all {characterCount} characters"
 
-#: src/features/duskreader/gallery/components/SeriesImages.tsx
-msgid "Show all {count} images"
-msgstr "Show all {count} images"
-
-#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
-msgid "Show all {sceneCount} scenes"
-msgstr "Show all {sceneCount} scenes"
-
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Show all chapters"
 msgstr "Show all chapters"
@@ -5106,10 +5142,6 @@ msgstr "Show entry"
 #: src/features/pornhwadb/components/PornhwaDbSection.tsx
 msgid "Show fewer characters"
 msgstr "Show fewer characters"
-
-#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
-msgid "Show fewer scenes"
-msgstr "Show fewer scenes"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Show icon in system tray"
@@ -5145,6 +5177,10 @@ msgstr "Show number of items"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Show only downloaded chapters"
 msgstr "Show only downloaded chapters"
+
+#: src/features/pornhwadb/components/PornhwaDbScenes.tsx
+msgid "Show only the scenes of a character"
+msgstr "Show only the scenes of a character"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Show only unread chapters"
@@ -5195,7 +5231,10 @@ msgstr "Shows the characters, scenes and similar series of a series from Pornhwa
 msgid "Sign in to pornhwadb.com, or create an account there."
 msgstr "Sign in to pornhwadb.com, or create an account there."
 
-#: src/features/duskreader/series-page/DuskreaderSeriesPageHookIn.tsx
+#: src/features/pornhwadb/components/PornhwaDbTabs.tsx
+msgid "Similar"
+msgstr "Similar"
+
 #: src/features/duskreader/similar/components/DuskreaderSimilarPanel.tsx
 msgid "Similar series"
 msgstr "Similar series"
@@ -5572,6 +5611,10 @@ msgstr "The following sources are not installed:"
 msgid "The following trackers are not logged in:"
 msgstr "The following trackers are not logged in:"
 
+#: src/features/pornhwadb/components/PornhwaDbGallery.tsx
+msgid "The gallery can't be shown right now."
+msgstr "The gallery can't be shown right now."
+
 #: src/features/duskreader/saved/memory/ImageViewer.tsx
 msgid "The image is removed from the chapter and from the server."
 msgstr "The image is removed from the chapter and from the server."
@@ -5831,7 +5874,7 @@ msgstr "This release has no Windows download ({fileName}), so it can't be instal
 msgid "This series isn't matched with a series on PornhwaDB."
 msgstr "This series isn't matched with a series on PornhwaDB."
 
-#: src/features/pornhwadb/components/PornhwaDbSection.tsx
+#: src/features/pornhwadb/components/PornhwaDbStatus.tsx
 msgid "This series wasn't matched with a series on PornhwaDB."
 msgstr "This series wasn't matched with a series on PornhwaDB."
 

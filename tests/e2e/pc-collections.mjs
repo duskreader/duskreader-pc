@@ -72,7 +72,7 @@ async function dragTo(page, handle, target) {
 
 export async function collectionChecks(t, ctx) {
   const { check, expect, expectEqual, openPage, closePage, shot, section, scrollToTop, assertNoHorizontalOverflow } = t;
-  const { ids, openSeries } = ctx;
+  const { ids, openSeries, openScenes } = ctx;
   console.log('Collections');
   const moonlit = ids['Moonlit Workshop'];
   const harbor = ids['Harbor Lights (Uncensored)'];
@@ -117,7 +117,8 @@ export async function collectionChecks(t, ctx) {
     await page.keyboard.press('Escape');
 
     // the scene isn't bookmarked, so adding it bookmarks it with the type used last
-    const sceneMenuButton = section(page).getByRole('button', {
+    const panel = await openScenes(page);
+    const sceneMenuButton = panel.getByRole('button', {
       name: 'Bookmark types of the scene in chapters 3–5',
       exact: true,
     });
@@ -126,7 +127,7 @@ export async function collectionChecks(t, ctx) {
     const sceneMenu = page.getByRole('menu', { name: 'Bookmark types of the scene in chapters 3–5', exact: true });
     await sceneMenu.getByRole('menuitemcheckbox', { name: 'Winter evenings', exact: true }).click();
     await page.keyboard.press('Escape');
-    await section(page)
+    await panel
       .getByRole('button', { name: 'Remove "Favorite" from the scene in chapters 3–5', exact: true })
       .waitFor();
     expectEqual((await bookmarkOf(moonlit, 3, '2002')).typeIds, [favorite], 'types of the scene');
@@ -270,10 +271,11 @@ export async function collectionChecks(t, ctx) {
   await check('a bookmark that loses its last type leaves its collections; a deleted collection keeps its bookmarks', async () => {
     const page = await openPage({ viewport: tall });
     await openSeries(page, moonlit);
-    const remove = section(page).getByRole('button', { name: 'Remove "Favorite" from the scene in chapters 3–5', exact: true });
+    const panel = await openScenes(page);
+    const remove = panel.getByRole('button', { name: 'Remove "Favorite" from the scene in chapters 3–5', exact: true });
     await scrollToTop(page, remove);
     await remove.click();
-    await section(page).getByRole('button', { name: 'Bookmark the scene in chapters 3–5 as "Favorite"', exact: true }).waitFor();
+    await panel.getByRole('button', { name: 'Bookmark the scene in chapters 3–5 as "Favorite"', exact: true }).waitFor();
     expectEqual(await itemsOf('Winter evenings'), [`${harbor}/2/0`, `${harbor}/99/0`], 'items after the bookmark went');
 
     await page.goto(`${serverUrl()}/bookmarks/collections`);

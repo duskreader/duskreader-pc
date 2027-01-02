@@ -121,7 +121,7 @@ async function brandingChecks(t) {
 
 async function sceneReaderChecks(t, ctx) {
   const { check, expect, expectEqual, openPage, closePage, shot, section, scrollToTop, assertNoHorizontalOverflow } = t;
-  const { ids, openSeries } = ctx;
+  const { ids, openSeries, openScenes } = ctx;
   console.log('Scenes open the reader');
   const moonlit = ids['Moonlit Workshop'];
   const moonlitChapters = await chaptersOf(moonlit);
@@ -133,7 +133,7 @@ async function sceneReaderChecks(t, ctx) {
   await check('clicking a scene opens its chapter in the reader', async () => {
     const page = await openPage({ viewport: { width: 1440, height: 1600 } });
     await openSeries(page, moonlit);
-    const link = section(page).getByRole('link', { name: 'Read chapter 1 (Chapter 1)' });
+    const link = (await openScenes(page)).getByRole('link', { name: 'Read chapter 1 (Chapter 1)' });
     await scrollToTop(page, link);
     await shot(page, '41-scene-links-light-desktop');
     await link.click();
@@ -146,9 +146,9 @@ async function sceneReaderChecks(t, ctx) {
   await check('a scene over several chapters opens the first, and 7.5 opens chapter 7.5', async () => {
     const page = await openPage({ viewport: { width: 1440, height: 2400 }, colorScheme: 'dark' });
     await openSeries(page, moonlit);
-    await section(page).getByRole('button', { name: 'Show all 10 scenes' }).click();
-    await section(page).getByRole('link', { name: 'Read chapter 3 (Chapters 3–5)' }).waitFor();
-    await section(page).getByRole('link', { name: 'Read chapter 7.5 (Chapter 7.5)' }).click();
+    const panel = await openScenes(page);
+    await panel.getByRole('link', { name: 'Read chapter 3 (Chapters 3–5)' }).waitFor();
+    await panel.getByRole('link', { name: 'Read chapter 7.5 (Chapter 7.5)' }).click();
     await page.waitForURL((url) => url.pathname === readerUrl(7.5));
     await closePage(page);
   });
@@ -156,7 +156,7 @@ async function sceneReaderChecks(t, ctx) {
   await check('keyboard: Enter on a scene opens its chapter (dark, small window)', async () => {
     const page = await openPage({ viewport: SMALL, colorScheme: 'dark' });
     await openSeries(page, moonlit);
-    const link = section(page).getByRole('link', { name: 'Read chapter 1 (Chapter 1)' });
+    const link = (await openScenes(page)).getByRole('link', { name: 'Read chapter 1 (Chapter 1)' });
     await link.focus();
     await scrollToTop(page, link);
     await assertNoHorizontalOverflow(page, 'the series page with scene links');
@@ -169,7 +169,7 @@ async function sceneReaderChecks(t, ctx) {
   await check('a scene whose chapters the source lacks says so and has no link', async () => {
     const page = await openPage({ viewport: SMALL });
     await openSeries(page, ids['Harbor Lights (Uncensored)']);
-    const region = section(page);
+    const region = await openScenes(page);
     await region.getByRole('link', { name: 'Read chapter 2 (Chapter 2)' }).waitFor();
     const note = region.getByText("This source doesn't have chapters 5–6, so the scene can't be opened.");
     await note.waitFor();
@@ -180,9 +180,10 @@ async function sceneReaderChecks(t, ctx) {
 
     const dark = await openPage({ colorScheme: 'dark' });
     await openSeries(dark, ids['Paper Cranes']);
-    await section(dark).getByText("This source doesn't have chapter 4, so the scene can't be opened.").waitFor();
+    const darkPanel = await openScenes(dark);
+    await darkPanel.getByText("This source doesn't have chapter 4, so the scene can't be opened.").waitFor();
     expect(
-      await section(dark).getByRole('link', { name: 'Read chapter 1 (Chapter 1)' }).isVisible(),
+      await darkPanel.getByRole('link', { name: 'Read chapter 1 (Chapter 1)' }).isVisible(),
       'chapter 1 of Paper Cranes has no link',
     );
     await closePage(dark);
@@ -196,8 +197,8 @@ async function characterLineChecks(t, ctx) {
   const { ids, openSeries, chapterHeading } = ctx;
   console.log('Character lines');
   const moonlit = ids['Moonlit Workshop'];
-  const lines = (page) => page.getByRole('img', { name: /^Characters with scenes here:/ });
-  const linesOf = (page, label) => page.getByRole('img', { name: `Characters with scenes here: ${label}` });
+  const lines = (page) => page.getByRole('button', { name: /^Characters with scenes here:/ });
+  const linesOf = (page, label) => page.getByRole('button', { name: `Characters with scenes here: ${label}` });
   const tall = { width: 1440, height: 2000 };
 
   await check('the chapter list shows a line for each character with a scene in that chapter', async () => {
@@ -308,7 +309,7 @@ async function chapterFlag(mangaId, chapterNumber) {
 
 async function bookmarkChecks(t, ctx) {
   const { check, expect, expectEqual, openPage, closePage, shot, section, scrollToTop, assertNoHorizontalOverflow } = t;
-  const { ids, openSeries } = ctx;
+  const { ids, openSeries, openScenes } = ctx;
   console.log('Bookmarks');
   const moonlit = ids['Moonlit Workshop'];
   const harbor = ids['Harbor Lights (Uncensored)'];
@@ -338,7 +339,8 @@ async function bookmarkChecks(t, ctx) {
   await check('a new bookmark type can be made and picked for a scene from the menu', async () => {
     const page = await openPage({ viewport: tall, colorScheme: 'dark' });
     await openSeries(page, moonlit);
-    const menuButton = section(page).getByRole('button', { name: 'Bookmark types of the scene in chapter 1', exact: true });
+    const panel = await openScenes(page);
+    const menuButton = panel.getByRole('button', { name: 'Bookmark types of the scene in chapter 1', exact: true });
     await scrollToTop(page, menuButton);
     await menuButton.click();
     await page.getByRole('menuitem', { name: 'Manage bookmark types…', exact: true }).click();
@@ -357,7 +359,7 @@ async function bookmarkChecks(t, ctx) {
     const menu = page.getByRole('menu', { name: 'Bookmark types of the scene in chapter 1', exact: true });
     await menu.getByRole('menuitemcheckbox', { name: 'Reread', exact: true }).click();
     await page.keyboard.press('Escape');
-    await section(page).getByRole('button', { name: 'Remove "Reread" from the scene in chapter 1', exact: true }).waitFor();
+    await panel.getByRole('button', { name: 'Remove "Reread" from the scene in chapter 1', exact: true }).waitFor();
     const reread = await typeId('Reread');
     const scene = (await savedOf(moonlit)).bookmarks.find((bookmark) => bookmark.sceneId !== '0');
     expect(scene, 'no scene bookmark on the server');
@@ -365,7 +367,9 @@ async function bookmarkChecks(t, ctx) {
     // a scene bookmark does not set Suwayomi's flag of the chapter
     expectEqual(await chapterFlag(moonlit, 1), false, 'Suwayomi bookmark of chapter 1');
     // the last picked type is what a plain click uses next
+    await page.getByRole('tab', { name: 'Chapters' }).click();
     await page.getByRole('button', { name: 'Bookmark chapter 19 as "Reread"', exact: true }).waitFor();
+    await openScenes(page);
     await menuButton.click();
     await shot(page, '48-bookmark-types-menu-dark-desktop');
     await page.keyboard.press('Escape');
@@ -544,7 +548,7 @@ async function memoryOf(mangaId) {
 
 async function memoryChecks(t, ctx) {
   const { check, expect, expectEqual, openPage, closePage, shot, section, scrollToTop, assertNoHorizontalOverflow } = t;
-  const { ids, openSeries } = ctx;
+  const { ids, openSeries, openScenes } = ctx;
   console.log('Notes and images');
   const moonlit = ids['Moonlit Workshop'];
   const tall = { width: 1440, height: 1600 };
@@ -641,7 +645,7 @@ async function memoryChecks(t, ctx) {
   await check('a scene keeps images and notes for each of its chapters (keyboard only, small window)', async () => {
     const page = await openPage({ viewport: SMALL, colorScheme: 'dark' });
     await openSeries(page, moonlit);
-    const button = section(page).getByRole('button', { name: 'Add images or a note to the scene in chapters 3–5', exact: true });
+    const button = (await openScenes(page)).getByRole('button', { name: 'Add images or a note to the scene in chapters 3–5', exact: true });
     await button.focus();
     await scrollToTop(page, button);
     await page.keyboard.press('Enter');

@@ -87,6 +87,8 @@ class FakePornhwaDbServer : AutoCloseable {
                 Triple(108L, "Stone Bridge", listOf("Bridge of Evening Stones")),
             )
 
+        private val galleries = setOf(101L, 105L)
+
         fun searchResult(
             id: Long,
             title: String,
@@ -161,8 +163,9 @@ class FakePornhwaDbServer : AutoCloseable {
                 request.path == "/api/v1/pornhwa" -> {
                     val search = params["search"]?.single()?.lowercase()
                     val found =
-                        series.filter { (_, title, alternatives) ->
-                            search == null || (alternatives + title).any { it.lowercase().contains(search) }
+                        series.filter { (id, title, alternatives) ->
+                            (search == null || (alternatives + title).any { it.lowercase().contains(search) }) &&
+                                (params["hasGallery"] == null || id in galleries)
                         }
                     Reply(
                         200,

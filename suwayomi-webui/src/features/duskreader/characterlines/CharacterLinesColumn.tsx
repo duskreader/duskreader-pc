@@ -12,31 +12,19 @@
 // Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
 import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import type { Theme } from '@mui/material/styles';
 import { useState } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import { CHARACTER_LINE_SIZES } from '@/features/duskreader/characterlines/CharacterLines.logic.ts';
-import type { CharacterColor } from '@/features/duskreader/characterlines/CharacterLines.logic.ts';
+import { CharacterLinesDialog } from '@/features/duskreader/characterlines/CharacterLinesDialog.tsx';
 import type { CharacterLineSegment, CharacterLines } from '@/features/duskreader/characterlines/useCharacterLines.ts';
-import { formatSceneChapters, isSingleChapterScene } from '@/features/pornhwadb/PornhwaDb.logic.ts';
+import { useSceneLabel } from '@/features/duskreader/characterlines/useSceneLabel.ts';
+import { getCharacterColorSx, PornhwaDbCharacterDot } from '@/features/pornhwadb/components/PornhwaDbCharacterDot.tsx';
 
 const { edge, laneSpacing } = CHARACTER_LINE_SIZES;
-
-const colorSx = (color: CharacterColor | undefined) => (theme: Theme) => ({
-    backgroundColor: color?.light ?? theme.vars.palette.text.disabled,
-    ...theme.applyStyles('dark', { backgroundColor: color?.dark ?? theme.vars.palette.text.disabled }),
-});
-
-const useSceneLabel = () => {
-    const { t } = useLingui();
-    return (segment: CharacterLineSegment) => {
-        const chapters = formatSceneChapters(segment.scene);
-        return isSingleChapterScene(segment.scene) ? t`Chapter ${chapters}` : t`Chapters ${chapters}`;
-    };
-};
 
 /** Who has a scene in the row, with the colour of their line. */
 const SegmentsTooltip = ({
@@ -50,20 +38,14 @@ const SegmentsTooltip = ({
 
     return (
         <Stack sx={{ gap: 1, py: 0.5 }}>
-            {segments.map((segment) => (
-                <Stack key={segment.scene.id} sx={{ gap: 0.25 }}>
+            {segments.map(({ scene, characters }) => (
+                <Stack key={scene.id} sx={{ gap: 0.25 }}>
                     <Typography variant="caption" sx={{ fontWeight: 'bold' }}>
-                        {getSceneLabel(segment)}
+                        {getSceneLabel(scene)}
                     </Typography>
-                    {segment.characters.map((character) => (
+                    {characters.map((character) => (
                         <Stack key={character.id} sx={{ flexDirection: 'row', alignItems: 'center', gap: 0.75 }}>
-                            <Box
-                                aria-hidden
-                                sx={[
-                                    { width: 10, height: 10, borderRadius: '50%', flexShrink: 0 },
-                                    colorSx(colors.get(character.id)),
-                                ]}
-                            />
+                            <PornhwaDbCharacterDot color={colors.get(character.id)} />
                             <Typography variant="caption">{character.name}</Typography>
                         </Stack>
                     ))}
@@ -73,9 +55,43 @@ const SegmentsTooltip = ({
     );
 };
 
+const Lines = ({
+    lines: { laneWidth, colors },
+    segments,
+    topInset,
+}: {
+    lines: CharacterLines;
+    segments: CharacterLineSegment[];
+    topInset: number;
+}) =>
+    segments.flatMap((segment) =>
+        segment.characters.map((character, index) => (
+            <Box
+                key={`${segment.scene.id}-${character.id}`}
+                component="span"
+                aria-hidden
+                data-testid="character-line"
+                sx={[
+                    {
+                        position: 'absolute',
+                        left: edge + laneWidth * (segment.firstLane + index),
+                        width: Math.max(1, laneWidth - laneSpacing),
+                        top: segment.isTop ? topInset + laneSpacing : 0,
+                        bottom: segment.isBottom ? laneSpacing : 0,
+                        borderTopLeftRadius: segment.isTop ? edge : 0,
+                        borderTopRightRadius: segment.isTop ? edge : 0,
+                        borderBottomLeftRadius: segment.isBottom ? edge : 0,
+                        borderBottomRightRadius: segment.isBottom ? edge : 0,
+                    },
+                    getCharacterColorSx(colors.get(character.id)),
+                ]}
+            />
+        )),
+    );
+
 /**
  * The coloured lines of one row of the chapter list, one per character with a scene in that chapter. Hovering over
- * or focusing them shows the names.
+ * or focusing them shows the names, and a click the scenes. Between two chapters they are only drawn.
  *
  * @param topInset the space above the row's card, which lines that go on from the row above run through
  */
@@ -83,72 +99,68 @@ export const CharacterLinesColumn = ({
     lines,
     segments,
     topInset = 0,
+    chapterNumber,
+    onOpenChapter,
 }: {
     lines: CharacterLines;
     segments: CharacterLineSegment[];
     topInset?: number;
+    chapterNumber?: number;
+    onOpenChapter?: () => void;
 }) => {
     const { t } = useLingui();
     const getSceneLabel = useSceneLabel();
-    const [isOpen, setIsOpen] = useState(false);
-    const { width, laneWidth, colors } = lines;
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const { width, colors } = lines;
 
-    if (!segments.length) {
-        return <Box sx={{ width, flexShrink: 0 }} />;
+    if (!segments.length || chapterNumber === undefined || !onOpenChapter) {
+        return (
+            <Box sx={{ position: 'relative', width, flexShrink: 0 }}>
+                <Lines lines={lines} segments={segments} topInset={topInset} />
+            </Box>
+        );
     }
 
     const description = segments
-        .map((segment) => `${getSceneLabel(segment)}: ${segment.characters.map(({ name }) => name).join(', ')}`)
+        .map(({ scene, characters }) => `${getSceneLabel(scene)}: ${characters.map(({ name }) => name).join(', ')}`)
         .join('; ');
 
     return (
-        <CustomTooltip
-            title={<SegmentsTooltip segments={segments} colors={colors} />}
-            placement="right"
-            open={isOpen}
-            onOpen={() => setIsOpen(true)}
-            onClose={() => setIsOpen(false)}
-            describeChild
-        >
-            <Box
-                tabIndex={0}
-                role="img"
-                aria-label={t`Characters with scenes here: ${description}`}
-                onClick={() => setIsOpen(!isOpen)}
-                sx={{
-                    position: 'relative',
-                    width,
-                    flexShrink: 0,
-                    alignSelf: 'stretch',
-                    cursor: 'pointer',
-                    borderRadius: 1,
-                    outlineOffset: -2,
-                    '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
-                }}
+        <>
+            <CustomTooltip
+                title={<SegmentsTooltip segments={segments} colors={colors} />}
+                placement="right"
+                describeChild
             >
-                {segments.flatMap((segment) =>
-                    segment.characters.map((character, index) => (
-                        <Box
-                            key={`${segment.scene.id}-${character.id}`}
-                            aria-hidden
-                            sx={[
-                                {
-                                    position: 'absolute',
-                                    left: edge + laneWidth * (segment.firstLane + index),
-                                    width: laneWidth - laneSpacing,
-                                    top: segment.isTop ? topInset + laneSpacing : 0,
-                                    bottom: segment.isBottom ? laneSpacing : 0,
-                                    borderTopLeftRadius: segment.isTop ? edge : 0,
-                                    borderTopRightRadius: segment.isTop ? edge : 0,
-                                    borderBottomLeftRadius: segment.isBottom ? edge : 0,
-                                    borderBottomRightRadius: segment.isBottom ? edge : 0,
-                                },
-                                colorSx(colors.get(character.id)),
-                            ]}
-                        />
-                    )),
-                )}
-            </Box>
-        </CustomTooltip>
+                <ButtonBase
+                    disableRipple
+                    aria-label={t`Characters with scenes here: ${description}`}
+                    aria-haspopup="dialog"
+                    onClick={() => setIsDialogOpen(true)}
+                    sx={{
+                        position: 'relative',
+                        width,
+                        flexShrink: 0,
+                        alignSelf: 'stretch',
+                        borderRadius: 1,
+                        outlineOffset: -2,
+                        '&:hover': { bgcolor: 'action.hover' },
+                        '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
+                    }}
+                >
+                    <Lines lines={lines} segments={segments} topInset={topInset} />
+                </ButtonBase>
+            </CustomTooltip>
+            {isDialogOpen && (
+                <CharacterLinesDialog
+                    open
+                    segments={segments}
+                    colors={colors}
+                    chapterNumber={chapterNumber}
+                    onClose={() => setIsDialogOpen(false)}
+                    onOpenChapter={onOpenChapter}
+                />
+            )}
+        </>
     );
 };

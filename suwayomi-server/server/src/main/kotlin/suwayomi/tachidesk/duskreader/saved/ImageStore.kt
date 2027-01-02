@@ -119,12 +119,13 @@ object ImageStore {
 
     /**
      * The file of [name], or null when the name isn't one of ours or the file is gone. A link inside the folder that
-     * leads elsewhere doesn't count, since its canonical parent is another folder.
+     * leads elsewhere doesn't count, since its real parent is another folder (Java 21's canonicalFile doesn't follow
+     * links on Windows).
      */
     fun file(name: String): File? {
         if (!namePattern.matches(name) || ".." in name) return null
         return searchDirectories.firstNotNullOfOrNull { dir ->
-            File(dir, name).takeIf { it.isFile && it.canonicalFile.parentFile == dir.canonicalFile }
+            File(dir, name).takeIf { it.isFile && it.toPath().toRealPath().parent == dir.toPath().toRealPath() }
         }
     }
 

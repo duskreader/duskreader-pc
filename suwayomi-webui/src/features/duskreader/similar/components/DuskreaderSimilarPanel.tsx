@@ -6,8 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-// Feature 8: similar series, a self-contained panel for a future Similar tab of the series page (next to Chapters and
-// Scenes, as in the Android app). It needs only the manga id, and works at full width and in a 390 px window.
+// Feature 8: similar series, the Similar tab of the series page. It needs only the manga id.
 //
 // Adapted from Duskreader for Android, https://github.com/duskreader/duskreader
 // (eu.kanade.presentation.manga.components.SimilarSeries and SeriesRow).

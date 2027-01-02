@@ -44,6 +44,8 @@ data class PornhwaDbSeriesDetails(
     val title: String,
     @GraphQLDescription("The series page on the PornhwaDB website")
     val url: String,
+    @GraphQLDescription("The page with the series' images on the PornhwaDB website, null when there is none")
+    val galleryUrl: String?,
     @GraphQLDescription("When the details were fetched, in milliseconds since the epoch")
     val fetchedAt: Long,
     val characters: List<PornhwaDbCharacter>,
@@ -59,6 +61,8 @@ data class PornhwaDbSeriesDetails(
             slug = details.slug,
             title = details.title,
             url = PornhwaDbConfig.seriesPageUrl(details.seriesId, details.slug),
+            galleryUrl =
+                PornhwaDbConfig.galleryPageUrl(details.seriesId, details.slug).takeIf { details.hasGallery == true },
             fetchedAt = fetchedAt,
             characters = details.characters.map { PornhwaDbCharacter.of(it) },
             scenes = details.scenes.map { PornhwaDbScene.of(it) },

@@ -17,6 +17,13 @@ const PORT = Number(process.env.PORT ?? 4580);
 const HOST = process.env.HOST ?? '127.0.0.1';
 const API_KEY = 'standin-test-key';
 const MODES = ['normal', 'offline', 'ratelimit'];
+// The ad and the other website on the gallery page are made up. Browsers resolve every name below localhost to this PC.
+const AD_HOST = 'ads.localhost';
+const OTHER_HOST = 'elsewhere.localhost';
+/** The ids of the series with a gallery. */
+const GALLERIES = new Set([101]);
+/** The hosts and paths asked for apart from the API, so that a test can see what a browser loaded. */
+const pageRequests = [];
 let mode = MODES.includes(process.env.STANDIN_MODE) ? process.env.STANDIN_MODE : 'normal';
 const RETRY_AFTER = Math.max(1, Number(process.env.STANDIN_RETRY_AFTER ?? 10));
 // The real API gives pages of at most 100; a smaller value makes the app read several pages of scenes.
@@ -150,6 +157,20 @@ const SERIES = [
     scenes: [],
   },
 ];
+
+/** A gallery page: a tall header with an ad, then plain colours in place of images. */
+function galleryPage(series) {
+  const adOrigin = `http://${AD_HOST}:${PORT}`;
+  return `<!doctype html><title>${escapeXml(series.title)} gallery (stand-in)</title>
+<body style="margin:0;font-family:sans-serif">
+<main>
+  <div style="height:2000px;background:#ccc">${escapeXml(series.title)} header <img src="${adOrigin}/ad.svg" alt="ad"></div>
+  <a href="/pornhwa/${series.id}/${series.slug}/gallery" style="display:block;height:40px;background:#0000ff;color:#fff">Images</a>
+  <a href="http://${OTHER_HOST}:${PORT}/other-website" style="display:block;height:200px;background:#00aa00">An ad to click</a>
+  <div style="height:3000px;background:#aa0000"></div>
+</main>
+<script src="${adOrigin}/ad.js"></script>`;
+}
 
 // --- Helpers -------------------------------------------------------------------------------------------------------
 
@@ -339,6 +360,12 @@ const server = createServer((req, res) => {
     return send(res, 200, { mode });
   }
 
+  if (path === '/__standin/page-requests') return send(res, 200, pageRequests);
+  if (!path.startsWith('/api/')) pageRequests.push(`${(req.headers.host ?? '').split(':')[0]}${path}`);
+
+  // A list of ad hosts in the format of EasyList
+  if (path === '/easylist.txt') return send(res, 200, `! made up\n||${AD_HOST}^\n`);
+
   const image = path.match(/^\/images\/(characters|covers)\/(\d+)\.svg$/);
   if (image) {
     const id = Number(image[2]);
@@ -354,11 +381,12 @@ const server = createServer((req, res) => {
     return send(res, 200, svg, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'max-age=3600' });
   }
 
-  const page = path.match(/^\/pornhwa\/(\d+)(\/[\w-]*)?$/);
+  const page = path.match(/^\/pornhwa\/(\d+)(\/[\w-]*)?(\/gallery)?$/);
   if (page) {
     const found = SERIES.find((s) => s.id === Number(page[1]));
     if (!found) return send(res, 404, 'Not found');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    if (path.endsWith('/gallery') && GALLERIES.has(found.id)) return res.end(galleryPage(found));
     return res.end(
       `<!doctype html><title>${escapeXml(found.title)} (stand-in)</title>` +
         `<h1>${escapeXml(found.title)}</h1><p>This is the PornhwaDB stand-in server, not the real website.</p>`,
@@ -395,7 +423,10 @@ const server = createServer((req, res) => {
     const search = url.searchParams.get('search');
     if (!params || (search && search.length > 200)) return invalid();
     const fields = url.searchParams.get('fields');
-    const found = SERIES.filter((s) => !search || matchesSearch(s, search));
+    const onlyGalleries = url.searchParams.get('hasGallery') === 'true';
+    const found = SERIES.filter(
+      (s) => (!search || matchesSearch(s, search)) && (!onlyGalleries || GALLERIES.has(s.id)),
+    );
     const start = (params.page - 1) * params.limit;
     return sendApi(
       res,
