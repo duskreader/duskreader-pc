@@ -519,6 +519,12 @@ export async function readerCaptureChecks(t, ctx) {
     await page.keyboard.press('ArrowDown');
     await assertNoHorizontalOverflow(page, 'the crop dialog');
     await shot(page, '71-reader-crop-dark-small');
+    // full screen on a large window too, where the theme limits the height of other dialogs
+    await page.setViewportSize({ width: 1920, height: 950 });
+    const paper = await dialog.boundingBox();
+    expectEqual([paper.x, paper.y, paper.width, paper.height], [0, 0, 1920, 950], 'the crop dialog on a large window');
+    await shot(page, '71-reader-crop-dark-large');
+    await page.setViewportSize(SMALL);
     await page.keyboard.press('Enter');
     await dialog.waitFor({ state: 'hidden' });
     await saved(page).first().waitFor();

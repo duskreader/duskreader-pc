@@ -539,8 +539,17 @@ export const PageCropDialog = ({ crop, onClose }: { crop: PageCrop; onClose: () 
             onKeyDown={onKeyDown}
             aria-labelledby="duskreader-crop-title"
             aria-describedby="duskreader-crop-help"
-            // the theme keeps dialogs to 70 % of the height on larger screens
-            slotProps={{ paper: { sx: { backgroundColor: '#000000', backgroundImage: 'none', maxHeight: 'none' } } }}
+            slotProps={{
+                paper: {
+                    sx: {
+                        backgroundColor: '#000000',
+                        backgroundImage: 'none',
+                        // the theme keeps dialogs to 70 % of the height on larger screens, in a media query that only
+                        // a more specific rule overrides
+                        '&&': { maxHeight: 'none' },
+                    },
+                },
+            }}
         >
             <Typography id="duskreader-crop-title" component="h2" sx={visuallyHidden}>
                 {t`Crop and save`}
