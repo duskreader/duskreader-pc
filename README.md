@@ -137,9 +137,8 @@ updates on Linux and macOS (they can check and show what's new, but are updated 
 
 1. Install **Java 21** or newer, for example Temurin 21 from <https://adoptium.net> (keep
    "Add to PATH" ticked).
-2. On GitHub, open **Actions → Build Windows package**, open the latest successful run for the
-   branch you want, and download **DuskreaderPC-windows** under *Artifacts* (you need to be signed
-   in to GitHub). Builds are kept for 30 days.
+2. Download the zip from the [latest release](https://github.com/duskreader/duskreader-pc/releases/latest)
+   or from <https://duskreader.vercel.app/#windows>.
 3. Unzip it, open the `DuskreaderPC` folder and double-click **Start Duskreader PC.bat**.
 4. Your browser opens <http://localhost:4590>. Close the black window to stop the app.
 
@@ -148,7 +147,7 @@ updates on Linux and macOS (they can check and show what's new, but are updated 
 You need [Git](https://git-scm.com), **JDK 21** or newer and **Node.js 24.20** or newer.
 
 ```powershell
-git clone -b first-version https://github.com/duskreader/duskreader-pc
+git clone -b v0.1.0 https://github.com/duskreader/duskreader-pc
 cd duskreader-pc
 powershell -ExecutionPolicy Bypass -File scripts\windows\Build-DuskreaderPC.ps1
 & ".\dist\DuskreaderPC\Start Duskreader PC.bat"

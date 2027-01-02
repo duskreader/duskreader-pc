@@ -137,5 +137,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A release built and published by hand stays as it is
+          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
+            echo "The release ${GITHUB_REF_NAME} is there already"
+            exit 0
+          fi
           gh release create "${GITHUB_REF_NAME}" "DuskreaderPC-windows-${VERSION}.zip" SHA256SUMS.txt \
             --draft --generate-notes --title "Duskreader for PC ${VERSION}"

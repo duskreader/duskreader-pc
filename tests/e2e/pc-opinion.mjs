@@ -192,7 +192,7 @@ export async function opinionChecks(t, ctx) {
       // characters, scenes and similar series still show
       await section(page).getByText('Characters (5)').waitFor();
       await page.getByRole('tab', { name: 'Similar' }).click();
-      await page.getByRole('region', { name: 'Similar series' }).getByRole('list', { name: 'Similar series' }).waitFor();
+      await page.getByRole('tabpanel', { name: 'Similar' }).getByRole('list', { name: 'Similar series' }).waitFor();
     } finally {
       await setApiKey(STANDIN_KEY);
       await closePage(page);

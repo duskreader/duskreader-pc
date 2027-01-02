@@ -10,7 +10,7 @@ import { setStandinMode } from './environment.mjs';
 import { DESKTOP_TALL, SMALL } from './pc-features.mjs';
 
 const similarTab = (page) => page.getByRole('tab', { name: 'Similar' });
-const similarPanel = (page) => page.getByRole('region', { name: 'Similar series' });
+const similarPanel = (page) => page.getByRole('tabpanel', { name: 'Similar' });
 
 /** Shows the similar series of the open series page and gives their panel. */
 async function openSimilar(page) {

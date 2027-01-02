@@ -1,5 +1,5 @@
-Duskreader for PC - unfinished, unofficial test build
-======================================================
+Duskreader for PC - early, unofficial version
+=============================================
 
 For adults only (18+).
 
