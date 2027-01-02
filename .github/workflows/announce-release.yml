@@ -1,0 +1,45 @@
+name: Announce release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to announce, such as v0.1.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  discord:
+    name: Post to Discord
+    if: github.repository == 'duskreader/duskreader-pc'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          gh release view "$TAG" --json name,body,url > release.json
+          # Discord allows 4096 characters in an embed's description
+          jq '
+            (.body | gsub("\r"; "")) as $notes
+            | (if ($notes | length) <= 3800 then $notes
+               else ($notes[:3800] | sub("\n[^\n]*$"; "")) + "\n\n[Read the rest](\(.url))"
+               end) as $shown
+            | {
+                allowed_mentions: {parse: []},
+                embeds: [{
+                  title: "\(.name) is out",
+                  url: .url,
+                  description: ($shown + "\n\n**[Download](https://duskreader.vercel.app/#windows)**"),
+                  color: 3050327
+                }]
+              }' release.json > message.json
+          curl --fail-with-body --silent --show-error --retry 3 \
+            --header 'Content-Type: application/json' --data @message.json "$WEBHOOK"
