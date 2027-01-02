@@ -552,7 +552,7 @@ object DuskreaderUpdates {
                 InstallEnvironment(UpdateConfig.isWindows(), UpdateConfig.appDir(), UpdateConfig.runningJar(), serverConfig.port.value)
             },
             // the updater shows its progress in the app's own console window, which stays open while it runs
-            launcher = { command, workingDir -> ProcessBuilder(command).directory(workingDir).inheritIO().start() },
+            launcher = { command, workingDir -> ProcessBuilder(UpdateLogic.inNewWindow(command)).directory(workingDir).start() },
             exit = { shutdownApp(ExitCode.Success) },
             currentVersion = UpdateConfig.currentVersion,
         )

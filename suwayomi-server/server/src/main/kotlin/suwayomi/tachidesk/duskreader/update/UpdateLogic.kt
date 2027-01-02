@@ -66,6 +66,12 @@ object UpdateLogic {
 
     fun stripV(version: String): String = version.trim().removePrefix("v").removePrefix("V")
 
+    /**
+     * [command] in a window of its own. Java hides the window of a program it starts when it has none itself, as under
+     * "Duskreader PC.exe", and the updater's has to be seen. Quoted, so cmd leaves characters like & in paths alone.
+     */
+    fun inNewWindow(command: List<String>): List<String> = listOf("cmd.exe", "/c", "start", "\"Duskreader\"") + command.map { "\"$it\"" }
+
     private val VERSION = Regex("""^(\d{1,6}(?:\.\d{1,6}){0,3})(?:-([0-9A-Za-z.-]{1,40}))?$""")
 
     private data class Parsed(

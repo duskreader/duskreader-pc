@@ -63,25 +63,49 @@ jobs:
         working-directory: suwayomi-server
         run: ./gradlew ktlintCheck :server:test --tests 'suwayomi.tachidesk.duskreader.*' :server:shadowJar --stacktrace
 
-      - name: Put the Windows folder together
+      - name: Put the server and web interface together
         run: |
           set -euo pipefail
-          out=package/DuskreaderPC
-          mkdir -p "$out/webUI"
+          mkdir -p parts
           jar=$(ls suwayomi-server/server/build/Suwayomi-Server-*.jar | head -n 1)
-          cp "$jar" "$out/Duskreader-PC-Server.jar"
-          cp -r suwayomi-webui/build/. "$out/webUI/"
-          # Suwayomi reads the web interface's revision from this file
-          echo "r${GITHUB_RUN_NUMBER}" > "$out/webUI/revision"
-          cp scripts/windows/Start-DuskreaderPC.ps1 "scripts/windows/Start Duskreader PC.bat" "$out/"
-          cp scripts/windows/Update-DuskreaderPC.ps1 "$out/"
-          tr -d '[:space:]' < suwayomi-server/server/src/main/resources/duskreader/version.txt > "$out/version.txt"
-          cp scripts/windows/README-package.txt "$out/README.txt"
-          mkdir -p "$out/licenses"
-          cp suwayomi-server/LICENSE "$out/licenses/Suwayomi-Server-LICENSE.txt"
-          cp suwayomi-webui/LICENSE "$out/licenses/Suwayomi-WebUI-LICENSE.txt"
-          cp NOTICE.md "$out/licenses/NOTICE.md"
-          echo "${GITHUB_SHA}" > "$out/commit.txt"
+          cp "$jar" parts/server.jar
+          cp -r suwayomi-webui/build parts/webUI
+
+      - name: Upload them for the Windows job
+        uses: actions/upload-artifact@v4
+        with:
+          name: parts
+          path: parts/
+          if-no-files-found: error
+          retention-days: 1
+
+  # "Duskreader PC.exe" and the Java it runs on can only be made on Windows
+  package:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download the server and web interface
+        uses: actions/download-artifact@v4
+        with:
+          name: parts
+          path: parts
+
+      - name: Put the Windows folder together
+        shell: powershell
+        run: >
+          .\scripts\windows\Package-DuskreaderPC.ps1 -Jar parts\server.jar -WebUI parts\webUI
+          -JavaHome $env:JAVA_HOME -Out package\DuskreaderPC
+          -Revision "r$env:GITHUB_RUN_NUMBER" -Commit $env:GITHUB_SHA
 
       - name: Upload the Windows folder
         uses: actions/upload-artifact@v4
@@ -96,7 +120,7 @@ jobs:
   # releases that aren't pre-releases.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

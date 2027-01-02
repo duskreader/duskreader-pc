@@ -8,16 +8,17 @@ Suwayomi-WebUI). It is not made or supported by the Suwayomi project.
 
 What you need
 -------------
-- Windows 10 or 11
-- Java 21 or newer, for example Temurin 21 from https://adoptium.net
-  (choose the "JRE" or "JDK" .msi and keep "Add to PATH" ticked)
+- 64-bit Windows 10 or 11. Java is included
 
 How to start it
 ---------------
 1. Unzip this folder anywhere, for example in Documents.
-2. Double-click "Start Duskreader PC.bat".
+2. Double-click "Duskreader PC.exe". If Windows says it protected your PC, click
+   "More info", then "Run anyway": the app isn't signed.
 3. Your browser opens http://localhost:4590. If it doesn't, open that address yourself.
-4. Close the black window to stop it.
+4. To stop it, right-click Duskreader's icon next to the clock and choose Quit.
+
+If it doesn't start, "Start Duskreader PC.bat" starts it with a window that shows why.
 
 Your library, settings and downloads are kept in %LOCALAPPDATA%\DuskreaderPC, apart from
 any normal Suwayomi install.
@@ -42,3 +43,5 @@ Licences
 --------
 Suwayomi-Server and Suwayomi-WebUI are under the Mozilla Public License 2.0.
 See the licenses folder.
+The included Java (the runtime folder) is OpenJDK, under the GPL 2.0 with the Classpath
+Exception. See runtime\legal.

@@ -47,6 +47,8 @@ Set-Location -Path (Split-Path -Parent $ResultFile)
 $KnownItems = @(
     'Duskreader-PC-Server.jar',
     'webUI',
+    'runtime',
+    'Duskreader PC.exe',
     'Start-DuskreaderPC.ps1',
     'Start Duskreader PC.bat',
     'Update-DuskreaderPC.ps1',
@@ -87,9 +89,11 @@ function Test-Inside([string]$Path, [string]$Folder) {
 
 function Start-App([string]$Folder) {
     if ($NoRestart) { Write-Log 'Not starting the app (-NoRestart).'; return }
-    $bat = Join-Path $Folder 'Start Duskreader PC.bat'
+    $program = Join-Path $Folder 'Duskreader PC.exe'
+    # 0.1.0 had no exe
+    if (-not (Test-Path -LiteralPath $program)) { $program = Join-Path $Folder 'Start Duskreader PC.bat' }
     Write-Log "Starting Duskreader for PC from $Folder"
-    Start-Process -FilePath $bat -ArgumentList @('-DataDir', ('"{0}"' -f $DataDir), '-Port', $Port) -WorkingDirectory $Folder
+    Start-Process -FilePath $program -ArgumentList @('-DataDir', ('"{0}"' -f $DataDir), '-Port', $Port) -WorkingDirectory $Folder
 }
 
 function Stop-WithMessage([string]$Message) {
@@ -123,7 +127,7 @@ try {
     if ((Test-Inside $DataDir $AppDir)) {
         throw "The data folder $DataDir is inside the app folder, so it isn't replaced."
     }
-    foreach ($required in @('Duskreader-PC-Server.jar', 'Start-DuskreaderPC.ps1', 'Start Duskreader PC.bat', 'version.txt', 'webUI\index.html')) {
+    foreach ($required in @('Duskreader-PC-Server.jar', 'Start-DuskreaderPC.ps1', 'Duskreader PC.exe', 'runtime\bin\javaw.exe', 'version.txt', 'webUI\index.html')) {
         if (-not (Test-Path -LiteralPath (Join-Path $NewAppDir $required))) {
             throw "The new version is missing $required."
         }

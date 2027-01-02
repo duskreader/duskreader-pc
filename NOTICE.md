@@ -11,6 +11,11 @@ licence and copyright notices unchanged.
 Our additions to those folders are under the same licence, MPL 2.0. New files carry the MPL
 header with "Contributors to the Duskreader project".
 
+## Included in the Windows download
+
+The `runtime` folder is a part of [OpenJDK](https://openjdk.org), made with `jlink` and otherwise unchanged, under the
+GNU General Public License 2.0 with the Classpath Exception. Its licences are in `runtime/legal`.
+
 ## Adapted code
 
 - The PornhwaDB title matching, search order and API key check in

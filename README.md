@@ -122,8 +122,8 @@ PornhwaDB on each series page, like the Android app
   edited on both keeps both texts, and so on). Data goes only between your own paired phones and the PC; each user's
   phones see only that user's data; with no login, only the PC itself can pair a phone. Plain HTTP only with "Allow
   unencrypted sync", from the home network or a VPN. Scan the QR code the page shows with the
-  Android app, or type the address and the code there. It needs a version of the Android app with "Sync with
-  Duskreader PC", which isn't released yet.
+  Android app, or type the address and the code there. It needs Duskreader for Android 1.7.0 or
+  newer.
 - **Duskreader name and icon** in the browser tab, the web app, the tray and the start window.
   Settings → About still credits Suwayomi and says that this version is unofficial.
 - Light and dark mode, keyboard use and small windows.
@@ -135,22 +135,22 @@ updates on Linux and macOS (they can check and show what's new, but are updated 
 
 ### Option 1: download a ready-made build
 
-1. Install **Java 21** or newer, for example Temurin 21 from <https://adoptium.net> (keep
-   "Add to PATH" ticked).
-2. Download the zip from the [latest release](https://github.com/duskreader/duskreader-pc/releases/latest)
+1. Download the zip from the [latest release](https://github.com/duskreader/duskreader-pc/releases/latest)
    or from <https://duskreader.vercel.app/#windows>.
-3. Unzip it, open the `DuskreaderPC` folder and double-click **Start Duskreader PC.bat**.
-4. Your browser opens <http://localhost:4590>. Close the black window to stop the app.
+2. Unzip it, open the `DuskreaderPC` folder and double-click **Duskreader PC.exe**. Java is included. If Windows
+   says it protected your PC, click **More info**, then **Run anyway**: the app isn't signed.
+3. Your browser opens <http://localhost:4590>. To stop the app, right-click its icon next to the clock and choose
+   **Quit**.
 
 ### Option 2: build it yourself
 
 You need [Git](https://git-scm.com), **JDK 21** or newer and **Node.js 24.20** or newer.
 
 ```powershell
-git clone -b v0.1.0 https://github.com/duskreader/duskreader-pc
+git clone -b v0.1.1 https://github.com/duskreader/duskreader-pc
 cd duskreader-pc
 powershell -ExecutionPolicy Bypass -File scripts\windows\Build-DuskreaderPC.ps1
-& ".\dist\DuskreaderPC\Start Duskreader PC.bat"
+& ".\dist\DuskreaderPC\Duskreader PC.exe"
 ```
 
 The first build downloads a lot and takes a while.
@@ -162,24 +162,24 @@ the files (`scripts\windows\Update-DuskreaderPC.ps1`) has to be tried on a PC. U
 your real folders:
 
 1. Build twice with `Build-DuskreaderPC.ps1`, the second time with a higher version in
-   `suwayomi-server\server\src\main\resources\duskreader\version.txt` (for example `0.1.1`).
+   `suwayomi-server\server\src\main\resources\duskreader\version.txt` (for example `0.2.0`).
    Copy the first `dist\DuskreaderPC` to `C:\tmp\DuskreaderPC` and the second to
    `C:\tmp\new\DuskreaderPC`.
 2. Start the old copy with a test data folder and port:
-   `& "C:\tmp\DuskreaderPC\Start Duskreader PC.bat" -DataDir C:\tmp\data -Port 4591`, and find
+   `& "C:\tmp\DuskreaderPC\Duskreader PC.exe" -DataDir C:\tmp\data -Port 4591`, and find
    the Java process id (Task Manager → Details, or `Get-Process java`).
 3. In another PowerShell window run the new copy's script without restarting:
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File C:\tmp\new\DuskreaderPC\Update-DuskreaderPC.ps1 `
      -ServerPid <java pid> -AppDir C:\tmp\DuskreaderPC -NewAppDir C:\tmp\new\DuskreaderPC `
-     -DataDir C:\tmp\data -Port 4591 -FromVersion 0.1.0 -ToVersion 0.1.1 `
+     -DataDir C:\tmp\data -Port 4591 -FromVersion 0.1.1 -ToVersion 0.2.0 `
      -ResultFile C:\tmp\result.json -LogFile C:\tmp\update.log -NoRestart
    ```
 
-   It waits until you close the old app's window (or stop the Java process), then should leave
+   It waits until you quit the old app (or stop the Java process), then should leave
    the old files in `C:\tmp\DuskreaderPC\previous-version`, the new ones in
-   `C:\tmp\DuskreaderPC` (`version.txt` says `0.1.1`), `"status": "done"` in
+   `C:\tmp\DuskreaderPC` (`version.txt` says `0.2.0`), `"status": "done"` in
    `C:\tmp\result.json`, and `C:\tmp\data` unchanged. Drop `-NoRestart` to check that the new
    version starts again with the same data folder and port.
 4. Try the failures: an Explorer window or `cmd` opened inside `C:\tmp\DuskreaderPC\webUI`

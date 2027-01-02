@@ -166,4 +166,12 @@ class UpdateLogicTest {
             dir.deleteRecursively()
         }
     }
+
+    @Test
+    fun theUpdaterGetsItsOwnWindowAndQuotedPaths() {
+        assertEquals(
+            listOf("cmd.exe", "/c", "start", "\"Duskreader\"", "\"powershell.exe\"", "\"C:\\A & B\\update.ps1\""),
+            UpdateLogic.inNewWindow(listOf("powershell.exe", "C:\\A & B\\update.ps1")),
+        )
+    }
 }

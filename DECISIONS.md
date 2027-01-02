@@ -835,3 +835,16 @@ Choices made while building the first version, so they can be changed later on p
      "only from this PC" message is checked with a changed answer), a user without the permission to manage the
      settings (the server test covers the refusal; the page's disabled controls aren't browser-tested), and real
      home-network or Tailscale addresses in the list (the test server listens on 127.0.0.1, so the list is empty).
+
+## Windows program (0.1.1)
+
+155. **`Duskreader PC.exe` with its own Java.** The download has a `runtime` folder made with `jlink`, so nobody installs
+     Java. The exe is a small C# program built with the compiler that comes with Windows. It starts the server without
+     a console window, shows a "Starting" window until it answers, and opens the browser instead when the app is
+     running already. Quit is in the icon next to the clock. `jpackage` wasn't used because its folder layout doesn't
+     fit the updater of 0.1.0, which expects the jar and the scripts at the top of `DuskreaderPC`.
+156. **The scripts stay.** 0.1.0 refuses an update without `Start-DuskreaderPC.ps1` and `Update-DuskreaderPC.ps1`, and
+     `Start Duskreader PC.bat` shows the log when something goes wrong.
+157. **The updater opens in a window of its own** (`UpdateLogic.inNewWindow`), since Java hides the windows of programs
+     it starts when it has none itself.
+158. **Not signed**, so Windows SmartScreen warns on the first start. The readmes say what to click.

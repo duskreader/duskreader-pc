@@ -6043,8 +6043,8 @@ msgid "This collection is empty. Open the bookmark menu of a chapter or scene (t
 msgstr "This collection is empty. Open the bookmark menu of a chapter or scene (the arrow next to its bookmark button) to add it."
 
 #: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
-msgid "This copy wasn't started from a Duskreader for PC folder with \"Start Duskreader PC.bat\", so it can't replace itself. Download the new version from its page instead."
-msgstr "This copy wasn't started from a Duskreader for PC folder with \"Start Duskreader PC.bat\", so it can't replace itself. Download the new version from its page instead."
+msgid "This copy wasn't started from a Duskreader for PC folder with \"Duskreader PC.exe\", so it can't replace itself. Download the new version from its page instead."
+msgstr "This copy wasn't started from a Duskreader for PC folder with \"Duskreader PC.exe\", so it can't replace itself. Download the new version from its page instead."
 
 #: src/features/browse/screens/BrowseSettings.tsx
 msgid "This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app."
@@ -6072,8 +6072,8 @@ msgid "This is a file, not a folder."
 msgstr "This is a file, not a folder."
 
 #: src/features/duskreader/updates/components/DuskreaderUpdatesSection.tsx
-msgid "This is taking longer than expected. If Duskreader for PC doesn't come back, start it with \"Start Duskreader PC.bat\". The updater's log, update.log, is in the duskreader/update folder of the data folder."
-msgstr "This is taking longer than expected. If Duskreader for PC doesn't come back, start it with \"Start Duskreader PC.bat\". The updater's log, update.log, is in the duskreader/update folder of the data folder."
+msgid "This is taking longer than expected. If Duskreader for PC doesn't come back, start it with \"Duskreader PC.exe\". The updater's log, update.log, is in the duskreader/update folder of the data folder."
+msgstr "This is taking longer than expected. If Duskreader for PC doesn't come back, start it with \"Duskreader PC.exe\". The updater's log, update.log, is in the duskreader/update folder of the data folder."
 
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "This is the latest version"

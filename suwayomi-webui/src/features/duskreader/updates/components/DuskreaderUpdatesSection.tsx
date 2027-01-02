@@ -119,7 +119,7 @@ const InstallBlockNote = ({ block }: { block: DuskreaderInstallBlock }) => {
     const { t } = useLingui();
     const messages: Record<DuskreaderInstallBlock, string> = {
         NOT_WINDOWS: t`Installing from here works on Windows only. Download the new version from its page and replace the app's files by hand; your data folder stays as it is.`,
-        NOT_PACKAGED: t`This copy wasn't started from a Duskreader for PC folder with "Start Duskreader PC.bat", so it can't replace itself. Download the new version from its page instead.`,
+        NOT_PACKAGED: t`This copy wasn't started from a Duskreader for PC folder with "Duskreader PC.exe", so it can't replace itself. Download the new version from its page instead.`,
         DATA_INSIDE_APP_FOLDER: t`Your data folder is inside the app folder, so installing from here could lose it. Move the data folder elsewhere (with -DataDir) or update by hand.`,
     };
     return (
@@ -350,7 +350,7 @@ export const DuskreaderUpdatesSection = () => {
                         {installing && (
                             <Alert severity="info" role="status">
                                 {tookTooLong
-                                    ? t`This is taking longer than expected. If Duskreader for PC doesn't come back, start it with "Start Duskreader PC.bat". The updater's log, update.log, is in the duskreader/update folder of the data folder.`
+                                    ? t`This is taking longer than expected. If Duskreader for PC doesn't come back, start it with "Duskreader PC.exe". The updater's log, update.log, is in the duskreader/update folder of the data folder.`
                                     : t`Duskreader for PC is closing to install version ${downloadVersion}. A window shows the progress; keep it open. This page reloads when the app is back.`}
                             </Alert>
                         )}

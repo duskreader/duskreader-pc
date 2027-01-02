@@ -36,13 +36,14 @@ function Stop-WithMessage([string]$Message) {
     exit 1
 }
 
-# Java 21 or newer
-$java = Get-Command java -ErrorAction SilentlyContinue
-if (-not $java) {
+# The Java that comes with the app, or an installed one (21 or newer) when this runs without it
+$java = Join-Path $PSScriptRoot 'runtime\bin\java.exe'
+if (-not (Test-Path $java)) { $java = 'java' }
+if (-not (Get-Command $java -ErrorAction SilentlyContinue)) {
     Stop-WithMessage 'Java was not found. Install Java 21 (for example Temurin 21 from https://adoptium.net), then start this again.'
 }
 # cmd keeps Windows PowerShell from treating java's version output (on stderr) as an error
-$versionLine = [string](cmd /c 'java -version 2>&1' | Select-Object -First 1)
+$versionLine = [string](cmd /c "`"$java`" -version 2>&1" | Select-Object -First 1)
 if ($versionLine -match '"(\d+)') {
     if ([int]$Matches[1] -lt 21) {
         Stop-WithMessage "Java 21 or newer is needed, but this PC has: $versionLine"
@@ -72,7 +73,7 @@ Write-Host "Starting Duskreader for PC on http://localhost:$Port"
 Write-Host "Data folder: $DataDir"
 Write-Host 'Close this window to stop it.'
 
-& java `
+& $java `
     "-Djava.io.tmpdir=$tempDir" `
     "-Dsuwayomi.tachidesk.config.server.rootDir=$DataDir" `
     "-Dsuwayomi.tachidesk.config.server.port=$Port" `
